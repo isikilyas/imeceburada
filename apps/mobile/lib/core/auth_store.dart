@@ -169,14 +169,22 @@ class AuthStore extends ChangeNotifier {
       return await call(current.accessToken);
     } on ApiException catch (e) {
       if (e.statusCode != 401) rethrow;
-      final refreshed = await _api.post('/auth/refresh', body: {'refreshToken': current.refreshToken});
-      final refreshedMap = refreshed as Map<String, dynamic>;
-      final nextSession = current.copyWithTokens(
-        accessToken: refreshedMap['accessToken'] as String,
-        refreshToken: refreshedMap['refreshToken'] as String,
-      );
-      await _persist(nextSession);
-      return call(nextSession.accessToken);
+      try {
+        final refreshed = await _api.post('/auth/refresh', body: {'refreshToken': current.refreshToken});
+        final refreshedMap = refreshed as Map<String, dynamic>;
+        final nextSession = current.copyWithTokens(
+          accessToken: refreshedMap['accessToken'] as String,
+          refreshToken: refreshedMap['refreshToken'] as String,
+        );
+        await _persist(nextSession);
+        return await call(nextSession.accessToken);
+      } on ApiException {
+        // Refresh token da geçersiz/süresi dolmuş — oturum gerçekten bitmiş.
+        // Ham backend hatasını göstermek yerine oturumu kapatıp girişe yönlendirecek
+        // temiz bir mesaj ver.
+        await _persist(null);
+        throw ApiException(401, 'Oturumunuzun süresi doldu, lütfen tekrar giriş yapın');
+      }
     }
   }
 
