@@ -5,6 +5,7 @@ on:
     branches: [master]
   push:
     branches: [master]
+  workflow_dispatch:
 
 env:
   # Build/lint/unit-test only — no real database is used, this just satisfies
