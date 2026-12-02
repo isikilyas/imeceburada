@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { SiteMap } from "@/components/site-map";
 import { WhatsAppShareButton } from "@/components/whatsapp-share-button";
+import { FavoriteButton } from "@/components/favorite-button";
 
 export function SiteRequestDetailClient() {
   const { id } = useParams<{ id: string }>();
@@ -60,14 +61,17 @@ export function SiteRequestDetailClient() {
           </span>
           <h1 className="text-2xl font-semibold text-silver-200">{request.title}</h1>
         </div>
-        <WhatsAppShareButton
-          text={t("siteRadar.detail.shareText", {
-            title: request.title,
-            city: request.city,
-            count: request.neededCount,
-          })}
-          className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-ink-700 px-3 py-1.5 text-sm text-silver-300 transition hover:border-green-500 hover:text-green-400"
-        />
+        <div className="flex shrink-0 items-center gap-1.5">
+          <FavoriteButton listingType="SITE_REQUEST" listingId={request.id} className="border border-ink-700" />
+          <WhatsAppShareButton
+            text={t("siteRadar.detail.shareText", {
+              title: request.title,
+              city: request.city,
+              count: request.neededCount,
+            })}
+            className="inline-flex items-center gap-1.5 rounded-md border border-ink-700 px-3 py-1.5 text-sm text-silver-300 transition hover:border-green-500 hover:text-green-400"
+          />
+        </div>
       </div>
       <p className="mt-1 text-silver-500">
         {t("siteRadar.detail.summaryLine", { name: request.createdByName, city: request.city, count: request.neededCount })}
