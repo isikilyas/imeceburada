@@ -161,7 +161,7 @@ class ProfileScreen extends StatelessWidget {
               const Spacer(),
               TextButton(
                 onPressed: () => launchUrl(
-                  Uri.parse('https://www.imeceburada.com/privacy'),
+                  Uri.parse('https://imeceburada.com/privacy'),
                   mode: LaunchMode.externalApplication,
                 ),
                 child: Text(t('profile.privacyPolicyButton')),
