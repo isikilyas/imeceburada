@@ -167,18 +167,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return await apiFetch<T>(path, { ...options, accessToken: state.accessToken });
       } catch (err) {
         if (err instanceof ApiError && err.status === 401) {
-          const refreshed = await apiFetch<AuthTokens>("/auth/refresh", {
-            method: "POST",
-            body: JSON.stringify({ refreshToken: state.refreshToken }),
-          });
-          const next: StoredAuth = { ...state, ...refreshed };
-          persist(next);
-          return apiFetch<T>(path, { ...options, accessToken: refreshed.accessToken });
+          try {
+            const refreshed = await apiFetch<AuthTokens>("/auth/refresh", {
+              method: "POST",
+              body: JSON.stringify({ refreshToken: state.refreshToken }),
+            });
+            const next: StoredAuth = { ...state, ...refreshed };
+            persist(next);
+            return await apiFetch<T>(path, { ...options, accessToken: refreshed.accessToken });
+          } catch {
+            // Refresh token da geçersiz/süresi dolmuş — oturum gerçekten bitmiş.
+            // Ham backend hatasını göstermek yerine oturumu kapatıp girişe yönlendir.
+            logout();
+            if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+              window.location.href = "/login";
+            }
+            throw new ApiError(401, "Oturumunuzun süresi doldu, lütfen tekrar giriş yapın");
+          }
         }
         throw err;
       }
     },
-    [state, persist],
+    [state, persist, logout],
   );
 
   return (
