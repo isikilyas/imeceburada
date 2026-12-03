@@ -35,11 +35,6 @@ export class CostEstimateDto {
   retainingWallArea: number = 0;
 
   @IsNumber()
-  @Min(1)
-  @Max(200)
-  floorCount: number = 1;
-
-  @IsNumber()
   @Min(0)
   @Max(100_000)
   openParkingArea: number = 0;

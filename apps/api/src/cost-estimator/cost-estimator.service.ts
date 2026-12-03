@@ -45,14 +45,6 @@ interface ReferenceWageRow {
   sampleSize: number;
 }
 
-/** Kat sayısı arttıkça temel/strüktür/asansör maliyeti m² başına artar. */
-function floorMultiplier(floorCount: number): number {
-  if (floorCount <= 4) return 1;
-  if (floorCount <= 8) return 1.05;
-  if (floorCount <= 15) return 1.12;
-  return 1.2;
-}
-
 @Injectable()
 export class CostEstimatorService {
   constructor(private prisma: PrismaService) {}
@@ -84,7 +76,7 @@ export class CostEstimatorService {
   }
 
   async estimate(dto: CostEstimateDto): Promise<CostEstimateResult> {
-    const { city, residentialUnits, commonArea, retainingWallArea, floorCount, openParkingArea, hasPool } = dto;
+    const { city, residentialUnits, commonArea, retainingWallArea, openParkingArea, hasPool } = dto;
 
     const unitsArea = residentialUnits.reduce((sum, u) => sum + u.area, 0);
     if (unitsArea <= 0) {
@@ -94,12 +86,11 @@ export class CostEstimatorService {
     const cityMultiplier = CITY_MULTIPLIERS[city] ?? 1;
     const { ratio: wageRatio, usedLiveData, sampleSize, average } = await this.getLiveWageRatio(city);
     const wageAdjustment = 1 + (wageRatio - 1) * (LABOR_SHARE_PERCENT / 100);
-    const fMultiplier = floorMultiplier(floorCount);
 
     // Her birim tipi kendi birim maliyetiyle hesaplanır, sonra toplanır — tek bir
     // "ortalama" tipe indirgenmez, bu yüzden karma tip projelerde de isabetli kalır.
     const unitsCost = residentialUnits.reduce((sum, unit) => {
-      const perSqm = UNIT_BASE_COST_PER_SQM[unit.housingType] * cityMultiplier * fMultiplier * wageAdjustment;
+      const perSqm = UNIT_BASE_COST_PER_SQM[unit.housingType] * cityMultiplier * wageAdjustment;
       return sum + unit.area * perSqm;
     }, 0);
 
@@ -121,7 +112,6 @@ export class CostEstimatorService {
       unitsArea,
       commonArea,
       retainingWallArea,
-      floorCount,
       openParkingArea,
       hasPool,
       costPerSquareMeterMin,

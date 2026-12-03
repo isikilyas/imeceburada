@@ -15,7 +15,6 @@ export interface CostEstimateInput {
   commonArea: number;
   /** İstinat duvarı alanı (m²) — eğimli arazi/bodrum kazısı olan projelerde. */
   retainingWallArea: number;
-  floorCount: number;
   openParkingArea: number;
   hasPool: boolean;
 }
@@ -26,7 +25,6 @@ export interface CostEstimateResult {
   unitsArea: number;
   commonArea: number;
   retainingWallArea: number;
-  floorCount: number;
   openParkingArea: number;
   hasPool: boolean;
   /** Ağırlıklı ortalama m² maliyet aralığı (TL). */
