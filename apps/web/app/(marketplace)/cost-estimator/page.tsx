@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CostEstimateResult, TURKISH_PROVINCES } from "@imeceburada/shared";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
@@ -8,44 +8,77 @@ import { ApiError } from "@/lib/api-client";
 import { Field, inputClass, selectClass } from "@/components/form";
 import { FormSkeleton } from "@/components/form-skeleton";
 
+const DEBOUNCE_MS = 500;
+
+function formatTl(value: number) {
+  return Math.round(value).toLocaleString("tr-TR");
+}
+
 export default function CostEstimatorPage() {
   const { user, isLoading: authLoading, authFetch } = useAuth();
   const { t } = useLocale();
 
   const [city, setCity] = useState(TURKISH_PROVINCES[0]);
   const [residentialArea, setResidentialArea] = useState("");
+  const [commercialArea, setCommercialArea] = useState("");
   const [commonArea, setCommonArea] = useState("");
   const [retainingWallArea, setRetainingWallArea] = useState("");
-  const [openParkingArea, setOpenParkingArea] = useState("");
-  const [hasPool, setHasPool] = useState(false);
+  const [poolArea, setPoolArea] = useState("");
 
   const [result, setResult] = useState<CostEstimateResult | null>(null);
-  const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
+  const [isCalculating, setIsCalculating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    setStatus("submitting");
-    setError(null);
-    try {
-      const data = await authFetch<CostEstimateResult>(`/cost-estimator`, {
-        method: "POST",
-        body: JSON.stringify({
-          city,
-          residentialArea: Number(residentialArea) || 0,
-          commonArea: Number(commonArea) || 0,
-          retainingWallArea: Number(retainingWallArea) || 0,
-          openParkingArea: Number(openParkingArea) || 0,
-          hasPool,
-        }),
-      });
-      setResult(data);
-      setStatus("idle");
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : t("costEstimator.submitFailed"));
-      setStatus("error");
+  const requestIdRef = useRef(0);
+
+  const totalAreaEntered =
+    (Number(residentialArea) || 0) +
+    (Number(commercialArea) || 0) +
+    (Number(commonArea) || 0) +
+    (Number(retainingWallArea) || 0) +
+    (Number(poolArea) || 0);
+
+  useEffect(() => {
+    if (totalAreaEntered <= 0) {
+      setResult(null);
+      setError(null);
+      setIsCalculating(false);
+      return;
     }
-  }
+
+    setIsCalculating(true);
+    const requestId = ++requestIdRef.current;
+
+    const timeoutId = setTimeout(async () => {
+      try {
+        const data = await authFetch<CostEstimateResult>(`/cost-estimator`, {
+          method: "POST",
+          body: JSON.stringify({
+            city,
+            residentialArea: Number(residentialArea) || 0,
+            commercialArea: Number(commercialArea) || 0,
+            commonArea: Number(commonArea) || 0,
+            retainingWallArea: Number(retainingWallArea) || 0,
+            poolArea: Number(poolArea) || 0,
+          }),
+        });
+        if (requestIdRef.current === requestId) {
+          setResult(data);
+          setError(null);
+          setIsCalculating(false);
+        }
+      } catch (err) {
+        if (requestIdRef.current === requestId) {
+          setError(err instanceof ApiError ? err.message : t("costEstimator.submitFailed"));
+          setIsCalculating(false);
+        }
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, DEBOUNCE_MS);
+
+    return () => clearTimeout(timeoutId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [city, residentialArea, commercialArea, commonArea, retainingWallArea, poolArea]);
 
   if (authLoading) return <FormSkeleton rows={5} />;
   if (user?.role !== "COMPANY") return <p className="text-silver-500">{t("costEstimator.roleGuard")}</p>;
@@ -55,7 +88,7 @@ export default function CostEstimatorPage() {
       <h1 className="mb-2 text-2xl font-semibold text-silver-300">{t("costEstimator.heading")}</h1>
       <p className="mb-6 text-sm text-silver-500">{t("costEstimator.subheading")}</p>
 
-      <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-ink-700 bg-ink-900 p-6">
+      <div className="space-y-4 rounded-xl border border-ink-700 bg-ink-900 p-6">
         <Field label={t("costEstimator.cityLabel")}>
           <select value={city} onChange={(e) => setCity(e.target.value)} className={selectClass}>
             {TURKISH_PROVINCES.map((p) => (
@@ -66,94 +99,52 @@ export default function CostEstimatorPage() {
           </select>
         </Field>
 
-        <Field label={t("costEstimator.residentialAreaLabel")}>
-          <input
-            type="number"
-            min={0}
-            max={500000}
-            value={residentialArea}
-            onChange={(e) => setResidentialArea(e.target.value)}
-            className={inputClass}
-            placeholder="0"
-          />
-        </Field>
+        <AreaRow
+          label={t("costEstimator.residentialAreaLabel")}
+          value={residentialArea}
+          onChange={setResidentialArea}
+          cost={result?.residentialCost}
+        />
+        <AreaRow
+          label={t("costEstimator.commercialAreaLabel")}
+          value={commercialArea}
+          onChange={setCommercialArea}
+          cost={result?.commercialCost}
+        />
+        <AreaRow label={t("costEstimator.commonAreaLabel")} value={commonArea} onChange={setCommonArea} cost={result?.commonAreaCost} />
+        <AreaRow
+          label={t("costEstimator.retainingWallAreaLabel")}
+          value={retainingWallArea}
+          onChange={setRetainingWallArea}
+          cost={result?.retainingWallCost}
+        />
+        <AreaRow label={t("costEstimator.poolAreaLabel")} value={poolArea} onChange={setPoolArea} cost={result?.poolCost} />
 
-        <Field label={t("costEstimator.commonAreaLabel")}>
-          <input
-            type="number"
-            min={0}
-            max={500000}
-            value={commonArea}
-            onChange={(e) => setCommonArea(e.target.value)}
-            className={inputClass}
-            placeholder="0"
-          />
-        </Field>
-
-        <Field label={t("costEstimator.retainingWallAreaLabel")}>
-          <input
-            type="number"
-            min={0}
-            max={500000}
-            value={retainingWallArea}
-            onChange={(e) => setRetainingWallArea(e.target.value)}
-            className={inputClass}
-            placeholder="0"
-          />
-        </Field>
-
-        <Field label={t("costEstimator.openParkingAreaLabel")}>
-          <input
-            type="number"
-            min={0}
-            max={100000}
-            value={openParkingArea}
-            onChange={(e) => setOpenParkingArea(e.target.value)}
-            className={inputClass}
-            placeholder="0"
-          />
-        </Field>
-
-        <label className="flex items-center gap-2 text-sm text-silver-300">
-          <input type="checkbox" checked={hasPool} onChange={(e) => setHasPool(e.target.checked)} />
-          {t("costEstimator.hasPoolLabel")}
-        </label>
-
+        {isCalculating && <p className="text-xs text-silver-500">{t("costEstimator.calculatingNote")}</p>}
         {error && <p className="text-sm text-red-400">{error}</p>}
-
-        <button
-          type="submit"
-          disabled={status === "submitting"}
-          className="w-full rounded-lg bg-gold-500 px-4 py-2.5 font-semibold text-ink-950 transition hover:bg-gold-400 disabled:opacity-60"
-        >
-          {status === "submitting" ? t("costEstimator.submittingButton") : t("costEstimator.submitButton")}
-        </button>
-      </form>
+      </div>
 
       {result && (
         <div className="mt-6 space-y-3 rounded-xl border border-gold-500/30 bg-gold-500/5 p-6">
           <h2 className="text-lg font-semibold text-gold-400">{t("costEstimator.resultHeading")}</h2>
 
           <div className="flex items-center justify-between">
-            <span className="text-sm text-silver-400">{t("costEstimator.costPerSqmLabel")}</span>
-            <span className="font-semibold text-silver-200">
-              {result.costPerSquareMeterMin.toLocaleString("tr-TR")} – {result.costPerSquareMeterMax.toLocaleString("tr-TR")} ₺
-            </span>
+            <span className="text-sm text-silver-400">{t("costEstimator.totalAreaLabel")}</span>
+            <span className="font-semibold text-silver-200">{formatTl(result.totalArea)} m²</span>
           </div>
 
           <div className="flex items-center justify-between">
             <span className="text-sm text-silver-400">{t("costEstimator.totalCostLabel")}</span>
             <span className="text-xl font-bold text-gold-400">
-              {result.totalCostMin.toLocaleString("tr-TR")} – {result.totalCostMax.toLocaleString("tr-TR")} ₺
+              {formatTl(result.totalCostMin)} – {formatTl(result.totalCostMax)} ₺
             </span>
           </div>
 
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-silver-400">{t("costEstimator.shareBreakdownLabel")}</span>
-            <span className="text-sm text-silver-300">
-              %{result.laborSharePercent} / %{result.materialSharePercent}
-            </span>
+          <div className="flex items-center justify-between border-t border-ink-700 pt-3">
+            <span className="text-sm text-silver-400">{t("costEstimator.inflationScenarioLabel")}</span>
+            <span className="font-semibold text-silver-200">{formatTl(result.inflationScenarioCost)} ₺</span>
           </div>
+          <p className="text-xs text-silver-500">{t("costEstimator.inflationScenarioNote")}</p>
 
           <p className="border-t border-ink-700 pt-3 text-xs text-silver-500">
             {result.usedLiveWageData
@@ -167,6 +158,39 @@ export default function CostEstimatorPage() {
           <p className="text-xs text-silver-600">{t("costEstimator.disclaimer")}</p>
         </div>
       )}
+    </div>
+  );
+}
+
+function AreaRow({
+  label,
+  value,
+  onChange,
+  cost,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  cost: number | undefined;
+}) {
+  return (
+    <div className="flex items-end gap-3">
+      <div className="flex-1">
+        <Field label={label}>
+          <input
+            type="number"
+            min={0}
+            max={500000}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            className={inputClass}
+            placeholder="0"
+          />
+        </Field>
+      </div>
+      <div className="w-32 shrink-0 pb-2 text-right text-sm font-medium text-silver-300">
+        {cost !== undefined && cost > 0 ? `${formatTl(cost)} ₺` : ""}
+      </div>
     </div>
   );
 }

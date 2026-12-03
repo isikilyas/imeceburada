@@ -6,8 +6,8 @@ import { CostEstimateResult, WAGE_INDEX_MIN_SAMPLE_SIZE } from "@imeceburada/sha
 /** Genel inşaat işçiliğini temsil eden referans meslek — canlı ücret verisiyle karşılaştırma için kullanılır. */
 const REFERENCE_TRADE_CATEGORY = "INSAAT_ISCISI";
 
-/** 2026 Türkiye için kaba baz m² maliyeti (TL), orta kalite işçilik+malzeme dahil. */
-const RESIDENTIAL_BASE_COST_PER_SQM = 17500;
+/** 2026 Türkiye için kaba baz m² maliyeti (TL), orta kalite işçilik+malzeme dahil. Daire, dükkan ve havuz aynı birim fiyatla hesaplanır. */
+const BASE_COST_PER_SQM = 17500;
 
 /** Büyük/pahalı şehirler için çarpan — belirtilmeyen iller 1.0 kabul edilir. */
 const CITY_MULTIPLIERS: Record<string, number> = {
@@ -25,8 +25,6 @@ const COMMON_AREA_FACTOR = 0.7;
 
 /** İstinat duvarları hafriyat + betonarme + su yalıtımı gerektirdiğinden normal m² maliyetinden belirgin yüksektir. */
 const RETAINING_WALL_COST_PER_SQM = 12000;
-const OPEN_PARKING_COST_PER_SQM = 2000;
-const POOL_FLAT_COST = 400_000;
 
 const LABOR_SHARE_PERCENT = 35;
 const MATERIAL_SHARE_PERCENT = 65;
@@ -35,6 +33,9 @@ const MATERIAL_SHARE_PERCENT = 65;
 const BASELINE_DAILY_WAGE_REFERENCE = 1400;
 
 const RANGE_SPREAD = 0.1; // ±%10
+
+/** Türkiye'deki yüksek enflasyon ortamını hesaba katan olası üst senaryo payı — garanti değil, tahmindir. */
+const INFLATION_SCENARIO_BUFFER = 0.2; // +%20
 
 interface ReferenceWageRow {
   averageAmount: number | null;
@@ -72,41 +73,46 @@ export class CostEstimatorService {
   }
 
   async estimate(dto: CostEstimateDto): Promise<CostEstimateResult> {
-    const { city, residentialArea, commonArea, retainingWallArea, openParkingArea, hasPool } = dto;
+    const { city, residentialArea, commercialArea, commonArea, retainingWallArea, poolArea } = dto;
 
-    if (residentialArea <= 0) {
-      throw new BadRequestException("Daire alanı 0'dan büyük olmalı");
+    const totalArea = residentialArea + commercialArea + commonArea + retainingWallArea + poolArea;
+    if (totalArea <= 0) {
+      throw new BadRequestException("En az bir alan için değer girilmeli");
     }
 
     const cityMultiplier = CITY_MULTIPLIERS[city] ?? 1;
     const { ratio: wageRatio, usedLiveData, sampleSize, average } = await this.getLiveWageRatio(city);
     const wageAdjustment = 1 + (wageRatio - 1) * (LABOR_SHARE_PERCENT / 100);
 
-    const costPerSqm = RESIDENTIAL_BASE_COST_PER_SQM * cityMultiplier * wageAdjustment;
-    const costPerSquareMeterMin = Math.round(costPerSqm * (1 - RANGE_SPREAD));
-    const costPerSquareMeterMax = Math.round(costPerSqm * (1 + RANGE_SPREAD));
+    const costPerSqm = BASE_COST_PER_SQM * cityMultiplier * wageAdjustment;
 
     const residentialCost = residentialArea * costPerSqm;
+    const commercialCost = commercialArea * costPerSqm;
     const commonAreaCost = commonArea * COMMON_AREA_FACTOR * costPerSqm;
     const retainingWallCost = retainingWallArea * RETAINING_WALL_COST_PER_SQM * cityMultiplier;
-    const parkingCost = openParkingArea * OPEN_PARKING_COST_PER_SQM * cityMultiplier;
-    const poolCost = hasPool ? POOL_FLAT_COST * cityMultiplier : 0;
+    const poolCost = poolArea * costPerSqm;
 
-    const totalPointEstimate = residentialCost + commonAreaCost + retainingWallCost + parkingCost + poolCost;
+    const totalPointEstimate = residentialCost + commercialCost + commonAreaCost + retainingWallCost + poolCost;
     const totalCostMin = Math.round(totalPointEstimate * (1 - RANGE_SPREAD));
     const totalCostMax = Math.round(totalPointEstimate * (1 + RANGE_SPREAD));
+    const inflationScenarioCost = Math.round(totalCostMax * (1 + INFLATION_SCENARIO_BUFFER));
 
     return {
       city,
       residentialArea,
+      commercialArea,
       commonArea,
       retainingWallArea,
-      openParkingArea,
-      hasPool,
-      costPerSquareMeterMin,
-      costPerSquareMeterMax,
+      poolArea,
+      residentialCost: Math.round(residentialCost),
+      commercialCost: Math.round(commercialCost),
+      commonAreaCost: Math.round(commonAreaCost),
+      retainingWallCost: Math.round(retainingWallCost),
+      poolCost: Math.round(poolCost),
+      totalArea,
       totalCostMin,
       totalCostMax,
+      inflationScenarioCost,
       laborSharePercent: LABOR_SHARE_PERCENT,
       materialSharePercent: MATERIAL_SHARE_PERCENT,
       usedLiveWageData: usedLiveData,
