@@ -24,14 +24,12 @@ class CostEstimatorScreen extends StatefulWidget {
 class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
   String _city = turkishProvinces.first;
   final List<_ResidentialUnitRow> _residentialUnits = [
-    _ResidentialUnitRow(housingType: housingTypes[2].value, initialArea: '100'),
+    _ResidentialUnitRow(housingType: housingTypes[0].value, initialArea: '100'),
   ];
-  final _commercialAreaController = TextEditingController(text: '0');
   final _commonAreaController = TextEditingController(text: '20');
   final _retainingWallAreaController = TextEditingController(text: '0');
   final _floorCountController = TextEditingController(text: '1');
   final _openParkingAreaController = TextEditingController(text: '0');
-  final _closedParkingAreaController = TextEditingController(text: '0');
   bool _hasPool = false;
 
   bool _isSubmitting = false;
@@ -66,12 +64,10 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
                   'area': num.tryParse(row.areaController.text.trim()) ?? 0,
                 })
             .toList(),
-        'commercialArea': num.tryParse(_commercialAreaController.text.trim()) ?? 0,
         'commonArea': num.tryParse(_commonAreaController.text.trim()) ?? 0,
         'retainingWallArea': num.tryParse(_retainingWallAreaController.text.trim()) ?? 0,
         'floorCount': num.tryParse(_floorCountController.text.trim()) ?? 1,
         'openParkingArea': num.tryParse(_openParkingAreaController.text.trim()) ?? 0,
-        'closedParkingArea': num.tryParse(_closedParkingAreaController.text.trim()) ?? 0,
         'hasPool': _hasPool,
       });
       setState(() => _result = raw as Map<String, dynamic>);
@@ -89,12 +85,10 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
     for (final row in _residentialUnits) {
       row.areaController.dispose();
     }
-    _commercialAreaController.dispose();
     _commonAreaController.dispose();
     _retainingWallAreaController.dispose();
     _floorCountController.dispose();
     _openParkingAreaController.dispose();
-    _closedParkingAreaController.dispose();
     super.dispose();
   }
 
@@ -182,12 +176,6 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
           ),
           const SizedBox(height: 4),
           TextField(
-            controller: _commercialAreaController,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: t('costEstimator.commercialAreaLabel')),
-          ),
-          const SizedBox(height: 12),
-          TextField(
             controller: _commonAreaController,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(labelText: t('costEstimator.commonAreaLabel')),
@@ -209,12 +197,6 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
             controller: _openParkingAreaController,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(labelText: t('costEstimator.openParkingAreaLabel')),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _closedParkingAreaController,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: t('costEstimator.closedParkingAreaLabel')),
           ),
           const SizedBox(height: 8),
           CheckboxListTile(
