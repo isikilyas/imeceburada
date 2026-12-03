@@ -6,6 +6,11 @@ export class CostEstimateDto {
 
   @IsNumber()
   @Min(0)
+  @Max(50)
+  blockCount: number = 0;
+
+  @IsNumber()
+  @Min(0)
   @Max(500_000)
   residentialArea: number = 0;
 

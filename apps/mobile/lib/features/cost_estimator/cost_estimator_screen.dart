@@ -19,6 +19,7 @@ class CostEstimatorScreen extends StatefulWidget {
 
 class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
   String _city = turkishProvinces.first;
+  final _blockCountController = TextEditingController();
   final _residentialAreaController = TextEditingController();
   final _commercialAreaController = TextEditingController();
   final _commonAreaController = TextEditingController();
@@ -58,6 +59,7 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
       try {
         final raw = await context.read<AuthStore>().authorizedPost('/cost-estimator', body: {
           'city': _city,
+          'blockCount': num.tryParse(_blockCountController.text.trim()) ?? 0,
           'residentialArea': num.tryParse(_residentialAreaController.text.trim()) ?? 0,
           'commercialArea': num.tryParse(_commercialAreaController.text.trim()) ?? 0,
           'commonArea': num.tryParse(_commonAreaController.text.trim()) ?? 0,
@@ -89,6 +91,7 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
   @override
   void dispose() {
     _debounceTimer?.cancel();
+    _blockCountController.dispose();
     _residentialAreaController.dispose();
     _commercialAreaController.dispose();
     _commonAreaController.dispose();
@@ -129,6 +132,12 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
               setState(() => _city = v);
               _scheduleCalculate();
             },
+          ),
+          _AreaRow(
+            label: t('costEstimator.blockCountLabel'),
+            controller: _blockCountController,
+            cost: result?['blockCost'] as num?,
+            onChanged: _scheduleCalculate,
           ),
           _AreaRow(
             label: t('costEstimator.residentialAreaLabel'),

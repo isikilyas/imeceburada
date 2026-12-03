@@ -19,6 +19,7 @@ export default function CostEstimatorPage() {
   const { t } = useLocale();
 
   const [city, setCity] = useState(TURKISH_PROVINCES[0]);
+  const [blockCount, setBlockCount] = useState("");
   const [residentialArea, setResidentialArea] = useState("");
   const [commercialArea, setCommercialArea] = useState("");
   const [commonArea, setCommonArea] = useState("");
@@ -37,7 +38,6 @@ export default function CostEstimatorPage() {
     (Number(commonArea) || 0) +
     (Number(retainingWallArea) || 0) +
     (Number(poolArea) || 0);
-
   useEffect(() => {
     if (totalAreaEntered <= 0) {
       setResult(null);
@@ -55,6 +55,7 @@ export default function CostEstimatorPage() {
           method: "POST",
           body: JSON.stringify({
             city,
+            blockCount: Number(blockCount) || 0,
             residentialArea: Number(residentialArea) || 0,
             commercialArea: Number(commercialArea) || 0,
             commonArea: Number(commonArea) || 0,
@@ -78,7 +79,7 @@ export default function CostEstimatorPage() {
 
     return () => clearTimeout(timeoutId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [city, residentialArea, commercialArea, commonArea, retainingWallArea, poolArea]);
+  }, [city, blockCount, residentialArea, commercialArea, commonArea, retainingWallArea, poolArea]);
 
   if (authLoading) return <FormSkeleton rows={5} />;
   if (user?.role !== "COMPANY") return <p className="text-silver-500">{t("costEstimator.roleGuard")}</p>;
@@ -98,6 +99,14 @@ export default function CostEstimatorPage() {
             ))}
           </select>
         </Field>
+
+        <AreaRow
+          label={t("costEstimator.blockCountLabel")}
+          value={blockCount}
+          onChange={setBlockCount}
+          cost={result?.blockCost}
+          max={50}
+        />
 
         <AreaRow
           label={t("costEstimator.residentialAreaLabel")}
@@ -167,11 +176,13 @@ function AreaRow({
   value,
   onChange,
   cost,
+  max = 500000,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   cost: number | undefined;
+  max?: number;
 }) {
   return (
     <div className="flex items-end gap-3">
@@ -180,7 +191,7 @@ function AreaRow({
           <input
             type="number"
             min={0}
-            max={500000}
+            max={max}
             value={value}
             onChange={(e) => onChange(e.target.value)}
             className={inputClass}
