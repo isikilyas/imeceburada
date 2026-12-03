@@ -571,12 +571,6 @@ const List<Option> housingTypes = [
   Option('VILLA', 'Villa / Müstakil'),
 ];
 
-const List<Option> parkingTypes = [
-  Option('NONE', 'Otopark Yok'),
-  Option('OPEN', 'Açık Otopark'),
-  Option('CLOSED', 'Kapalı Otopark'),
-];
-
 const List<Option> expectedRatePeriods = [
   Option('DAILY', 'Yevmiye'),
   Option('HOURLY', 'Saatlik'),

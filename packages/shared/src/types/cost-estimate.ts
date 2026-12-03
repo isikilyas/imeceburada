@@ -1,27 +1,38 @@
 export type HousingType = "STUDIO" | "ONE_PLUS_ONE" | "TWO_PLUS_ONE" | "THREE_PLUS_ONE" | "FOUR_PLUS_ONE" | "VILLA";
 
-export type ParkingType = "NONE" | "OPEN" | "CLOSED";
-
 export interface CostEstimateInput {
   city: string;
+  /** Daire Alanı'nın hangi daire tipine göre fiyatlandırılacağı. */
   housingType: HousingType;
-  /** Bağımsız bölümün kullanım alanı (m²). */
-  usableArea: number;
-  /** Binanın ortak alanları (merdiven, lobi, vb.) içindeki payı (m²). */
+  /** Konut (daire) alanı (m²) — ticari alanla aynı projede birlikte bulunabilir. */
+  residentialArea: number;
+  /** Ticari/dükkan alanı (m²). */
+  commercialArea: number;
+  /** Ortak alanlar (merdiven, lobi vb.) (m²). */
   commonArea: number;
-  parkingType: ParkingType;
+  /** İstinat duvarı alanı (m²) — eğimli arazi/bodrum kazısı olan projelerde. */
+  retainingWallArea: number;
+  floorCount: number;
+  openParkingArea: number;
+  closedParkingArea: number;
+  hasPool: boolean;
 }
 
 export interface CostEstimateResult {
   city: string;
   housingType: HousingType;
-  parkingType: ParkingType;
-  usableArea: number;
+  residentialArea: number;
+  commercialArea: number;
   commonArea: number;
-  /** Baz alınan m² maliyet aralığı (TL), şehir çarpanı uygulanmış halde. */
+  retainingWallArea: number;
+  floorCount: number;
+  openParkingArea: number;
+  closedParkingArea: number;
+  hasPool: boolean;
+  /** Baz alınan m² maliyet aralığı (TL) — konut alanı için. */
   costPerSquareMeterMin: number;
   costPerSquareMeterMax: number;
-  /** Kullanım alanı + ortak alan + otopark toplamına göre hesaplanan toplam maliyet aralığı (TL). */
+  /** Tüm bileşenler (konut + ticari + ortak + istinat + otopark + havuz) dahil toplam tahmini maliyet aralığı (TL). */
   totalCostMin: number;
   totalCostMax: number;
   laborSharePercent: number;
