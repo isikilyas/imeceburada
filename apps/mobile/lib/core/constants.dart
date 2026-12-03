@@ -367,6 +367,8 @@ const List<TradeField> tradeFields = [
       Option('KALITE_KONTROL_SORUMLUSU', 'Kalite Kontrol Sorumlusu'),
       Option('METRAJ_UZMANI', 'Metraj Uzmanı'),
       Option('HAKEDIS_UZMANI', 'Hakediş Uzmanı'),
+      Option('SATIN_ALMA_SORUMLUSU', 'Satın Alma Sorumlusu'),
+      Option('SATIN_ALMA_PERSONELI', 'Satın Alma Personeli'),
     ]),
   ]),
   TradeField('📐', 'Harita ve Ölçüm', [
@@ -558,6 +560,21 @@ const List<Option> wagePeriods = [
 const List<Option> priceSubmissionTypes = [
   Option('ACTUAL', 'Gerçekleşen / Ödenen'),
   Option('OFFER', 'Teklif / Beklenti'),
+];
+
+const List<Option> housingTypes = [
+  Option('STUDIO', 'Stüdyo (1+0)'),
+  Option('ONE_PLUS_ONE', '1+1'),
+  Option('TWO_PLUS_ONE', '2+1'),
+  Option('THREE_PLUS_ONE', '3+1'),
+  Option('FOUR_PLUS_ONE', '4+1'),
+  Option('VILLA', 'Villa / Müstakil'),
+];
+
+const List<Option> parkingTypes = [
+  Option('NONE', 'Otopark Yok'),
+  Option('OPEN', 'Açık Otopark'),
+  Option('CLOSED', 'Kapalı Otopark'),
 ];
 
 const List<Option> expectedRatePeriods = [

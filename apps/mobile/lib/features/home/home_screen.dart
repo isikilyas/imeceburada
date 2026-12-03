@@ -15,6 +15,7 @@ import '../jobs/my_applications_screen.dart';
 import '../material_listings/material_listings_screen.dart';
 import '../profile/candidate_profile_screen.dart';
 import '../material_listings/supplier_dashboard_screen.dart';
+import '../site_radar/new_site_request_screen.dart';
 import '../subcontractors/subcontractor_dashboard_screen.dart';
 import '../subcontractors/subcontractor_directory_screen.dart';
 import '../weather/weather_screen.dart';
@@ -107,7 +108,7 @@ class HomeScreen extends StatelessWidget {
         ),
       _SearchOption(
         icon: Icons.work_outline,
-        labelKey: 'home.searchOptionJobs',
+        labelKey: authUser?.role == 'CANDIDATE' ? 'home.searchOptionJobs' : 'home.searchOptionJobsBrowse',
         onTap: () => onNavigateTab(2),
       ),
       _SearchOption(
@@ -136,6 +137,13 @@ class HomeScreen extends StatelessWidget {
         labelKey: 'home.searchOptionMaterials',
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const MaterialListingsScreen()),
+        ),
+      ),
+      _SearchOption(
+        icon: Icons.bolt_outlined,
+        labelKey: 'home.searchOptionPostSiteRequest',
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const NewSiteRequestScreen()),
         ),
       ),
     ];
