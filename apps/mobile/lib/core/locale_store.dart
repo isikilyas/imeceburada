@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'i18n/dictionaries/auth.dart';
 import 'i18n/dictionaries/candidates.dart';
 import 'i18n/dictionaries/company.dart';
+import 'i18n/dictionaries/cost_estimator.dart';
 import 'i18n/dictionaries/equipment.dart';
 import 'i18n/dictionaries/favorites.dart';
 import 'i18n/dictionaries/home.dart';
@@ -83,6 +84,7 @@ Map<String, Map<String, String>> _mergeDicts() {
     authDict,
     candidatesDict,
     companyDict,
+    costEstimatorDict,
     equipmentDict,
     favoritesDict,
     homeDict,

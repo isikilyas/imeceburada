@@ -52,12 +52,17 @@ export function RoleQuickAccess() {
     links = [
       { href: "/jobs", icon: "work_outline", label: t("home.moduleJobsTitle") },
       { href: "/dashboard/candidate", icon: "assignment", label: t("nav.dashboard") },
+      { href: "/site-radar", icon: "map", label: t("nav.siteRadar") },
+      { href: "/wage-index", icon: "show_chart", label: t("nav.wageIndex") },
     ];
   } else if (user.role === "COMPANY") {
     links = [
       { href: "/candidates", icon: "engineering", label: t("nav.candidates") },
       { href: "/subcontractors", icon: "apartment", label: t("nav.subcontractors") },
       { href: "/dashboard/company", icon: "assignment", label: t("nav.dashboard") },
+      { href: "/wage-index", icon: "show_chart", label: t("nav.wageIndex") },
+      { href: "/material-index", icon: "trending_up", label: t("nav.materialIndex") },
+      { href: "/cost-estimator", icon: "calculate", label: t("costEstimator.heading") },
     ];
   } else if (user.role === "SUPPLIER") {
     links = [
@@ -70,6 +75,9 @@ export function RoleQuickAccess() {
       { href: "/jobs?listingType=SUBCONTRACTOR", icon: "work_outline", label: t("home.quickAccessSubcontractorJobs") },
       { href: "/dashboard/subcontractor", icon: "assignment", label: t("nav.dashboard") },
       { href: "/equipment", icon: "construction", label: t("home.moduleEquipmentTitle") },
+      { href: "/membership", icon: "credit_card", label: t("nav.membership") },
+      { href: "/wage-index", icon: "show_chart", label: t("nav.wageIndex") },
+      { href: "/material-index", icon: "trending_up", label: t("nav.materialIndex") },
     ];
   } else if (user.role === "ADMIN") {
     links = [{ href: "/account", icon: "settings", label: t("nav.accountPanel") }];
@@ -97,11 +105,16 @@ export function RoleQuickAccess() {
     ...(user.role === "CANDIDATE"
       ? [{ href: "/account", icon: "campaign", label: t("home.quickAccessPostCandidateAd") }]
       : []),
-    { href: "/jobs", icon: "work_outline", label: t("home.quickAccessSearchJobs") },
+    {
+      href: "/jobs",
+      icon: "work_outline",
+      label: user.role === "CANDIDATE" ? t("home.quickAccessSearchJobs") : t("home.quickAccessSearchJobsBrowse"),
+    },
     { href: "/candidates", icon: "engineering", label: t("home.quickAccessSearchCandidates") },
     { href: "/subcontractors", icon: "apartment", label: t("home.quickAccessSearchSubcontractors") },
     { href: "/equipment", icon: "construction", label: t("home.quickAccessSearchEquipment") },
     { href: "/material-listings", icon: "inventory_2", label: t("home.quickAccessSearchMaterials") },
+    { href: "/site-radar/new", icon: "bolt", label: t("home.quickAccessPostSiteRequest") },
   ];
 
   // Arama çubuğuyla aynı hedefe giden kartları gösterme — tekrarı önler.

@@ -24,6 +24,7 @@ import { TaxonomyModule } from "./taxonomy/taxonomy.module";
 import { AddressesModule } from "./addresses/addresses.module";
 import { MessagesModule } from "./messages/messages.module";
 import { ReviewsModule } from "./reviews/reviews.module";
+import { CostEstimatorModule } from "./cost-estimator/cost-estimator.module";
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { ReviewsModule } from "./reviews/reviews.module";
     AddressesModule,
     MessagesModule,
     ReviewsModule,
+    CostEstimatorModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

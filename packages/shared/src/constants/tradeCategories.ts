@@ -521,6 +521,8 @@ export const TRADE_FIELDS: TradeField[] = [
           { value: "KALITE_KONTROL_SORUMLUSU", label: "Kalite Kontrol Sorumlusu" },
           { value: "METRAJ_UZMANI", label: "Metraj Uzmanı" },
           { value: "HAKEDIS_UZMANI", label: "Hakediş Uzmanı" },
+          { value: "SATIN_ALMA_SORUMLUSU", label: "Satın Alma Sorumlusu" },
+          { value: "SATIN_ALMA_PERSONELI", label: "Satın Alma Personeli" },
         ],
       },
       {

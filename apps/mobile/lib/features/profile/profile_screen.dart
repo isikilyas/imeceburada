@@ -9,6 +9,7 @@ import '../auth/register_screen.dart';
 import '../jobs/my_applications_screen.dart';
 import '../jobs/company_jobs_screen.dart';
 import '../candidates/candidate_directory_screen.dart';
+import '../cost_estimator/cost_estimator_screen.dart';
 import '../material_listings/supplier_dashboard_screen.dart';
 import '../membership/membership_screen.dart';
 import '../subcontractors/subcontractor_dashboard_screen.dart';
@@ -120,6 +121,12 @@ class ProfileScreen extends StatelessWidget {
                   onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                       builder: (_) => const MembershipScreen())),
                   child: Text(t('profile.membershipButton')),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => const CostEstimatorScreen())),
+                  child: Text(t('costEstimator.title')),
                 ),
               ],
               if (user.role == 'SUPPLIER')

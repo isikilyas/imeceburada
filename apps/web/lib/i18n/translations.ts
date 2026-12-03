@@ -9,6 +9,7 @@ import { componentsDict } from "./dictionaries/components";
 import { accountPanelDict } from "./dictionaries/account-panel";
 import { messagesDict } from "./dictionaries/messages";
 import { reviewsDict } from "./dictionaries/reviews";
+import { costEstimatorDict } from "./dictionaries/cost-estimator";
 
 const base = {
   tr: {
@@ -48,6 +49,8 @@ const base = {
       quickAccessSearchSubcontractors: "Taşeron Arıyorum",
       quickAccessSearchEquipment: "Ekipman Arıyorum",
       quickAccessSearchMaterials: "Malzeme Arıyorum",
+      quickAccessSearchJobsBrowse: "İş İlanlarını İncele",
+      quickAccessPostSiteRequest: "Acil İhtiyaç Yayınla",
       membershipTypeSuffix: "Hesabı",
       statsHeading: "Platformda Şu An",
       statJobs: "Aktif İş İlanı",
@@ -268,6 +271,8 @@ const base = {
       quickAccessSearchSubcontractors: "I'm Looking for a Subcontractor",
       quickAccessSearchEquipment: "I'm Looking for Equipment",
       quickAccessSearchMaterials: "I'm Looking for Materials",
+      quickAccessSearchJobsBrowse: "Browse Job Listings",
+      quickAccessPostSiteRequest: "Post an Urgent Request",
       membershipTypeSuffix: "Account",
       statsHeading: "On the Platform Right Now",
       statJobs: "Active Job Listings",
@@ -488,6 +493,8 @@ const base = {
       quickAccessSearchSubcontractors: "Ich suche einen Subunternehmer",
       quickAccessSearchEquipment: "Ich suche Geräte",
       quickAccessSearchMaterials: "Ich suche Material",
+      quickAccessSearchJobsBrowse: "Stellenanzeigen durchsuchen",
+      quickAccessPostSiteRequest: "Dringenden Bedarf veröffentlichen",
       membershipTypeSuffix: "Konto",
       statsHeading: "Aktuell auf der Plattform",
       statJobs: "Aktive Stellenanzeigen",
@@ -709,6 +716,8 @@ const base = {
       quickAccessSearchSubcontractors: "Ищу субподрядчика",
       quickAccessSearchEquipment: "Ищу технику",
       quickAccessSearchMaterials: "Ищу материалы",
+      quickAccessSearchJobsBrowse: "Просмотреть вакансии",
+      quickAccessPostSiteRequest: "Опубликовать срочную заявку",
       membershipTypeSuffix: "аккаунт",
       statsHeading: "Сейчас на платформе",
       statJobs: "Активных вакансий",
@@ -928,6 +937,8 @@ const base = {
       quickAccessSearchSubcontractors: "أبحث عن مقاول من الباطن",
       quickAccessSearchEquipment: "أبحث عن معدات",
       quickAccessSearchMaterials: "أبحث عن مواد",
+      quickAccessSearchJobsBrowse: "تصفح إعلانات الوظائف",
+      quickAccessPostSiteRequest: "انشر طلبًا عاجلًا",
       membershipTypeSuffix: "حساب",
       statsHeading: "على المنصة الآن",
       statJobs: "إعلان وظيفة نشط",
@@ -1148,6 +1159,8 @@ const base = {
       quickAccessSearchSubcontractors: "Busco un Subcontratista",
       quickAccessSearchEquipment: "Busco Maquinaria",
       quickAccessSearchMaterials: "Busco Materiales",
+      quickAccessSearchJobsBrowse: "Ver Ofertas de Empleo",
+      quickAccessPostSiteRequest: "Publicar Solicitud Urgente",
       membershipTypeSuffix: "Cuenta",
       statsHeading: "Ahora Mismo en la Plataforma",
       statJobs: "Anuncios de Empleo Activos",
@@ -1369,6 +1382,8 @@ const base = {
       quickAccessSearchSubcontractors: "Je Cherche un Sous-traitant",
       quickAccessSearchEquipment: "Je Cherche du Matériel",
       quickAccessSearchMaterials: "Je Cherche des Matériaux",
+      quickAccessSearchJobsBrowse: "Voir les Offres d'Emploi",
+      quickAccessPostSiteRequest: "Publier une Demande Urgente",
       membershipTypeSuffix: "Compte",
       statsHeading: "Sur la Plateforme en Ce Moment",
       statJobs: "Offres d'Emploi Actives",
@@ -1570,6 +1585,7 @@ function mergeLocale<L extends keyof typeof base>(locale: L) {
     accountPanel: accountPanelDict[locale],
     messages: messagesDict[locale],
     reviews: reviewsDict[locale],
+    costEstimator: costEstimatorDict[locale],
   };
 }
 
