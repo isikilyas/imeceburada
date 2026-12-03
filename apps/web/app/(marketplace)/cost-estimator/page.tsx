@@ -24,7 +24,6 @@ export default function CostEstimatorPage() {
   ]);
   const [commonArea, setCommonArea] = useState("");
   const [retainingWallArea, setRetainingWallArea] = useState("");
-  const [floorCount, setFloorCount] = useState("");
   const [openParkingArea, setOpenParkingArea] = useState("");
   const [hasPool, setHasPool] = useState(false);
 
@@ -56,7 +55,6 @@ export default function CostEstimatorPage() {
           residentialUnits: residentialUnits.map((u) => ({ housingType: u.housingType, area: Number(u.area) || 0 })),
           commonArea: Number(commonArea) || 0,
           retainingWallArea: Number(retainingWallArea) || 0,
-          floorCount: Number(floorCount) || 1,
           openParkingArea: Number(openParkingArea) || 0,
           hasPool,
         }),
@@ -156,18 +154,6 @@ export default function CostEstimatorPage() {
             onChange={(e) => setRetainingWallArea(e.target.value)}
             className={inputClass}
             placeholder="0"
-          />
-        </Field>
-
-        <Field label={t("costEstimator.floorCountLabel")}>
-          <input
-            type="number"
-            min={1}
-            max={200}
-            value={floorCount}
-            onChange={(e) => setFloorCount(e.target.value)}
-            className={inputClass}
-            placeholder="1"
           />
         </Field>
 

@@ -28,7 +28,6 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
   ];
   final _commonAreaController = TextEditingController();
   final _retainingWallAreaController = TextEditingController();
-  final _floorCountController = TextEditingController();
   final _openParkingAreaController = TextEditingController();
   bool _hasPool = false;
 
@@ -66,7 +65,6 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
             .toList(),
         'commonArea': num.tryParse(_commonAreaController.text.trim()) ?? 0,
         'retainingWallArea': num.tryParse(_retainingWallAreaController.text.trim()) ?? 0,
-        'floorCount': num.tryParse(_floorCountController.text.trim()) ?? 1,
         'openParkingArea': num.tryParse(_openParkingAreaController.text.trim()) ?? 0,
         'hasPool': _hasPool,
       });
@@ -87,7 +85,6 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
     }
     _commonAreaController.dispose();
     _retainingWallAreaController.dispose();
-    _floorCountController.dispose();
     _openParkingAreaController.dispose();
     super.dispose();
   }
@@ -185,12 +182,6 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
             controller: _retainingWallAreaController,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(labelText: t('costEstimator.retainingWallAreaLabel'), hintText: '0'),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _floorCountController,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: t('costEstimator.floorCountLabel'), hintText: '1'),
           ),
           const SizedBox(height: 12),
           TextField(
