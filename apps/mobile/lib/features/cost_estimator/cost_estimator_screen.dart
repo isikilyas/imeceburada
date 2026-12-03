@@ -16,10 +16,15 @@ class CostEstimatorScreen extends StatefulWidget {
 
 class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
   String _city = turkishProvinces.first;
-  String _housingType = housingTypes.first.value;
-  String _parkingType = parkingTypes.first.value;
-  final _usableAreaController = TextEditingController(text: '100');
+  String _housingType = housingTypes[2].value;
+  final _residentialAreaController = TextEditingController(text: '100');
+  final _commercialAreaController = TextEditingController(text: '0');
   final _commonAreaController = TextEditingController(text: '20');
+  final _retainingWallAreaController = TextEditingController(text: '0');
+  final _floorCountController = TextEditingController(text: '1');
+  final _openParkingAreaController = TextEditingController(text: '0');
+  final _closedParkingAreaController = TextEditingController(text: '0');
+  bool _hasPool = false;
 
   bool _isSubmitting = false;
   String? _error;
@@ -35,9 +40,14 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
       final raw = await context.read<AuthStore>().authorizedGet('/cost-estimator', query: {
         'city': _city,
         'housingType': _housingType,
-        'usableArea': _usableAreaController.text.trim(),
+        'residentialArea': _residentialAreaController.text.trim(),
+        'commercialArea': _commercialAreaController.text.trim(),
         'commonArea': _commonAreaController.text.trim(),
-        'parkingType': _parkingType,
+        'retainingWallArea': _retainingWallAreaController.text.trim(),
+        'floorCount': _floorCountController.text.trim(),
+        'openParkingArea': _openParkingAreaController.text.trim(),
+        'closedParkingArea': _closedParkingAreaController.text.trim(),
+        'hasPool': '$_hasPool',
       });
       setState(() => _result = raw as Map<String, dynamic>);
     } on ApiException catch (e) {
@@ -51,8 +61,13 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
 
   @override
   void dispose() {
-    _usableAreaController.dispose();
+    _residentialAreaController.dispose();
+    _commercialAreaController.dispose();
     _commonAreaController.dispose();
+    _retainingWallAreaController.dispose();
+    _floorCountController.dispose();
+    _openParkingAreaController.dispose();
+    _closedParkingAreaController.dispose();
     super.dispose();
   }
 
@@ -93,9 +108,15 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
             onChanged: (v) => setState(() => _housingType = v),
           ),
           TextField(
-            controller: _usableAreaController,
+            controller: _residentialAreaController,
             keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: t('costEstimator.usableAreaLabel')),
+            decoration: InputDecoration(labelText: t('costEstimator.residentialAreaLabel')),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _commercialAreaController,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: t('costEstimator.commercialAreaLabel')),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -103,12 +124,37 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
             keyboardType: TextInputType.number,
             decoration: InputDecoration(labelText: t('costEstimator.commonAreaLabel')),
           ),
-          const SizedBox(height: 14),
-          AppDropdown(
-            label: t('costEstimator.parkingTypeLabel'),
-            value: _parkingType,
-            options: parkingTypes,
-            onChanged: (v) => setState(() => _parkingType = v),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _retainingWallAreaController,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: t('costEstimator.retainingWallAreaLabel')),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _floorCountController,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: t('costEstimator.floorCountLabel')),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _openParkingAreaController,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: t('costEstimator.openParkingAreaLabel')),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _closedParkingAreaController,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: t('costEstimator.closedParkingAreaLabel')),
+          ),
+          const SizedBox(height: 8),
+          CheckboxListTile(
+            value: _hasPool,
+            onChanged: (v) => setState(() => _hasPool = v ?? false),
+            title: Text(t('costEstimator.hasPoolLabel'), style: const TextStyle(color: AppColors.silver300, fontSize: 14)),
+            controlAffinity: ListTileControlAffinity.leading,
+            contentPadding: EdgeInsets.zero,
           ),
           if (_error != null) ...[
             const SizedBox(height: 8),

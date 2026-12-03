@@ -1,14 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import {
-  CostEstimateResult,
-  HOUSING_TYPE_OPTIONS,
-  PARKING_TYPE_OPTIONS,
-  HousingType,
-  ParkingType,
-  TURKISH_PROVINCES,
-} from "@imeceburada/shared";
+import { CostEstimateResult, HOUSING_TYPE_OPTIONS, HousingType, TURKISH_PROVINCES } from "@imeceburada/shared";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { ApiError } from "@/lib/api-client";
@@ -21,9 +14,14 @@ export default function CostEstimatorPage() {
 
   const [city, setCity] = useState(TURKISH_PROVINCES[0]);
   const [housingType, setHousingType] = useState<HousingType>(HOUSING_TYPE_OPTIONS[2].value);
-  const [usableArea, setUsableArea] = useState(100);
+  const [residentialArea, setResidentialArea] = useState(100);
+  const [commercialArea, setCommercialArea] = useState(0);
   const [commonArea, setCommonArea] = useState(20);
-  const [parkingType, setParkingType] = useState<ParkingType>("NONE");
+  const [retainingWallArea, setRetainingWallArea] = useState(0);
+  const [floorCount, setFloorCount] = useState(1);
+  const [openParkingArea, setOpenParkingArea] = useState(0);
+  const [closedParkingArea, setClosedParkingArea] = useState(0);
+  const [hasPool, setHasPool] = useState(false);
 
   const [result, setResult] = useState<CostEstimateResult | null>(null);
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
@@ -37,9 +35,14 @@ export default function CostEstimatorPage() {
       const params = new URLSearchParams({
         city,
         housingType,
-        usableArea: String(usableArea),
+        residentialArea: String(residentialArea),
+        commercialArea: String(commercialArea),
         commonArea: String(commonArea),
-        parkingType,
+        retainingWallArea: String(retainingWallArea),
+        floorCount: String(floorCount),
+        openParkingArea: String(openParkingArea),
+        closedParkingArea: String(closedParkingArea),
+        hasPool: String(hasPool),
       });
       const data = await authFetch<CostEstimateResult>(`/cost-estimator?${params.toString()}`);
       setResult(data);
@@ -83,13 +86,24 @@ export default function CostEstimatorPage() {
           </select>
         </Field>
 
-        <Field label={t("costEstimator.usableAreaLabel")}>
+        <Field label={t("costEstimator.residentialAreaLabel")}>
           <input
             type="number"
-            min={1}
-            max={5000}
-            value={usableArea}
-            onChange={(e) => setUsableArea(Number(e.target.value))}
+            min={0}
+            max={500000}
+            value={residentialArea}
+            onChange={(e) => setResidentialArea(Number(e.target.value))}
+            className={inputClass}
+          />
+        </Field>
+
+        <Field label={t("costEstimator.commercialAreaLabel")}>
+          <input
+            type="number"
+            min={0}
+            max={500000}
+            value={commercialArea}
+            onChange={(e) => setCommercialArea(Number(e.target.value))}
             className={inputClass}
           />
         </Field>
@@ -98,26 +112,61 @@ export default function CostEstimatorPage() {
           <input
             type="number"
             min={0}
-            max={5000}
+            max={500000}
             value={commonArea}
             onChange={(e) => setCommonArea(Number(e.target.value))}
             className={inputClass}
           />
         </Field>
 
-        <Field label={t("costEstimator.parkingTypeLabel")}>
-          <select
-            value={parkingType}
-            onChange={(e) => setParkingType(e.target.value as ParkingType)}
-            className={selectClass}
-          >
-            {PARKING_TYPE_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
+        <Field label={t("costEstimator.retainingWallAreaLabel")}>
+          <input
+            type="number"
+            min={0}
+            max={500000}
+            value={retainingWallArea}
+            onChange={(e) => setRetainingWallArea(Number(e.target.value))}
+            className={inputClass}
+          />
         </Field>
+
+        <Field label={t("costEstimator.floorCountLabel")}>
+          <input
+            type="number"
+            min={1}
+            max={200}
+            value={floorCount}
+            onChange={(e) => setFloorCount(Number(e.target.value))}
+            className={inputClass}
+          />
+        </Field>
+
+        <Field label={t("costEstimator.openParkingAreaLabel")}>
+          <input
+            type="number"
+            min={0}
+            max={100000}
+            value={openParkingArea}
+            onChange={(e) => setOpenParkingArea(Number(e.target.value))}
+            className={inputClass}
+          />
+        </Field>
+
+        <Field label={t("costEstimator.closedParkingAreaLabel")}>
+          <input
+            type="number"
+            min={0}
+            max={100000}
+            value={closedParkingArea}
+            onChange={(e) => setClosedParkingArea(Number(e.target.value))}
+            className={inputClass}
+          />
+        </Field>
+
+        <label className="flex items-center gap-2 text-sm text-silver-300">
+          <input type="checkbox" checked={hasPool} onChange={(e) => setHasPool(e.target.checked)} />
+          {t("costEstimator.hasPoolLabel")}
+        </label>
 
         {error && <p className="text-sm text-red-400">{error}</p>}
 
