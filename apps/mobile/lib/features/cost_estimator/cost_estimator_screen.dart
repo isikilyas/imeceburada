@@ -7,6 +7,13 @@ import '../../core/locale_store.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_dropdown.dart';
 
+class _ResidentialUnitRow {
+  String housingType;
+  final TextEditingController areaController;
+  _ResidentialUnitRow({required this.housingType, required String initialArea})
+      : areaController = TextEditingController(text: initialArea);
+}
+
 class CostEstimatorScreen extends StatefulWidget {
   const CostEstimatorScreen({super.key});
 
@@ -16,8 +23,9 @@ class CostEstimatorScreen extends StatefulWidget {
 
 class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
   String _city = turkishProvinces.first;
-  String _housingType = housingTypes[2].value;
-  final _residentialAreaController = TextEditingController(text: '100');
+  final List<_ResidentialUnitRow> _residentialUnits = [
+    _ResidentialUnitRow(housingType: housingTypes[2].value, initialArea: '100'),
+  ];
   final _commercialAreaController = TextEditingController(text: '0');
   final _commonAreaController = TextEditingController(text: '20');
   final _retainingWallAreaController = TextEditingController(text: '0');
@@ -30,6 +38,19 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
   String? _error;
   Map<String, dynamic>? _result;
 
+  void _addUnitRow() {
+    setState(() {
+      _residentialUnits.add(_ResidentialUnitRow(housingType: housingTypes[0].value, initialArea: '50'));
+    });
+  }
+
+  void _removeUnitRow(int index) {
+    setState(() {
+      _residentialUnits[index].areaController.dispose();
+      _residentialUnits.removeAt(index);
+    });
+  }
+
   Future<void> _submit() async {
     final t = context.read<LocaleStore>().t;
     setState(() {
@@ -37,17 +58,21 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
       _error = null;
     });
     try {
-      final raw = await context.read<AuthStore>().authorizedGet('/cost-estimator', query: {
+      final raw = await context.read<AuthStore>().authorizedPost('/cost-estimator', body: {
         'city': _city,
-        'housingType': _housingType,
-        'residentialArea': _residentialAreaController.text.trim(),
-        'commercialArea': _commercialAreaController.text.trim(),
-        'commonArea': _commonAreaController.text.trim(),
-        'retainingWallArea': _retainingWallAreaController.text.trim(),
-        'floorCount': _floorCountController.text.trim(),
-        'openParkingArea': _openParkingAreaController.text.trim(),
-        'closedParkingArea': _closedParkingAreaController.text.trim(),
-        'hasPool': '$_hasPool',
+        'residentialUnits': _residentialUnits
+            .map((row) => {
+                  'housingType': row.housingType,
+                  'area': num.tryParse(row.areaController.text.trim()) ?? 0,
+                })
+            .toList(),
+        'commercialArea': num.tryParse(_commercialAreaController.text.trim()) ?? 0,
+        'commonArea': num.tryParse(_commonAreaController.text.trim()) ?? 0,
+        'retainingWallArea': num.tryParse(_retainingWallAreaController.text.trim()) ?? 0,
+        'floorCount': num.tryParse(_floorCountController.text.trim()) ?? 1,
+        'openParkingArea': num.tryParse(_openParkingAreaController.text.trim()) ?? 0,
+        'closedParkingArea': num.tryParse(_closedParkingAreaController.text.trim()) ?? 0,
+        'hasPool': _hasPool,
       });
       setState(() => _result = raw as Map<String, dynamic>);
     } on ApiException catch (e) {
@@ -61,7 +86,9 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
 
   @override
   void dispose() {
-    _residentialAreaController.dispose();
+    for (final row in _residentialUnits) {
+      row.areaController.dispose();
+    }
     _commercialAreaController.dispose();
     _commonAreaController.dispose();
     _retainingWallAreaController.dispose();
@@ -101,18 +128,59 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
             options: turkishProvinces.map((p) => Option(p, p)).toList(),
             onChanged: (v) => setState(() => _city = v),
           ),
-          AppDropdown(
-            label: t('costEstimator.housingTypeLabel'),
-            value: _housingType,
-            options: housingTypes,
-            onChanged: (v) => setState(() => _housingType = v),
-          ),
-          TextField(
-            controller: _residentialAreaController,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: t('costEstimator.residentialAreaLabel')),
-          ),
           const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              border: Border.all(color: AppColors.ink700),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(t('costEstimator.residentialUnitsHeading'),
+                    style: const TextStyle(color: AppColors.silver300, fontWeight: FontWeight.w600, fontSize: 14)),
+                const SizedBox(height: 8),
+                for (int i = 0; i < _residentialUnits.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: AppDropdown(
+                            label: '',
+                            value: _residentialUnits[i].housingType,
+                            options: housingTypes,
+                            onChanged: (v) => setState(() => _residentialUnits[i].housingType = v),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          flex: 2,
+                          child: TextField(
+                            controller: _residentialUnits[i].areaController,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(hintText: t('costEstimator.areaPlaceholder')),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: _residentialUnits.length == 1 ? null : () => _removeUnitRow(i),
+                          icon: const Icon(Icons.delete_outline, color: AppColors.red400),
+                        ),
+                      ],
+                    ),
+                  ),
+                TextButton.icon(
+                  onPressed: _addUnitRow,
+                  icon: const Icon(Icons.add, color: AppColors.gold400),
+                  label: Text(t('costEstimator.addUnitRow'), style: const TextStyle(color: AppColors.gold400)),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
           TextField(
             controller: _commercialAreaController,
             keyboardType: TextInputType.number,

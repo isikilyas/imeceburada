@@ -7,14 +7,21 @@ import { useLocale } from "@/lib/i18n/locale-context";
 import { ApiError } from "@/lib/api-client";
 import { Field, inputClass, selectClass } from "@/components/form";
 import { FormSkeleton } from "@/components/form-skeleton";
+import { Icon } from "@/components/icon";
+
+interface ResidentialUnitRow {
+  housingType: HousingType;
+  area: number;
+}
 
 export default function CostEstimatorPage() {
   const { user, isLoading: authLoading, authFetch } = useAuth();
   const { t } = useLocale();
 
   const [city, setCity] = useState(TURKISH_PROVINCES[0]);
-  const [housingType, setHousingType] = useState<HousingType>(HOUSING_TYPE_OPTIONS[2].value);
-  const [residentialArea, setResidentialArea] = useState(100);
+  const [residentialUnits, setResidentialUnits] = useState<ResidentialUnitRow[]>([
+    { housingType: HOUSING_TYPE_OPTIONS[2].value, area: 100 },
+  ]);
   const [commercialArea, setCommercialArea] = useState(0);
   const [commonArea, setCommonArea] = useState(20);
   const [retainingWallArea, setRetainingWallArea] = useState(0);
@@ -27,24 +34,37 @@ export default function CostEstimatorPage() {
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
 
+  function addUnitRow() {
+    setResidentialUnits((prev) => [...prev, { housingType: HOUSING_TYPE_OPTIONS[0].value, area: 50 }]);
+  }
+
+  function removeUnitRow(index: number) {
+    setResidentialUnits((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  function updateUnitRow(index: number, patch: Partial<ResidentialUnitRow>) {
+    setResidentialUnits((prev) => prev.map((row, i) => (i === index ? { ...row, ...patch } : row)));
+  }
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setStatus("submitting");
     setError(null);
     try {
-      const params = new URLSearchParams({
-        city,
-        housingType,
-        residentialArea: String(residentialArea),
-        commercialArea: String(commercialArea),
-        commonArea: String(commonArea),
-        retainingWallArea: String(retainingWallArea),
-        floorCount: String(floorCount),
-        openParkingArea: String(openParkingArea),
-        closedParkingArea: String(closedParkingArea),
-        hasPool: String(hasPool),
+      const data = await authFetch<CostEstimateResult>(`/cost-estimator`, {
+        method: "POST",
+        body: JSON.stringify({
+          city,
+          residentialUnits,
+          commercialArea,
+          commonArea,
+          retainingWallArea,
+          floorCount,
+          openParkingArea,
+          closedParkingArea,
+          hasPool,
+        }),
       });
-      const data = await authFetch<CostEstimateResult>(`/cost-estimator?${params.toString()}`);
       setResult(data);
       setStatus("idle");
     } catch (err) {
@@ -72,30 +92,52 @@ export default function CostEstimatorPage() {
           </select>
         </Field>
 
-        <Field label={t("costEstimator.housingTypeLabel")}>
-          <select
-            value={housingType}
-            onChange={(e) => setHousingType(e.target.value as HousingType)}
-            className={selectClass}
-          >
-            {HOUSING_TYPE_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
+        <div className="rounded-lg border border-ink-700 p-4">
+          <p className="mb-3 text-sm font-medium text-silver-300">{t("costEstimator.residentialUnitsHeading")}</p>
+          <div className="space-y-2">
+            {residentialUnits.map((row, index) => (
+              <div key={index} className="flex items-center gap-2">
+                <select
+                  value={row.housingType}
+                  onChange={(e) => updateUnitRow(index, { housingType: e.target.value as HousingType })}
+                  className={selectClass}
+                >
+                  {HOUSING_TYPE_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="number"
+                  min={0}
+                  max={500000}
+                  value={row.area}
+                  onChange={(e) => updateUnitRow(index, { area: Number(e.target.value) })}
+                  className={inputClass}
+                  placeholder={t("costEstimator.areaPlaceholder")}
+                />
+                <button
+                  type="button"
+                  onClick={() => removeUnitRow(index)}
+                  disabled={residentialUnits.length === 1}
+                  className="shrink-0 rounded-lg border border-ink-700 p-2 text-silver-400 transition hover:border-red-400/50 hover:text-red-400 disabled:opacity-30"
+                  aria-label={t("costEstimator.removeUnitRow")}
+                >
+                  <Icon name="delete" className="text-base" />
+                </button>
+              </div>
             ))}
-          </select>
-        </Field>
-
-        <Field label={t("costEstimator.residentialAreaLabel")}>
-          <input
-            type="number"
-            min={0}
-            max={500000}
-            value={residentialArea}
-            onChange={(e) => setResidentialArea(Number(e.target.value))}
-            className={inputClass}
-          />
-        </Field>
+          </div>
+          <button
+            type="button"
+            onClick={addUnitRow}
+            className="mt-3 flex items-center gap-1 text-sm font-medium text-gold-400 hover:text-gold-300"
+          >
+            <Icon name="add" className="text-base" />
+            {t("costEstimator.addUnitRow")}
+          </button>
+        </div>
 
         <Field label={t("costEstimator.commercialAreaLabel")}>
           <input

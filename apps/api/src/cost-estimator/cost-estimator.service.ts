@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
-import { CostEstimateQueryDto } from "./dto/cost-estimate-query.dto";
+import { CostEstimateDto } from "./dto/cost-estimate.dto";
 import { CostEstimateResult, HousingType, WAGE_INDEX_MIN_SAMPLE_SIZE } from "@imeceburada/shared";
 
 /** Genel inşaat işçiliğini temsil eden referans meslek — canlı ücret verisiyle karşılaştırma için kullanılır. */
@@ -89,20 +89,10 @@ export class CostEstimatorService {
     return { ratio, usedLiveData: true, sampleSize: row.sampleSize, average: Math.round(row.averageAmount) };
   }
 
-  async estimate(query: CostEstimateQueryDto): Promise<CostEstimateResult> {
-    const {
-      city,
-      housingType,
-      residentialArea,
-      commercialArea,
-      commonArea,
-      retainingWallArea,
-      floorCount,
-      openParkingArea,
-      closedParkingArea,
-      hasPool,
-    } = query;
+  async estimate(dto: CostEstimateDto): Promise<CostEstimateResult> {
+    const { city, residentialUnits, commercialArea, commonArea, retainingWallArea, floorCount, openParkingArea, closedParkingArea, hasPool } = dto;
 
+    const residentialArea = residentialUnits.reduce((sum, u) => sum + u.area, 0);
     if (residentialArea <= 0 && commercialArea <= 0) {
       throw new BadRequestException("Konut veya ticari alandan en az biri 0'dan büyük olmalı");
     }
@@ -112,16 +102,22 @@ export class CostEstimatorService {
     const wageAdjustment = 1 + (wageRatio - 1) * (LABOR_SHARE_PERCENT / 100);
     const fMultiplier = floorMultiplier(floorCount);
 
-    const adjustedResidentialCostPerSqm = RESIDENTIAL_BASE_COST_PER_SQM[housingType] * cityMultiplier * fMultiplier * wageAdjustment;
     const adjustedCommercialCostPerSqm = COMMERCIAL_BASE_COST_PER_SQM * cityMultiplier * fMultiplier * wageAdjustment;
 
-    const costPerSquareMeterMin = Math.round(adjustedResidentialCostPerSqm * (1 - RANGE_SPREAD));
-    const costPerSquareMeterMax = Math.round(adjustedResidentialCostPerSqm * (1 + RANGE_SPREAD));
+    // Her daire tipi kendi birim maliyetiyle hesaplanır, sonra toplanır — tek bir
+    // "ortalama" tipe indirgenmez, bu yüzden karma tip projelerde de isabetli kalır.
+    const residentialCost = residentialUnits.reduce((sum, unit) => {
+      const perSqm = RESIDENTIAL_BASE_COST_PER_SQM[unit.housingType] * cityMultiplier * fMultiplier * wageAdjustment;
+      return sum + unit.area * perSqm;
+    }, 0);
 
-    // Ortak alan, hangi kullanım baskınsa onun birim maliyetiyle fiyatlandırılır.
-    const dominantCostPerSqm = residentialArea >= commercialArea ? adjustedResidentialCostPerSqm : adjustedCommercialCostPerSqm;
+    const weightedResidentialCostPerSqm = residentialArea > 0 ? residentialCost / residentialArea : adjustedCommercialCostPerSqm;
+    const costPerSquareMeterMin = Math.round(weightedResidentialCostPerSqm * (1 - RANGE_SPREAD));
+    const costPerSquareMeterMax = Math.round(weightedResidentialCostPerSqm * (1 + RANGE_SPREAD));
 
-    const residentialCost = residentialArea * adjustedResidentialCostPerSqm;
+    // Ortak alan, hangi kullanım baskınsa onun ağırlıklı birim maliyetiyle fiyatlandırılır.
+    const dominantCostPerSqm = residentialArea >= commercialArea ? weightedResidentialCostPerSqm : adjustedCommercialCostPerSqm;
+
     const commercialCost = commercialArea * adjustedCommercialCostPerSqm;
     const commonAreaCost = commonArea * COMMON_AREA_FACTOR * dominantCostPerSqm;
     const retainingWallCost = retainingWallArea * RETAINING_WALL_COST_PER_SQM * cityMultiplier;
@@ -135,7 +131,6 @@ export class CostEstimatorService {
 
     return {
       city,
-      housingType,
       residentialArea,
       commercialArea,
       commonArea,

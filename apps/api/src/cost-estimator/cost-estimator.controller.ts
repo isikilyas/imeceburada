@@ -1,6 +1,6 @@
-import { Controller, Get, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Post, UseGuards } from "@nestjs/common";
 import { CostEstimatorService } from "./cost-estimator.service";
-import { CostEstimateQueryDto } from "./dto/cost-estimate-query.dto";
+import { CostEstimateDto } from "./dto/cost-estimate.dto";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import { RolesGuard } from "../auth/guards/roles.guard";
 import { Roles } from "../auth/decorators/roles.decorator";
@@ -11,8 +11,8 @@ export class CostEstimatorController {
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles("COMPANY")
-  @Get()
-  estimate(@Query() query: CostEstimateQueryDto) {
-    return this.costEstimatorService.estimate(query);
+  @Post()
+  estimate(@Body() dto: CostEstimateDto) {
+    return this.costEstimatorService.estimate(dto);
   }
 }

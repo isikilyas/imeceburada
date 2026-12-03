@@ -1,11 +1,16 @@
 export type HousingType = "STUDIO" | "ONE_PLUS_ONE" | "TWO_PLUS_ONE" | "THREE_PLUS_ONE" | "FOUR_PLUS_ONE" | "VILLA";
 
+/** Bir projedeki tek bir daire tipi satırı — aynı projede birden fazla daire tipi bir arada olabilir. */
+export interface ResidentialUnit {
+  housingType: HousingType;
+  /** Bu daire tipinin toplam alanı (m²). */
+  area: number;
+}
+
 export interface CostEstimateInput {
   city: string;
-  /** Daire Alanı'nın hangi daire tipine göre fiyatlandırılacağı. */
-  housingType: HousingType;
-  /** Konut (daire) alanı (m²) — ticari alanla aynı projede birlikte bulunabilir. */
-  residentialArea: number;
+  /** Projedeki daire tipi/alan dağılımı — en az bir satır, ya da hiç konut yoksa boş dizi. */
+  residentialUnits: ResidentialUnit[];
   /** Ticari/dükkan alanı (m²). */
   commercialArea: number;
   /** Ortak alanlar (merdiven, lobi vb.) (m²). */
@@ -20,7 +25,7 @@ export interface CostEstimateInput {
 
 export interface CostEstimateResult {
   city: string;
-  housingType: HousingType;
+  /** Tüm residentialUnits satırlarının toplam alanı (m²). */
   residentialArea: number;
   commercialArea: number;
   commonArea: number;
@@ -29,7 +34,7 @@ export interface CostEstimateResult {
   openParkingArea: number;
   closedParkingArea: number;
   hasPool: boolean;
-  /** Baz alınan m² maliyet aralığı (TL) — konut alanı için. */
+  /** Konut alanının ağırlıklı ortalama m² maliyet aralığı (TL). */
   costPerSquareMeterMin: number;
   costPerSquareMeterMax: number;
   /** Tüm bileşenler (konut + ticari + ortak + istinat + otopark + havuz) dahil toplam tahmini maliyet aralığı (TL). */
