@@ -20,12 +20,12 @@ export default function CostEstimatorPage() {
 
   const [city, setCity] = useState(TURKISH_PROVINCES[0]);
   const [residentialUnits, setResidentialUnits] = useState<ResidentialUnitRow[]>([
-    { housingType: HOUSING_TYPE_OPTIONS[0].value, area: "100" },
+    { housingType: HOUSING_TYPE_OPTIONS[0].value, area: "" },
   ]);
-  const [commonArea, setCommonArea] = useState("20");
-  const [retainingWallArea, setRetainingWallArea] = useState("0");
-  const [floorCount, setFloorCount] = useState("1");
-  const [openParkingArea, setOpenParkingArea] = useState("0");
+  const [commonArea, setCommonArea] = useState("");
+  const [retainingWallArea, setRetainingWallArea] = useState("");
+  const [floorCount, setFloorCount] = useState("");
+  const [openParkingArea, setOpenParkingArea] = useState("");
   const [hasPool, setHasPool] = useState(false);
 
   const [result, setResult] = useState<CostEstimateResult | null>(null);
@@ -33,7 +33,7 @@ export default function CostEstimatorPage() {
   const [error, setError] = useState<string | null>(null);
 
   function addUnitRow() {
-    setResidentialUnits((prev) => [...prev, { housingType: HOUSING_TYPE_OPTIONS[0].value, area: "50" }]);
+    setResidentialUnits((prev) => [...prev, { housingType: HOUSING_TYPE_OPTIONS[0].value, area: "" }]);
   }
 
   function removeUnitRow(index: number) {
@@ -143,6 +143,7 @@ export default function CostEstimatorPage() {
             value={commonArea}
             onChange={(e) => setCommonArea(e.target.value)}
             className={inputClass}
+            placeholder="0"
           />
         </Field>
 
@@ -154,6 +155,7 @@ export default function CostEstimatorPage() {
             value={retainingWallArea}
             onChange={(e) => setRetainingWallArea(e.target.value)}
             className={inputClass}
+            placeholder="0"
           />
         </Field>
 
@@ -165,6 +167,7 @@ export default function CostEstimatorPage() {
             value={floorCount}
             onChange={(e) => setFloorCount(e.target.value)}
             className={inputClass}
+            placeholder="1"
           />
         </Field>
 
@@ -176,6 +179,7 @@ export default function CostEstimatorPage() {
             value={openParkingArea}
             onChange={(e) => setOpenParkingArea(e.target.value)}
             className={inputClass}
+            placeholder="0"
           />
         </Field>
 

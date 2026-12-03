@@ -24,12 +24,12 @@ class CostEstimatorScreen extends StatefulWidget {
 class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
   String _city = turkishProvinces.first;
   final List<_ResidentialUnitRow> _residentialUnits = [
-    _ResidentialUnitRow(housingType: housingTypes[0].value, initialArea: '100'),
+    _ResidentialUnitRow(housingType: housingTypes[0].value, initialArea: ''),
   ];
-  final _commonAreaController = TextEditingController(text: '20');
-  final _retainingWallAreaController = TextEditingController(text: '0');
-  final _floorCountController = TextEditingController(text: '1');
-  final _openParkingAreaController = TextEditingController(text: '0');
+  final _commonAreaController = TextEditingController();
+  final _retainingWallAreaController = TextEditingController();
+  final _floorCountController = TextEditingController();
+  final _openParkingAreaController = TextEditingController();
   bool _hasPool = false;
 
   bool _isSubmitting = false;
@@ -38,7 +38,7 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
 
   void _addUnitRow() {
     setState(() {
-      _residentialUnits.add(_ResidentialUnitRow(housingType: housingTypes[0].value, initialArea: '50'));
+      _residentialUnits.add(_ResidentialUnitRow(housingType: housingTypes[0].value, initialArea: ''));
     });
   }
 
@@ -178,25 +178,25 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
           TextField(
             controller: _commonAreaController,
             keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: t('costEstimator.commonAreaLabel')),
+            decoration: InputDecoration(labelText: t('costEstimator.commonAreaLabel'), hintText: '0'),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _retainingWallAreaController,
             keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: t('costEstimator.retainingWallAreaLabel')),
+            decoration: InputDecoration(labelText: t('costEstimator.retainingWallAreaLabel'), hintText: '0'),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _floorCountController,
             keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: t('costEstimator.floorCountLabel')),
+            decoration: InputDecoration(labelText: t('costEstimator.floorCountLabel'), hintText: '1'),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _openParkingAreaController,
             keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: t('costEstimator.openParkingAreaLabel')),
+            decoration: InputDecoration(labelText: t('costEstimator.openParkingAreaLabel'), hintText: '0'),
           ),
           const SizedBox(height: 8),
           CheckboxListTile(
