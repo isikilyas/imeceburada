@@ -26,6 +26,9 @@ const COMMON_AREA_FACTOR = 0.7;
 /** İstinat duvarları hafriyat + betonarme + su yalıtımı gerektirdiğinden normal m² maliyetinden belirgin yüksektir. */
 const RETAINING_WALL_COST_PER_SQM = 12000;
 
+/** Her blok için giriş, merdiven, asansör boşluğu gibi paylaşılan altyapının getirdiği ek maliyet (TL). */
+const BLOCK_OVERHEAD_COST = 350_000;
+
 const LABOR_SHARE_PERCENT = 35;
 const MATERIAL_SHARE_PERCENT = 65;
 
@@ -73,7 +76,7 @@ export class CostEstimatorService {
   }
 
   async estimate(dto: CostEstimateDto): Promise<CostEstimateResult> {
-    const { city, residentialArea, commercialArea, commonArea, retainingWallArea, poolArea } = dto;
+    const { city, blockCount, residentialArea, commercialArea, commonArea, retainingWallArea, poolArea } = dto;
 
     const totalArea = residentialArea + commercialArea + commonArea + retainingWallArea + poolArea;
     if (totalArea <= 0) {
@@ -91,14 +94,16 @@ export class CostEstimatorService {
     const commonAreaCost = commonArea * COMMON_AREA_FACTOR * costPerSqm;
     const retainingWallCost = retainingWallArea * RETAINING_WALL_COST_PER_SQM * cityMultiplier;
     const poolCost = poolArea * costPerSqm;
+    const blockCost = blockCount * BLOCK_OVERHEAD_COST * cityMultiplier;
 
-    const totalPointEstimate = residentialCost + commercialCost + commonAreaCost + retainingWallCost + poolCost;
+    const totalPointEstimate = residentialCost + commercialCost + commonAreaCost + retainingWallCost + poolCost + blockCost;
     const totalCostMin = Math.round(totalPointEstimate * (1 - RANGE_SPREAD));
     const totalCostMax = Math.round(totalPointEstimate * (1 + RANGE_SPREAD));
     const inflationScenarioCost = Math.round(totalCostMax * (1 + INFLATION_SCENARIO_BUFFER));
 
     return {
       city,
+      blockCount,
       residentialArea,
       commercialArea,
       commonArea,
@@ -109,6 +114,7 @@ export class CostEstimatorService {
       commonAreaCost: Math.round(commonAreaCost),
       retainingWallCost: Math.round(retainingWallCost),
       poolCost: Math.round(poolCost),
+      blockCost: Math.round(blockCost),
       totalArea,
       totalCostMin,
       totalCostMax,

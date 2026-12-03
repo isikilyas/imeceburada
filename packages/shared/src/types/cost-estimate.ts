@@ -1,5 +1,7 @@
 export interface CostEstimateInput {
   city: string;
+  /** Projedeki bina/blok sayısı — her ek blok kendi giriş/merdiven/asansör altyapısını gerektirir. */
+  blockCount: number;
   /** Daire (konut) alanı (m²). */
   residentialArea: number;
   /** Dükkan (ticari) alanı (m²). */
@@ -14,6 +16,7 @@ export interface CostEstimateInput {
 
 export interface CostEstimateResult {
   city: string;
+  blockCount: number;
   residentialArea: number;
   commercialArea: number;
   commonArea: number;
@@ -25,6 +28,8 @@ export interface CostEstimateResult {
   commonAreaCost: number;
   retainingWallCost: number;
   poolCost: number;
+  /** Blok sayısının getirdiği ek paylaşılan altyapı maliyeti (TL). */
+  blockCost: number;
   /** Tüm alan kalemlerinin toplamı (m²). */
   totalArea: number;
   /** Tüm bileşenler dahil toplam tahmini maliyet aralığı (TL). */
