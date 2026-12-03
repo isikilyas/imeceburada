@@ -563,12 +563,9 @@ const List<Option> priceSubmissionTypes = [
 ];
 
 const List<Option> housingTypes = [
-  Option('STUDIO', 'Stüdyo (1+0)'),
-  Option('ONE_PLUS_ONE', '1+1'),
-  Option('TWO_PLUS_ONE', '2+1'),
-  Option('THREE_PLUS_ONE', '3+1'),
-  Option('FOUR_PLUS_ONE', '4+1'),
-  Option('VILLA', 'Villa / Müstakil'),
+  Option('RESIDENTIAL', 'Konut'),
+  Option('VILLA', 'Müstakil Villa'),
+  Option('COMMERCIAL', 'Ticari'),
 ];
 
 const List<Option> expectedRatePeriods = [

@@ -20,14 +20,12 @@ export default function CostEstimatorPage() {
 
   const [city, setCity] = useState(TURKISH_PROVINCES[0]);
   const [residentialUnits, setResidentialUnits] = useState<ResidentialUnitRow[]>([
-    { housingType: HOUSING_TYPE_OPTIONS[2].value, area: "100" },
+    { housingType: HOUSING_TYPE_OPTIONS[0].value, area: "100" },
   ]);
-  const [commercialArea, setCommercialArea] = useState("0");
   const [commonArea, setCommonArea] = useState("20");
   const [retainingWallArea, setRetainingWallArea] = useState("0");
   const [floorCount, setFloorCount] = useState("1");
   const [openParkingArea, setOpenParkingArea] = useState("0");
-  const [closedParkingArea, setClosedParkingArea] = useState("0");
   const [hasPool, setHasPool] = useState(false);
 
   const [result, setResult] = useState<CostEstimateResult | null>(null);
@@ -56,12 +54,10 @@ export default function CostEstimatorPage() {
         body: JSON.stringify({
           city,
           residentialUnits: residentialUnits.map((u) => ({ housingType: u.housingType, area: Number(u.area) || 0 })),
-          commercialArea: Number(commercialArea) || 0,
           commonArea: Number(commonArea) || 0,
           retainingWallArea: Number(retainingWallArea) || 0,
           floorCount: Number(floorCount) || 1,
           openParkingArea: Number(openParkingArea) || 0,
-          closedParkingArea: Number(closedParkingArea) || 0,
           hasPool,
         }),
       });
@@ -139,17 +135,6 @@ export default function CostEstimatorPage() {
           </button>
         </div>
 
-        <Field label={t("costEstimator.commercialAreaLabel")}>
-          <input
-            type="number"
-            min={0}
-            max={500000}
-            value={commercialArea}
-            onChange={(e) => setCommercialArea(e.target.value)}
-            className={inputClass}
-          />
-        </Field>
-
         <Field label={t("costEstimator.commonAreaLabel")}>
           <input
             type="number"
@@ -190,17 +175,6 @@ export default function CostEstimatorPage() {
             max={100000}
             value={openParkingArea}
             onChange={(e) => setOpenParkingArea(e.target.value)}
-            className={inputClass}
-          />
-        </Field>
-
-        <Field label={t("costEstimator.closedParkingAreaLabel")}>
-          <input
-            type="number"
-            min={0}
-            max={100000}
-            value={closedParkingArea}
-            onChange={(e) => setClosedParkingArea(e.target.value)}
             className={inputClass}
           />
         </Field>

@@ -2,7 +2,7 @@ import { Type } from "class-transformer";
 import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsNumber, IsString, Max, Min, ValidateNested } from "class-validator";
 import { HousingType } from "@imeceburada/shared";
 
-const HOUSING_TYPE_VALUES: HousingType[] = ["STUDIO", "ONE_PLUS_ONE", "TWO_PLUS_ONE", "THREE_PLUS_ONE", "FOUR_PLUS_ONE", "VILLA"];
+const HOUSING_TYPE_VALUES: HousingType[] = ["RESIDENTIAL", "VILLA", "COMMERCIAL"];
 
 export class ResidentialUnitDto {
   @IsIn(HOUSING_TYPE_VALUES)
@@ -27,11 +27,6 @@ export class CostEstimateDto {
   @IsNumber()
   @Min(0)
   @Max(500_000)
-  commercialArea: number = 0;
-
-  @IsNumber()
-  @Min(0)
-  @Max(500_000)
   commonArea: number = 0;
 
   @IsNumber()
@@ -48,11 +43,6 @@ export class CostEstimateDto {
   @Min(0)
   @Max(100_000)
   openParkingArea: number = 0;
-
-  @IsNumber()
-  @Min(0)
-  @Max(100_000)
-  closedParkingArea: number = 0;
 
   @IsBoolean()
   hasPool: boolean = false;

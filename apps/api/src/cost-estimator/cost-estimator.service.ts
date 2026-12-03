@@ -6,17 +6,12 @@ import { CostEstimateResult, HousingType, WAGE_INDEX_MIN_SAMPLE_SIZE } from "@im
 /** Genel inşaat işçiliğini temsil eden referans meslek — canlı ücret verisiyle karşılaştırma için kullanılır. */
 const REFERENCE_TRADE_CATEGORY = "INSAAT_ISCISI";
 
-/** 2026 Türkiye için kaba baz m² maliyeti (TL), orta kalite işçilik+malzeme dahil — konut alanı için. */
-const RESIDENTIAL_BASE_COST_PER_SQM: Record<HousingType, number> = {
-  STUDIO: 15000,
-  ONE_PLUS_ONE: 16000,
-  TWO_PLUS_ONE: 17000,
-  THREE_PLUS_ONE: 18500,
-  FOUR_PLUS_ONE: 20500,
+/** 2026 Türkiye için kaba baz m² maliyeti (TL), orta kalite işçilik+malzeme dahil — birim tipine göre. */
+const UNIT_BASE_COST_PER_SQM: Record<HousingType, number> = {
+  RESIDENTIAL: 17500,
   VILLA: 23000,
+  COMMERCIAL: 17000,
 };
-
-const COMMERCIAL_BASE_COST_PER_SQM = 17000;
 
 /** Büyük/pahalı şehirler için çarpan — belirtilmeyen iller 1.0 kabul edilir. */
 const CITY_MULTIPLIERS: Record<string, number> = {
@@ -35,7 +30,6 @@ const COMMON_AREA_FACTOR = 0.7;
 /** İstinat duvarları hafriyat + betonarme + su yalıtımı gerektirdiğinden normal m² maliyetinden belirgin yüksektir. */
 const RETAINING_WALL_COST_PER_SQM = 12000;
 const OPEN_PARKING_COST_PER_SQM = 2000;
-const CLOSED_PARKING_COST_PER_SQM = 9000;
 const POOL_FLAT_COST = 400_000;
 
 const LABOR_SHARE_PERCENT = 35;
@@ -90,11 +84,11 @@ export class CostEstimatorService {
   }
 
   async estimate(dto: CostEstimateDto): Promise<CostEstimateResult> {
-    const { city, residentialUnits, commercialArea, commonArea, retainingWallArea, floorCount, openParkingArea, closedParkingArea, hasPool } = dto;
+    const { city, residentialUnits, commonArea, retainingWallArea, floorCount, openParkingArea, hasPool } = dto;
 
-    const residentialArea = residentialUnits.reduce((sum, u) => sum + u.area, 0);
-    if (residentialArea <= 0 && commercialArea <= 0) {
-      throw new BadRequestException("Konut veya ticari alandan en az biri 0'dan büyük olmalı");
+    const unitsArea = residentialUnits.reduce((sum, u) => sum + u.area, 0);
+    if (unitsArea <= 0) {
+      throw new BadRequestException("En az bir birim tipi için alan girilmeli");
     }
 
     const cityMultiplier = CITY_MULTIPLIERS[city] ?? 1;
@@ -102,42 +96,33 @@ export class CostEstimatorService {
     const wageAdjustment = 1 + (wageRatio - 1) * (LABOR_SHARE_PERCENT / 100);
     const fMultiplier = floorMultiplier(floorCount);
 
-    const adjustedCommercialCostPerSqm = COMMERCIAL_BASE_COST_PER_SQM * cityMultiplier * fMultiplier * wageAdjustment;
-
-    // Her daire tipi kendi birim maliyetiyle hesaplanır, sonra toplanır — tek bir
+    // Her birim tipi kendi birim maliyetiyle hesaplanır, sonra toplanır — tek bir
     // "ortalama" tipe indirgenmez, bu yüzden karma tip projelerde de isabetli kalır.
-    const residentialCost = residentialUnits.reduce((sum, unit) => {
-      const perSqm = RESIDENTIAL_BASE_COST_PER_SQM[unit.housingType] * cityMultiplier * fMultiplier * wageAdjustment;
+    const unitsCost = residentialUnits.reduce((sum, unit) => {
+      const perSqm = UNIT_BASE_COST_PER_SQM[unit.housingType] * cityMultiplier * fMultiplier * wageAdjustment;
       return sum + unit.area * perSqm;
     }, 0);
 
-    const weightedResidentialCostPerSqm = residentialArea > 0 ? residentialCost / residentialArea : adjustedCommercialCostPerSqm;
-    const costPerSquareMeterMin = Math.round(weightedResidentialCostPerSqm * (1 - RANGE_SPREAD));
-    const costPerSquareMeterMax = Math.round(weightedResidentialCostPerSqm * (1 + RANGE_SPREAD));
+    const weightedUnitCostPerSqm = unitsCost / unitsArea;
+    const costPerSquareMeterMin = Math.round(weightedUnitCostPerSqm * (1 - RANGE_SPREAD));
+    const costPerSquareMeterMax = Math.round(weightedUnitCostPerSqm * (1 + RANGE_SPREAD));
 
-    // Ortak alan, hangi kullanım baskınsa onun ağırlıklı birim maliyetiyle fiyatlandırılır.
-    const dominantCostPerSqm = residentialArea >= commercialArea ? weightedResidentialCostPerSqm : adjustedCommercialCostPerSqm;
-
-    const commercialCost = commercialArea * adjustedCommercialCostPerSqm;
-    const commonAreaCost = commonArea * COMMON_AREA_FACTOR * dominantCostPerSqm;
+    const commonAreaCost = commonArea * COMMON_AREA_FACTOR * weightedUnitCostPerSqm;
     const retainingWallCost = retainingWallArea * RETAINING_WALL_COST_PER_SQM * cityMultiplier;
-    const parkingCost =
-      openParkingArea * OPEN_PARKING_COST_PER_SQM * cityMultiplier + closedParkingArea * CLOSED_PARKING_COST_PER_SQM * cityMultiplier;
+    const parkingCost = openParkingArea * OPEN_PARKING_COST_PER_SQM * cityMultiplier;
     const poolCost = hasPool ? POOL_FLAT_COST * cityMultiplier : 0;
 
-    const totalPointEstimate = residentialCost + commercialCost + commonAreaCost + retainingWallCost + parkingCost + poolCost;
+    const totalPointEstimate = unitsCost + commonAreaCost + retainingWallCost + parkingCost + poolCost;
     const totalCostMin = Math.round(totalPointEstimate * (1 - RANGE_SPREAD));
     const totalCostMax = Math.round(totalPointEstimate * (1 + RANGE_SPREAD));
 
     return {
       city,
-      residentialArea,
-      commercialArea,
+      unitsArea,
       commonArea,
       retainingWallArea,
       floorCount,
       openParkingArea,
-      closedParkingArea,
       hasPool,
       costPerSquareMeterMin,
       costPerSquareMeterMax,
