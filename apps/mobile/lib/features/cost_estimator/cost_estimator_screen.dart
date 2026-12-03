@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
@@ -6,6 +7,8 @@ import '../../core/constants.dart';
 import '../../core/locale_store.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_dropdown.dart';
+
+const _debounceDuration = Duration(milliseconds: 500);
 
 class CostEstimatorScreen extends StatefulWidget {
   const CostEstimatorScreen({super.key});
@@ -17,46 +20,80 @@ class CostEstimatorScreen extends StatefulWidget {
 class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
   String _city = turkishProvinces.first;
   final _residentialAreaController = TextEditingController();
+  final _commercialAreaController = TextEditingController();
   final _commonAreaController = TextEditingController();
   final _retainingWallAreaController = TextEditingController();
-  final _openParkingAreaController = TextEditingController();
-  bool _hasPool = false;
+  final _poolAreaController = TextEditingController();
 
-  bool _isSubmitting = false;
+  Timer? _debounceTimer;
+  int _requestId = 0;
+  bool _isCalculating = false;
   String? _error;
   Map<String, dynamic>? _result;
 
-  Future<void> _submit() async {
-    final t = context.read<LocaleStore>().t;
-    setState(() {
-      _isSubmitting = true;
-      _error = null;
-    });
-    try {
-      final raw = await context.read<AuthStore>().authorizedPost('/cost-estimator', body: {
-        'city': _city,
-        'residentialArea': num.tryParse(_residentialAreaController.text.trim()) ?? 0,
-        'commonArea': num.tryParse(_commonAreaController.text.trim()) ?? 0,
-        'retainingWallArea': num.tryParse(_retainingWallAreaController.text.trim()) ?? 0,
-        'openParkingArea': num.tryParse(_openParkingAreaController.text.trim()) ?? 0,
-        'hasPool': _hasPool,
+  num get _totalAreaEntered =>
+      (num.tryParse(_residentialAreaController.text.trim()) ?? 0) +
+      (num.tryParse(_commercialAreaController.text.trim()) ?? 0) +
+      (num.tryParse(_commonAreaController.text.trim()) ?? 0) +
+      (num.tryParse(_retainingWallAreaController.text.trim()) ?? 0) +
+      (num.tryParse(_poolAreaController.text.trim()) ?? 0);
+
+  void _scheduleCalculate() {
+    _debounceTimer?.cancel();
+
+    if (_totalAreaEntered <= 0) {
+      setState(() {
+        _result = null;
+        _error = null;
+        _isCalculating = false;
       });
-      setState(() => _result = raw as Map<String, dynamic>);
-    } on ApiException catch (e) {
-      setState(() => _error = e.message);
-    } catch (_) {
-      setState(() => _error = t('costEstimator.submitFailed'));
-    } finally {
-      if (mounted) setState(() => _isSubmitting = false);
+      return;
     }
+
+    setState(() => _isCalculating = true);
+    final requestId = ++_requestId;
+
+    _debounceTimer = Timer(_debounceDuration, () async {
+      final t = context.read<LocaleStore>().t;
+      try {
+        final raw = await context.read<AuthStore>().authorizedPost('/cost-estimator', body: {
+          'city': _city,
+          'residentialArea': num.tryParse(_residentialAreaController.text.trim()) ?? 0,
+          'commercialArea': num.tryParse(_commercialAreaController.text.trim()) ?? 0,
+          'commonArea': num.tryParse(_commonAreaController.text.trim()) ?? 0,
+          'retainingWallArea': num.tryParse(_retainingWallAreaController.text.trim()) ?? 0,
+          'poolArea': num.tryParse(_poolAreaController.text.trim()) ?? 0,
+        });
+        if (!mounted || requestId != _requestId) return;
+        setState(() {
+          _result = raw as Map<String, dynamic>;
+          _error = null;
+          _isCalculating = false;
+        });
+      } on ApiException catch (e) {
+        if (!mounted || requestId != _requestId) return;
+        setState(() {
+          _error = e.message;
+          _isCalculating = false;
+        });
+      } catch (_) {
+        if (!mounted || requestId != _requestId) return;
+        setState(() {
+          _error = t('costEstimator.submitFailed');
+          _isCalculating = false;
+        });
+      }
+    });
   }
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _residentialAreaController.dispose();
+    _commercialAreaController.dispose();
     _commonAreaController.dispose();
     _retainingWallAreaController.dispose();
-    _openParkingAreaController.dispose();
+    _poolAreaController.dispose();
     super.dispose();
   }
 
@@ -88,48 +125,49 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
             label: t('costEstimator.cityLabel'),
             value: _city,
             options: turkishProvinces.map((p) => Option(p, p)).toList(),
-            onChanged: (v) => setState(() => _city = v),
+            onChanged: (v) {
+              setState(() => _city = v);
+              _scheduleCalculate();
+            },
           ),
-          TextField(
+          _AreaRow(
+            label: t('costEstimator.residentialAreaLabel'),
             controller: _residentialAreaController,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: t('costEstimator.residentialAreaLabel'), hintText: '0'),
+            cost: result?['residentialCost'] as num?,
+            onChanged: _scheduleCalculate,
           ),
-          const SizedBox(height: 12),
-          TextField(
+          _AreaRow(
+            label: t('costEstimator.commercialAreaLabel'),
+            controller: _commercialAreaController,
+            cost: result?['commercialCost'] as num?,
+            onChanged: _scheduleCalculate,
+          ),
+          _AreaRow(
+            label: t('costEstimator.commonAreaLabel'),
             controller: _commonAreaController,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: t('costEstimator.commonAreaLabel'), hintText: '0'),
+            cost: result?['commonAreaCost'] as num?,
+            onChanged: _scheduleCalculate,
           ),
-          const SizedBox(height: 12),
-          TextField(
+          _AreaRow(
+            label: t('costEstimator.retainingWallAreaLabel'),
             controller: _retainingWallAreaController,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: t('costEstimator.retainingWallAreaLabel'), hintText: '0'),
+            cost: result?['retainingWallCost'] as num?,
+            onChanged: _scheduleCalculate,
           ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _openParkingAreaController,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: t('costEstimator.openParkingAreaLabel'), hintText: '0'),
+          _AreaRow(
+            label: t('costEstimator.poolAreaLabel'),
+            controller: _poolAreaController,
+            cost: result?['poolCost'] as num?,
+            onChanged: _scheduleCalculate,
           ),
-          const SizedBox(height: 8),
-          CheckboxListTile(
-            value: _hasPool,
-            onChanged: (v) => setState(() => _hasPool = v ?? false),
-            title: Text(t('costEstimator.hasPoolLabel'), style: const TextStyle(color: AppColors.silver300, fontSize: 14)),
-            controlAffinity: ListTileControlAffinity.leading,
-            contentPadding: EdgeInsets.zero,
-          ),
+          if (_isCalculating) ...[
+            const SizedBox(height: 4),
+            Text(t('costEstimator.calculatingNote'), style: const TextStyle(color: AppColors.silver500, fontSize: 12)),
+          ],
           if (_error != null) ...[
             const SizedBox(height: 8),
             Text(_error!, style: const TextStyle(color: AppColors.red400, fontSize: 13)),
           ],
-          const SizedBox(height: 8),
-          ElevatedButton(
-            onPressed: _isSubmitting ? null : _submit,
-            child: Text(t('costEstimator.submitButton')),
-          ),
           if (result != null) ...[
             const SizedBox(height: 20),
             Container(
@@ -146,18 +184,23 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
                       style: const TextStyle(color: AppColors.gold400, fontWeight: FontWeight.bold, fontSize: 16)),
                   const SizedBox(height: 10),
                   _ResultRow(
-                    label: t('costEstimator.costPerSqmLabel'),
-                    value:
-                        '${_formatTl(result['costPerSquareMeterMin'])} – ${_formatTl(result['costPerSquareMeterMax'])} ₺',
+                    label: t('costEstimator.totalAreaLabel'),
+                    value: '${_formatTl(result['totalArea'])} m²',
                   ),
                   _ResultRow(
                     label: t('costEstimator.totalCostLabel'),
                     value: '${_formatTl(result['totalCostMin'])} – ${_formatTl(result['totalCostMax'])} ₺',
                     emphasize: true,
                   ),
+                  const SizedBox(height: 10),
                   _ResultRow(
-                    label: t('costEstimator.shareBreakdownLabel'),
-                    value: '%${result['laborSharePercent']} / %${result['materialSharePercent']}',
+                    label: t('costEstimator.inflationScenarioLabel'),
+                    value: '${_formatTl(result['inflationScenarioCost'])} ₺',
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(t('costEstimator.inflationScenarioNote'),
+                        style: const TextStyle(color: AppColors.silver500, fontSize: 11)),
                   ),
                   const SizedBox(height: 10),
                   Text(
@@ -190,6 +233,44 @@ String _formatTl(dynamic value) {
     buffer.write(s[i]);
   }
   return buffer.toString();
+}
+
+class _AreaRow extends StatelessWidget {
+  final String label;
+  final TextEditingController controller;
+  final num? cost;
+  final VoidCallback onChanged;
+
+  const _AreaRow({required this.label, required this.controller, required this.cost, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: TextField(
+              controller: controller,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: label, hintText: '0'),
+              onChanged: (_) => onChanged(),
+            ),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 90,
+            child: Text(
+              cost != null && cost! > 0 ? '${_formatTl(cost)} ₺' : '',
+              textAlign: TextAlign.right,
+              style: const TextStyle(color: AppColors.silver300, fontSize: 12, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _ResultRow extends StatelessWidget {

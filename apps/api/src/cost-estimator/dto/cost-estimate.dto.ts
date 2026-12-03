@@ -1,4 +1,4 @@
-import { IsBoolean, IsNumber, IsString, Max, Min } from "class-validator";
+import { IsNumber, IsString, Max, Min } from "class-validator";
 
 export class CostEstimateDto {
   @IsString()
@@ -12,6 +12,11 @@ export class CostEstimateDto {
   @IsNumber()
   @Min(0)
   @Max(500_000)
+  commercialArea: number = 0;
+
+  @IsNumber()
+  @Min(0)
+  @Max(500_000)
   commonArea: number = 0;
 
   @IsNumber()
@@ -21,9 +26,6 @@ export class CostEstimateDto {
 
   @IsNumber()
   @Min(0)
-  @Max(100_000)
-  openParkingArea: number = 0;
-
-  @IsBoolean()
-  hasPool: boolean = false;
+  @Max(500_000)
+  poolArea: number = 0;
 }
