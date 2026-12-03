@@ -11,7 +11,7 @@ import { Icon } from "@/components/icon";
 
 interface ResidentialUnitRow {
   housingType: HousingType;
-  area: number;
+  area: string;
 }
 
 export default function CostEstimatorPage() {
@@ -20,14 +20,14 @@ export default function CostEstimatorPage() {
 
   const [city, setCity] = useState(TURKISH_PROVINCES[0]);
   const [residentialUnits, setResidentialUnits] = useState<ResidentialUnitRow[]>([
-    { housingType: HOUSING_TYPE_OPTIONS[2].value, area: 100 },
+    { housingType: HOUSING_TYPE_OPTIONS[2].value, area: "100" },
   ]);
-  const [commercialArea, setCommercialArea] = useState(0);
-  const [commonArea, setCommonArea] = useState(20);
-  const [retainingWallArea, setRetainingWallArea] = useState(0);
-  const [floorCount, setFloorCount] = useState(1);
-  const [openParkingArea, setOpenParkingArea] = useState(0);
-  const [closedParkingArea, setClosedParkingArea] = useState(0);
+  const [commercialArea, setCommercialArea] = useState("0");
+  const [commonArea, setCommonArea] = useState("20");
+  const [retainingWallArea, setRetainingWallArea] = useState("0");
+  const [floorCount, setFloorCount] = useState("1");
+  const [openParkingArea, setOpenParkingArea] = useState("0");
+  const [closedParkingArea, setClosedParkingArea] = useState("0");
   const [hasPool, setHasPool] = useState(false);
 
   const [result, setResult] = useState<CostEstimateResult | null>(null);
@@ -35,7 +35,7 @@ export default function CostEstimatorPage() {
   const [error, setError] = useState<string | null>(null);
 
   function addUnitRow() {
-    setResidentialUnits((prev) => [...prev, { housingType: HOUSING_TYPE_OPTIONS[0].value, area: 50 }]);
+    setResidentialUnits((prev) => [...prev, { housingType: HOUSING_TYPE_OPTIONS[0].value, area: "50" }]);
   }
 
   function removeUnitRow(index: number) {
@@ -55,13 +55,13 @@ export default function CostEstimatorPage() {
         method: "POST",
         body: JSON.stringify({
           city,
-          residentialUnits,
-          commercialArea,
-          commonArea,
-          retainingWallArea,
-          floorCount,
-          openParkingArea,
-          closedParkingArea,
+          residentialUnits: residentialUnits.map((u) => ({ housingType: u.housingType, area: Number(u.area) || 0 })),
+          commercialArea: Number(commercialArea) || 0,
+          commonArea: Number(commonArea) || 0,
+          retainingWallArea: Number(retainingWallArea) || 0,
+          floorCount: Number(floorCount) || 1,
+          openParkingArea: Number(openParkingArea) || 0,
+          closedParkingArea: Number(closedParkingArea) || 0,
           hasPool,
         }),
       });
@@ -113,7 +113,7 @@ export default function CostEstimatorPage() {
                   min={0}
                   max={500000}
                   value={row.area}
-                  onChange={(e) => updateUnitRow(index, { area: Number(e.target.value) })}
+                  onChange={(e) => updateUnitRow(index, { area: e.target.value })}
                   className={inputClass}
                   placeholder={t("costEstimator.areaPlaceholder")}
                 />
@@ -145,7 +145,7 @@ export default function CostEstimatorPage() {
             min={0}
             max={500000}
             value={commercialArea}
-            onChange={(e) => setCommercialArea(Number(e.target.value))}
+            onChange={(e) => setCommercialArea(e.target.value)}
             className={inputClass}
           />
         </Field>
@@ -156,7 +156,7 @@ export default function CostEstimatorPage() {
             min={0}
             max={500000}
             value={commonArea}
-            onChange={(e) => setCommonArea(Number(e.target.value))}
+            onChange={(e) => setCommonArea(e.target.value)}
             className={inputClass}
           />
         </Field>
@@ -167,7 +167,7 @@ export default function CostEstimatorPage() {
             min={0}
             max={500000}
             value={retainingWallArea}
-            onChange={(e) => setRetainingWallArea(Number(e.target.value))}
+            onChange={(e) => setRetainingWallArea(e.target.value)}
             className={inputClass}
           />
         </Field>
@@ -178,7 +178,7 @@ export default function CostEstimatorPage() {
             min={1}
             max={200}
             value={floorCount}
-            onChange={(e) => setFloorCount(Number(e.target.value))}
+            onChange={(e) => setFloorCount(e.target.value)}
             className={inputClass}
           />
         </Field>
@@ -189,7 +189,7 @@ export default function CostEstimatorPage() {
             min={0}
             max={100000}
             value={openParkingArea}
-            onChange={(e) => setOpenParkingArea(Number(e.target.value))}
+            onChange={(e) => setOpenParkingArea(e.target.value)}
             className={inputClass}
           />
         </Field>
@@ -200,7 +200,7 @@ export default function CostEstimatorPage() {
             min={0}
             max={100000}
             value={closedParkingArea}
-            onChange={(e) => setClosedParkingArea(Number(e.target.value))}
+            onChange={(e) => setClosedParkingArea(e.target.value)}
             className={inputClass}
           />
         </Field>
