@@ -34,7 +34,7 @@ export default async function JobDetailPage({ params }: { params: { id: string }
 
   return (
     <>
-      {job && (
+      {job && job.status === "ACTIVE" && (
         <script
           type="application/ld+json"
           // eslint-disable-next-line react/no-danger
@@ -45,6 +45,12 @@ export default async function JobDetailPage({ params }: { params: { id: string }
               title: job.title,
               description: job.description,
               datePosted: job.createdAt,
+              // Postingte bir son geçerlilik tarihi tutulmuyor; Google'ın
+              // JobPosting için zorunlu kıldığı alanı makul bir varsayılanla
+              // dolduruyoruz — ilan CLOSED olunca şema zaten hiç basılmıyor.
+              validThrough: new Date(
+                new Date(job.createdAt).getTime() + 60 * 24 * 60 * 60 * 1000,
+              ).toISOString(),
               employmentType: job.employmentType,
               hiringOrganization: {
                 "@type": "Organization",

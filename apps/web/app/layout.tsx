@@ -4,6 +4,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import { GoogleAnalytics } from "@/components/google-analytics";
+import { safeJsonLd } from "@/lib/safe-json-ld";
 
 const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-sans", display: "swap" });
 
@@ -17,6 +18,12 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   icons: { icon: "/favicon.png", apple: "/favicon.png" },
   manifest: "/manifest.json",
+  // Google Search Console sahiplik doğrulaması: Railway'de
+  // GOOGLE_SITE_VERIFICATION env değişkenini Search Console'un verdiği kodla
+  // doldurunca otomatik aktif olur, kod değişikliği gerekmez.
+  ...(process.env.GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
+    : {}),
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
@@ -48,6 +55,37 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
       </head>
       <body className="blueprint-grid min-h-screen font-sans">
+        <script
+          type="application/ld+json"
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{
+            __html: safeJsonLd({
+              "@context": "https://schema.org/",
+              "@type": "Organization",
+              name: "İmece Burada",
+              url: SITE_URL,
+              logo: `${SITE_URL}/logo.png`,
+              description: DESCRIPTION,
+            }),
+          }}
+        />
+        <script
+          type="application/ld+json"
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{
+            __html: safeJsonLd({
+              "@context": "https://schema.org/",
+              "@type": "WebSite",
+              name: "İmece Burada",
+              url: SITE_URL,
+              potentialAction: {
+                "@type": "SearchAction",
+                target: `${SITE_URL}/search?q={search_term_string}`,
+                "query-input": "required name=search_term_string",
+              },
+            }),
+          }}
+        />
         <GoogleAnalytics />
         <Providers>{children}</Providers>
       </body>
