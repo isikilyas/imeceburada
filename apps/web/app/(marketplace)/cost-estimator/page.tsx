@@ -1,27 +1,19 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { CostEstimateResult, HOUSING_TYPE_OPTIONS, HousingType, TURKISH_PROVINCES } from "@imeceburada/shared";
+import { CostEstimateResult, TURKISH_PROVINCES } from "@imeceburada/shared";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { ApiError } from "@/lib/api-client";
 import { Field, inputClass, selectClass } from "@/components/form";
 import { FormSkeleton } from "@/components/form-skeleton";
-import { Icon } from "@/components/icon";
-
-interface ResidentialUnitRow {
-  housingType: HousingType;
-  area: string;
-}
 
 export default function CostEstimatorPage() {
   const { user, isLoading: authLoading, authFetch } = useAuth();
   const { t } = useLocale();
 
   const [city, setCity] = useState(TURKISH_PROVINCES[0]);
-  const [residentialUnits, setResidentialUnits] = useState<ResidentialUnitRow[]>([
-    { housingType: HOUSING_TYPE_OPTIONS[0].value, area: "" },
-  ]);
+  const [residentialArea, setResidentialArea] = useState("");
   const [commonArea, setCommonArea] = useState("");
   const [retainingWallArea, setRetainingWallArea] = useState("");
   const [openParkingArea, setOpenParkingArea] = useState("");
@@ -30,18 +22,6 @@ export default function CostEstimatorPage() {
   const [result, setResult] = useState<CostEstimateResult | null>(null);
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
-
-  function addUnitRow() {
-    setResidentialUnits((prev) => [...prev, { housingType: HOUSING_TYPE_OPTIONS[0].value, area: "" }]);
-  }
-
-  function removeUnitRow(index: number) {
-    setResidentialUnits((prev) => prev.filter((_, i) => i !== index));
-  }
-
-  function updateUnitRow(index: number, patch: Partial<ResidentialUnitRow>) {
-    setResidentialUnits((prev) => prev.map((row, i) => (i === index ? { ...row, ...patch } : row)));
-  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -52,7 +32,7 @@ export default function CostEstimatorPage() {
         method: "POST",
         body: JSON.stringify({
           city,
-          residentialUnits: residentialUnits.map((u) => ({ housingType: u.housingType, area: Number(u.area) || 0 })),
+          residentialArea: Number(residentialArea) || 0,
           commonArea: Number(commonArea) || 0,
           retainingWallArea: Number(retainingWallArea) || 0,
           openParkingArea: Number(openParkingArea) || 0,
@@ -86,52 +66,17 @@ export default function CostEstimatorPage() {
           </select>
         </Field>
 
-        <div className="rounded-lg border border-ink-700 p-4">
-          <p className="mb-3 text-sm font-medium text-silver-300">{t("costEstimator.residentialUnitsHeading")}</p>
-          <div className="space-y-2">
-            {residentialUnits.map((row, index) => (
-              <div key={index} className="flex items-center gap-2">
-                <select
-                  value={row.housingType}
-                  onChange={(e) => updateUnitRow(index, { housingType: e.target.value as HousingType })}
-                  className={selectClass}
-                >
-                  {HOUSING_TYPE_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="number"
-                  min={0}
-                  max={500000}
-                  value={row.area}
-                  onChange={(e) => updateUnitRow(index, { area: e.target.value })}
-                  className={inputClass}
-                  placeholder={t("costEstimator.areaPlaceholder")}
-                />
-                <button
-                  type="button"
-                  onClick={() => removeUnitRow(index)}
-                  disabled={residentialUnits.length === 1}
-                  className="shrink-0 rounded-lg border border-ink-700 p-2 text-silver-400 transition hover:border-red-400/50 hover:text-red-400 disabled:opacity-30"
-                  aria-label={t("costEstimator.removeUnitRow")}
-                >
-                  <Icon name="delete" className="text-base" />
-                </button>
-              </div>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={addUnitRow}
-            className="mt-3 flex items-center gap-1 text-sm font-medium text-gold-400 hover:text-gold-300"
-          >
-            <Icon name="add" className="text-base" />
-            {t("costEstimator.addUnitRow")}
-          </button>
-        </div>
+        <Field label={t("costEstimator.residentialAreaLabel")}>
+          <input
+            type="number"
+            min={0}
+            max={500000}
+            value={residentialArea}
+            onChange={(e) => setResidentialArea(e.target.value)}
+            className={inputClass}
+            placeholder="0"
+          />
+        </Field>
 
         <Field label={t("costEstimator.commonAreaLabel")}>
           <input

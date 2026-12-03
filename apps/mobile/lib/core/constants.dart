@@ -562,12 +562,6 @@ const List<Option> priceSubmissionTypes = [
   Option('OFFER', 'Teklif / Beklenti'),
 ];
 
-const List<Option> housingTypes = [
-  Option('RESIDENTIAL', 'Konut'),
-  Option('VILLA', 'Müstakil Villa'),
-  Option('COMMERCIAL', 'Ticari'),
-];
-
 const List<Option> expectedRatePeriods = [
   Option('DAILY', 'Yevmiye'),
   Option('HOURLY', 'Saatlik'),

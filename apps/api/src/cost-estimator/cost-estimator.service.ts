@@ -1,17 +1,13 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { CostEstimateDto } from "./dto/cost-estimate.dto";
-import { CostEstimateResult, HousingType, WAGE_INDEX_MIN_SAMPLE_SIZE } from "@imeceburada/shared";
+import { CostEstimateResult, WAGE_INDEX_MIN_SAMPLE_SIZE } from "@imeceburada/shared";
 
 /** Genel inşaat işçiliğini temsil eden referans meslek — canlı ücret verisiyle karşılaştırma için kullanılır. */
 const REFERENCE_TRADE_CATEGORY = "INSAAT_ISCISI";
 
-/** 2026 Türkiye için kaba baz m² maliyeti (TL), orta kalite işçilik+malzeme dahil — birim tipine göre. */
-const UNIT_BASE_COST_PER_SQM: Record<HousingType, number> = {
-  RESIDENTIAL: 17500,
-  VILLA: 23000,
-  COMMERCIAL: 17000,
-};
+/** 2026 Türkiye için kaba baz m² maliyeti (TL), orta kalite işçilik+malzeme dahil. */
+const RESIDENTIAL_BASE_COST_PER_SQM = 17500;
 
 /** Büyük/pahalı şehirler için çarpan — belirtilmeyen iller 1.0 kabul edilir. */
 const CITY_MULTIPLIERS: Record<string, number> = {
@@ -76,40 +72,33 @@ export class CostEstimatorService {
   }
 
   async estimate(dto: CostEstimateDto): Promise<CostEstimateResult> {
-    const { city, residentialUnits, commonArea, retainingWallArea, openParkingArea, hasPool } = dto;
+    const { city, residentialArea, commonArea, retainingWallArea, openParkingArea, hasPool } = dto;
 
-    const unitsArea = residentialUnits.reduce((sum, u) => sum + u.area, 0);
-    if (unitsArea <= 0) {
-      throw new BadRequestException("En az bir birim tipi için alan girilmeli");
+    if (residentialArea <= 0) {
+      throw new BadRequestException("Daire alanı 0'dan büyük olmalı");
     }
 
     const cityMultiplier = CITY_MULTIPLIERS[city] ?? 1;
     const { ratio: wageRatio, usedLiveData, sampleSize, average } = await this.getLiveWageRatio(city);
     const wageAdjustment = 1 + (wageRatio - 1) * (LABOR_SHARE_PERCENT / 100);
 
-    // Her birim tipi kendi birim maliyetiyle hesaplanır, sonra toplanır — tek bir
-    // "ortalama" tipe indirgenmez, bu yüzden karma tip projelerde de isabetli kalır.
-    const unitsCost = residentialUnits.reduce((sum, unit) => {
-      const perSqm = UNIT_BASE_COST_PER_SQM[unit.housingType] * cityMultiplier * wageAdjustment;
-      return sum + unit.area * perSqm;
-    }, 0);
+    const costPerSqm = RESIDENTIAL_BASE_COST_PER_SQM * cityMultiplier * wageAdjustment;
+    const costPerSquareMeterMin = Math.round(costPerSqm * (1 - RANGE_SPREAD));
+    const costPerSquareMeterMax = Math.round(costPerSqm * (1 + RANGE_SPREAD));
 
-    const weightedUnitCostPerSqm = unitsCost / unitsArea;
-    const costPerSquareMeterMin = Math.round(weightedUnitCostPerSqm * (1 - RANGE_SPREAD));
-    const costPerSquareMeterMax = Math.round(weightedUnitCostPerSqm * (1 + RANGE_SPREAD));
-
-    const commonAreaCost = commonArea * COMMON_AREA_FACTOR * weightedUnitCostPerSqm;
+    const residentialCost = residentialArea * costPerSqm;
+    const commonAreaCost = commonArea * COMMON_AREA_FACTOR * costPerSqm;
     const retainingWallCost = retainingWallArea * RETAINING_WALL_COST_PER_SQM * cityMultiplier;
     const parkingCost = openParkingArea * OPEN_PARKING_COST_PER_SQM * cityMultiplier;
     const poolCost = hasPool ? POOL_FLAT_COST * cityMultiplier : 0;
 
-    const totalPointEstimate = unitsCost + commonAreaCost + retainingWallCost + parkingCost + poolCost;
+    const totalPointEstimate = residentialCost + commonAreaCost + retainingWallCost + parkingCost + poolCost;
     const totalCostMin = Math.round(totalPointEstimate * (1 - RANGE_SPREAD));
     const totalCostMax = Math.round(totalPointEstimate * (1 + RANGE_SPREAD));
 
     return {
       city,
-      unitsArea,
+      residentialArea,
       commonArea,
       retainingWallArea,
       openParkingArea,
