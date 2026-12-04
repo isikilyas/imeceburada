@@ -144,10 +144,11 @@ export class AuthService {
    * İkisi de aynı şifreyle çalışır, ekstra doğrulama kodu istenmez.
    */
   async login(dto: LoginDto): Promise<AuthResponse> {
-    const isEmail = dto.identifier.includes("@");
+    const trimmedIdentifier = dto.identifier.trim();
+    const isEmail = trimmedIdentifier.includes("@");
     const identity = isEmail
-      ? await this.prisma.user.findUnique({ where: { email: dto.identifier } })
-      : await this.findUserIdentityByPhone(dto.identifier);
+      ? await this.prisma.user.findFirst({ where: { email: { equals: trimmedIdentifier, mode: "insensitive" } } })
+      : await this.findUserIdentityByPhone(trimmedIdentifier);
     if (!identity) throw new UnauthorizedException("Bilgiler hatalı");
 
     const user = await this.prisma.user.findUnique({ where: { id: identity.id } });
@@ -184,7 +185,7 @@ export class AuthService {
    * olmasın her zaman aynı genel başarı cevabı döner.
    */
   async forgotPassword(dto: ForgotPasswordDto): Promise<{ success: true }> {
-    const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    const user = await this.prisma.user.findFirst({ where: { email: { equals: dto.email, mode: "insensitive" } } });
     if (user) {
       const rawToken = randomBytes(32).toString("hex");
       const tokenHash = createHash("sha256").update(rawToken).digest("hex");
@@ -217,7 +218,7 @@ export class AuthService {
   }
 
   private async assertEmailAvailable(email: string) {
-    const existing = await this.prisma.user.findUnique({ where: { email } });
+    const existing = await this.prisma.user.findFirst({ where: { email: { equals: email, mode: "insensitive" } } });
     if (existing) throw new ConflictException("Bu e-posta zaten kayıtlı");
   }
 
