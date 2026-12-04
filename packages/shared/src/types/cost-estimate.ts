@@ -11,6 +11,8 @@ export interface CostEstimateInput {
   landArea: number;
   /** Binanın arsaya oturduğu taban alanı (m²) — toplam inşaat alanından (katlar toplamından) farklıdır; hafriyat/temel maliyetini belirler. */
   footprintArea: number;
+  /** Projedeki bodrum kat sayısı — hafriyat derinliğini (ve dolayısıyla hacmini) belirler. */
+  basementFloorCount: number;
   /** Daire (konut) alanı (m²). */
   residentialArea: number;
   /** Dükkan (ticari) alanı (m²). */
@@ -29,6 +31,7 @@ export interface CostEstimateResult {
   blockCount: number;
   landArea: number;
   footprintArea: number;
+  basementFloorCount: number;
   /** Arsadan bina tabanının kapladığı alan çıkarıldığında kalan açık/peyzaj alanı (m²). */
   openLandArea: number;
   residentialArea: number;

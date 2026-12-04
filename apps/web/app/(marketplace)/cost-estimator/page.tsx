@@ -23,6 +23,7 @@ export default function CostEstimatorPage() {
   const [blockCount, setBlockCount] = useState("");
   const [landArea, setLandArea] = useState("");
   const [footprintArea, setFootprintArea] = useState("");
+  const [basementFloorCount, setBasementFloorCount] = useState("");
   const [residentialArea, setResidentialArea] = useState("");
   const [commercialArea, setCommercialArea] = useState("");
   const [commonArea, setCommonArea] = useState("");
@@ -62,6 +63,7 @@ export default function CostEstimatorPage() {
             blockCount: Number(blockCount) || 0,
             landArea: Number(landArea) || 0,
             footprintArea: Number(footprintArea) || 0,
+            basementFloorCount: Number(basementFloorCount) || 0,
             residentialArea: Number(residentialArea) || 0,
             commercialArea: Number(commercialArea) || 0,
             commonArea: Number(commonArea) || 0,
@@ -91,6 +93,7 @@ export default function CostEstimatorPage() {
     blockCount,
     landArea,
     footprintArea,
+    basementFloorCount,
     residentialArea,
     commercialArea,
     commonArea,
@@ -151,6 +154,15 @@ export default function CostEstimatorPage() {
         {Number(footprintArea) > 0 && Number(landArea) > 0 && Number(footprintArea) > Number(landArea) && (
           <p className="-mt-2 text-xs text-amber-400">{t("costEstimator.footprintExceedsLandWarning")}</p>
         )}
+
+        <AreaRow
+          label={t("costEstimator.basementFloorCountLabel")}
+          value={basementFloorCount}
+          onChange={setBasementFloorCount}
+          cost={undefined}
+          max={10}
+        />
+        <p className="-mt-2 text-xs text-silver-500">{t("costEstimator.basementFloorCountNote")}</p>
 
         {totalAreaEntered <= 0 && <p className="text-xs text-silver-500">{t("costEstimator.buildingAreaRequiredNote")}</p>}
 
