@@ -133,14 +133,14 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
         build: (context) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            pw.Text(t('costEstimator.resultHeading'), style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+            pw.Text(t('costEstimator.resultHeading'), style: const pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 12),
             ...rows.map(
               (row) => pw.Padding(
                 padding: const pw.EdgeInsets.symmetric(vertical: 3),
                 child: pw.Row(
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                  children: [pw.Text(row[0]), pw.Text(row[1], style: pw.TextStyle(fontWeight: pw.FontWeight.bold))],
+                  children: [pw.Text(row[0]), pw.Text(row[1], style: const pw.TextStyle(fontWeight: pw.FontWeight.bold))],
                 ),
               ),
             ),
