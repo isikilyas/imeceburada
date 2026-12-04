@@ -204,6 +204,70 @@ export default function CostEstimatorPage() {
             </button>
           </div>
 
+          <div className="space-y-1 border-b border-ink-700 pb-3">
+            <h3 className="text-sm font-semibold text-silver-300 print:text-black">{t("costEstimator.enteredInfoHeading")}</h3>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-silver-400 print:text-black">
+              <span>{t("costEstimator.cityLabel")}</span>
+              <span>{result.city}</span>
+              <span>{t("costEstimator.constructionScopeLabel")}</span>
+              <span>{t(`costEstimator.constructionScope${result.constructionScope === "ROUGH" ? "Rough" : result.constructionScope === "FINISHING" ? "Finishing" : "Both"}`)}</span>
+              {result.blockCount > 0 && (
+                <>
+                  <span>{t("costEstimator.blockCountLabel")}</span>
+                  <span>{result.blockCount}</span>
+                </>
+              )}
+              {result.landArea > 0 && (
+                <>
+                  <span>{t("costEstimator.landAreaLabel")}</span>
+                  <span>{formatTl(result.landArea)} m²</span>
+                </>
+              )}
+              {result.footprintArea > 0 && (
+                <>
+                  <span>{t("costEstimator.footprintAreaLabel")}</span>
+                  <span>{formatTl(result.footprintArea)} m²</span>
+                </>
+              )}
+              {result.basementFloorCount > 0 && (
+                <>
+                  <span>{t("costEstimator.basementFloorCountLabel")}</span>
+                  <span>{result.basementFloorCount}</span>
+                </>
+              )}
+              {result.residentialArea > 0 && (
+                <>
+                  <span>{t("costEstimator.residentialAreaLabel")}</span>
+                  <span>{formatTl(result.residentialArea)} m²</span>
+                </>
+              )}
+              {result.commercialArea > 0 && (
+                <>
+                  <span>{t("costEstimator.commercialAreaLabel")}</span>
+                  <span>{formatTl(result.commercialArea)} m²</span>
+                </>
+              )}
+              {result.commonArea > 0 && (
+                <>
+                  <span>{t("costEstimator.commonAreaLabel")}</span>
+                  <span>{formatTl(result.commonArea)} m²</span>
+                </>
+              )}
+              {result.retainingWallArea > 0 && (
+                <>
+                  <span>{t("costEstimator.retainingWallAreaLabel")}</span>
+                  <span>{formatTl(result.retainingWallArea)} m²</span>
+                </>
+              )}
+              {result.poolArea > 0 && (
+                <>
+                  <span>{t("costEstimator.poolAreaLabel")}</span>
+                  <span>{formatTl(result.poolArea)} m²</span>
+                </>
+              )}
+            </div>
+          </div>
+
           <div className="flex items-center justify-between">
             <span className="text-sm text-silver-400 print:text-black">{t("costEstimator.totalAreaLabel")}</span>
             <span className="font-semibold text-silver-200 print:text-black">{formatTl(result.totalArea)} m²</span>
