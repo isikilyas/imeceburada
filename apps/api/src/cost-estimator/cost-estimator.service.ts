@@ -60,8 +60,8 @@ const CONCRETE_PRICE_PER_M3 = 3_200;
 const EXCAVATION_BASE_DEPTH_METERS = 1.5;
 /** Her ek bodrum katının kazı derinliğine eklediği ortalama yükseklik (m). */
 const BASEMENT_FLOOR_DEPTH_METERS = 3;
-/** Hafriyat (kazı, nakliye) + temel betonarmesi için m³ başına ortalama maliyet (TL/m³). */
-const EXCAVATION_COST_PER_M3 = 3_000;
+/** Hafriyat kazı + dökü (nakliye/döküm sahası dahil) için m³ başına ortalama maliyet (TL/m³). */
+const EXCAVATION_COST_PER_M3 = 500;
 
 /** Arsadan bina tabanı çıkarıldığında kalan açık alanın çevre düzenlemesi (bordür, zemin kaplama, bitkilendirme, aydınlatma) için ortalama maliyet (TL/m²). */
 const LANDSCAPING_COST_PER_SQM = 900;
