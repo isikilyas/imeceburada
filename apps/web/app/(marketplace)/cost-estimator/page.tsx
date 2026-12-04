@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CostEstimateResult, TURKISH_PROVINCES } from "@imeceburada/shared";
+import { ConstructionScope, CostEstimateResult, TURKISH_PROVINCES } from "@imeceburada/shared";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { ApiError } from "@/lib/api-client";
@@ -19,6 +19,7 @@ export default function CostEstimatorPage() {
   const { t } = useLocale();
 
   const [city, setCity] = useState(TURKISH_PROVINCES[0]);
+  const [constructionScope, setConstructionScope] = useState<ConstructionScope>("BOTH");
   const [blockCount, setBlockCount] = useState("");
   const [residentialArea, setResidentialArea] = useState("");
   const [commercialArea, setCommercialArea] = useState("");
@@ -55,6 +56,7 @@ export default function CostEstimatorPage() {
           method: "POST",
           body: JSON.stringify({
             city,
+            constructionScope,
             blockCount: Number(blockCount) || 0,
             residentialArea: Number(residentialArea) || 0,
             commercialArea: Number(commercialArea) || 0,
@@ -79,7 +81,7 @@ export default function CostEstimatorPage() {
 
     return () => clearTimeout(timeoutId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [city, blockCount, residentialArea, commercialArea, commonArea, retainingWallArea, poolArea]);
+  }, [city, constructionScope, blockCount, residentialArea, commercialArea, commonArea, retainingWallArea, poolArea]);
 
   if (authLoading) return <FormSkeleton rows={5} />;
   if (user?.role !== "COMPANY") return <p className="text-silver-500">{t("costEstimator.roleGuard")}</p>;
@@ -100,6 +102,18 @@ export default function CostEstimatorPage() {
           </select>
         </Field>
 
+        <Field label={t("costEstimator.constructionScopeLabel")}>
+          <select
+            value={constructionScope}
+            onChange={(e) => setConstructionScope(e.target.value as ConstructionScope)}
+            className={selectClass}
+          >
+            <option value="ROUGH">{t("costEstimator.constructionScopeRough")}</option>
+            <option value="FINISHING">{t("costEstimator.constructionScopeFinishing")}</option>
+            <option value="BOTH">{t("costEstimator.constructionScopeBoth")}</option>
+          </select>
+        </Field>
+
         <AreaRow
           label={t("costEstimator.blockCountLabel")}
           value={blockCount}
@@ -107,6 +121,7 @@ export default function CostEstimatorPage() {
           cost={result?.blockCost}
           max={50}
         />
+        <p className="-mt-2 text-xs text-silver-500">{t("costEstimator.blockCountNote")}</p>
 
         <AreaRow
           label={t("costEstimator.residentialAreaLabel")}
@@ -143,11 +158,43 @@ export default function CostEstimatorPage() {
           </div>
 
           <div className="flex items-center justify-between">
+            <span className="text-sm text-silver-400">{t("costEstimator.averageUnitPriceLabel")}</span>
+            <span className="font-semibold text-silver-200">{formatTl(result.averageUnitPrice)} ₺/m²</span>
+          </div>
+
+          <div className="flex items-center justify-between">
             <span className="text-sm text-silver-400">{t("costEstimator.totalCostLabel")}</span>
             <span className="text-xl font-bold text-gold-400">
               {formatTl(result.totalCostMin)} – {formatTl(result.totalCostMax)} ₺
             </span>
           </div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-sm text-silver-400">{t("costEstimator.laborMaterialShareLabel")}</span>
+            <span className="font-semibold text-silver-200">
+              {t("costEstimator.laborMaterialShareValue", {
+                labor: result.laborSharePercent,
+                material: result.materialSharePercent,
+              })}
+            </span>
+          </div>
+
+          {result.steelTons > 0 && (
+            <div className="flex items-center justify-between border-t border-ink-700 pt-3">
+              <span className="text-sm text-silver-400">{t("costEstimator.steelEstimateLabel")}</span>
+              <span className="font-semibold text-silver-200">
+                {result.steelTons.toLocaleString("tr-TR")} ton · {formatTl(result.steelCost)} ₺
+              </span>
+            </div>
+          )}
+          {result.concreteVolume > 0 && (
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-silver-400">{t("costEstimator.concreteEstimateLabel")}</span>
+              <span className="font-semibold text-silver-200">
+                {result.concreteVolume.toLocaleString("tr-TR")} m³ · {formatTl(result.concreteCost)} ₺
+              </span>
+            </div>
+          )}
 
           <div className="flex items-center justify-between border-t border-ink-700 pt-3">
             <span className="text-sm text-silver-400">{t("costEstimator.inflationScenarioLabel")}</span>

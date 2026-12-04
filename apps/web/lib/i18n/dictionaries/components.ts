@@ -2,6 +2,9 @@ import type { Locale } from "../translations";
 
 export const componentsDict: Record<Locale, Record<string, any>> = {
   tr: {
+    backButton: {
+      label: "Geri",
+    },
     adSlideshow: {
       jobSeeker: {
         title: "İş mi Arıyorsun?",
@@ -135,6 +138,9 @@ export const componentsDict: Record<Locale, Record<string, any>> = {
     },
   },
   en: {
+    backButton: {
+      label: "Back",
+    },
     adSlideshow: {
       jobSeeker: {
         title: "Looking for a Job?",
@@ -268,6 +274,9 @@ export const componentsDict: Record<Locale, Record<string, any>> = {
     },
   },
   de: {
+    backButton: {
+      label: "Zurück",
+    },
     adSlideshow: {
       jobSeeker: {
         title: "Auf Jobsuche?",
@@ -403,6 +412,9 @@ export const componentsDict: Record<Locale, Record<string, any>> = {
     },
   },
   ru: {
+    backButton: {
+      label: "Назад",
+    },
     adSlideshow: {
       jobSeeker: {
         title: "Ищете работу?",
@@ -537,6 +549,9 @@ export const componentsDict: Record<Locale, Record<string, any>> = {
     },
   },
   ar: {
+    backButton: {
+      label: "رجوع",
+    },
     adSlideshow: {
       jobSeeker: {
         title: "تبحث عن عمل؟",
@@ -670,6 +685,9 @@ export const componentsDict: Record<Locale, Record<string, any>> = {
     },
   },
   es: {
+    backButton: {
+      label: "Atrás",
+    },
     adSlideshow: {
       jobSeeker: {
         title: "¿Buscas trabajo?",
@@ -805,6 +823,9 @@ export const componentsDict: Record<Locale, Record<string, any>> = {
     },
   },
   fr: {
+    backButton: {
+      label: "Retour",
+    },
     adSlideshow: {
       jobSeeker: {
         title: "Vous cherchez un emploi ?",

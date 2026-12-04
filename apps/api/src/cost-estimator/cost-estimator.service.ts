@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { CostEstimateDto } from "./dto/cost-estimate.dto";
-import { CostEstimateResult, WAGE_INDEX_MIN_SAMPLE_SIZE } from "@imeceburada/shared";
+import { ConstructionScope, CostEstimateResult, WAGE_INDEX_MIN_SAMPLE_SIZE } from "@imeceburada/shared";
 
 /** Genel inşaat işçiliğini temsil eden referans meslek — canlı ücret verisiyle karşılaştırma için kullanılır. */
 const REFERENCE_TRADE_CATEGORY = "INSAAT_ISCISI";
@@ -26,11 +26,35 @@ const COMMON_AREA_FACTOR = 0.7;
 /** İstinat duvarları hafriyat + betonarme + su yalıtımı gerektirdiğinden normal m² maliyetinden belirgin yüksektir. */
 const RETAINING_WALL_COST_PER_SQM = 12000;
 
-/** Her blok için giriş, merdiven, asansör boşluğu gibi paylaşılan altyapının getirdiği ek maliyet (TL). */
-const BLOCK_OVERHEAD_COST = 350_000;
+/** Her blok için zorunlu yangın merdiveni (betonarme, yangına dayanıklı kapı/basınçlandırma dahil) maliyeti (TL). */
+const FIRE_ESCAPE_STAIRWELL_COST_PER_BLOCK = 180_000;
+
+/** Her blok için personel/hizmet merdiveni maliyeti (TL). */
+const STAFF_STAIRWELL_COST_PER_BLOCK = 120_000;
+
+/** Her blok için asansör (kabin, kuyu inşaatı, montaj dahil) maliyeti (TL). */
+const ELEVATOR_COST_PER_BLOCK = 500_000;
+
+/** Bir bloğun yangın merdiveni + personel merdiveni + asansör toplamından oluşan paylaşılan altyapı maliyeti (TL). */
+const BLOCK_OVERHEAD_COST = FIRE_ESCAPE_STAIRWELL_COST_PER_BLOCK + STAFF_STAIRWELL_COST_PER_BLOCK + ELEVATOR_COST_PER_BLOCK;
 
 const LABOR_SHARE_PERCENT = 35;
 const MATERIAL_SHARE_PERCENT = 65;
+
+/** Kaba işçilik (hafriyat, betonarme, duvar, çatı) toplam maliyetin yaklaşık payı. */
+const ROUGH_CONSTRUCTION_SHARE = 0.55;
+/** İnce işçilik (sıva, boya, kaplama, tesisat/elektrik tesisatı, mutfak/banyo) toplam maliyetin yaklaşık payı. */
+const FINISHING_SHARE = 1 - ROUGH_CONSTRUCTION_SHARE;
+
+/** Betonarme bir yapıda m² başına ortalama donatı (demir) ihtiyacı (kg). */
+const STEEL_KG_PER_SQM = 70;
+/** 2026 Türkiye için ortalama inşaat demiri fiyatı (TL/ton). */
+const STEEL_PRICE_PER_TON = 23_000;
+
+/** Betonarme bir yapıda m² başına ortalama hazır beton ihtiyacı (m³). */
+const CONCRETE_M3_PER_SQM = 0.35;
+/** 2026 Türkiye için ortalama hazır beton fiyatı (TL/m³). */
+const CONCRETE_PRICE_PER_M3 = 3_200;
 
 /** Ulusal ortalama günlük inşaat işçiliği referansı (TL) — canlı veriyle oranlama için baz alınır. */
 const BASELINE_DAILY_WAGE_REFERENCE = 1400;
@@ -75,8 +99,20 @@ export class CostEstimatorService {
     return { ratio, usedLiveData: true, sampleSize: row.sampleSize, average: Math.round(row.averageAmount) };
   }
 
+  private getScopeMultiplier(scope: ConstructionScope): number {
+    switch (scope) {
+      case "ROUGH":
+        return ROUGH_CONSTRUCTION_SHARE;
+      case "FINISHING":
+        return FINISHING_SHARE;
+      case "BOTH":
+      default:
+        return 1;
+    }
+  }
+
   async estimate(dto: CostEstimateDto): Promise<CostEstimateResult> {
-    const { city, blockCount, residentialArea, commercialArea, commonArea, retainingWallArea, poolArea } = dto;
+    const { city, constructionScope, blockCount, residentialArea, commercialArea, commonArea, retainingWallArea, poolArea } = dto;
 
     const totalArea = residentialArea + commercialArea + commonArea + retainingWallArea + poolArea;
     if (totalArea <= 0) {
@@ -96,13 +132,24 @@ export class CostEstimatorService {
     const poolCost = poolArea * costPerSqm;
     const blockCost = blockCount * BLOCK_OVERHEAD_COST * cityMultiplier;
 
-    const totalPointEstimate = residentialCost + commercialCost + commonAreaCost + retainingWallCost + poolCost + blockCost;
+    const fullPointEstimate = residentialCost + commercialCost + commonAreaCost + retainingWallCost + poolCost + blockCost;
+    const scopeMultiplier = this.getScopeMultiplier(constructionScope);
+    const totalPointEstimate = fullPointEstimate * scopeMultiplier;
     const totalCostMin = Math.round(totalPointEstimate * (1 - RANGE_SPREAD));
     const totalCostMax = Math.round(totalPointEstimate * (1 + RANGE_SPREAD));
     const inflationScenarioCost = Math.round(totalCostMax * (1 + INFLATION_SCENARIO_BUFFER));
+    const averageUnitPrice = totalArea > 0 ? Math.round(totalPointEstimate / totalArea) : 0;
+
+    // İnce işçilik kapsamında donatı/beton dökülmez — bu kalemler yalnızca kaba işçilik içeren senaryolarda anlamlıdır.
+    const includesStructuralMaterials = constructionScope !== "FINISHING";
+    const steelTons = includesStructuralMaterials ? Math.round(((totalArea * STEEL_KG_PER_SQM) / 1000) * 10) / 10 : 0;
+    const steelCost = Math.round(steelTons * STEEL_PRICE_PER_TON * cityMultiplier);
+    const concreteVolume = includesStructuralMaterials ? Math.round(totalArea * CONCRETE_M3_PER_SQM * 10) / 10 : 0;
+    const concreteCost = Math.round(concreteVolume * CONCRETE_PRICE_PER_M3 * cityMultiplier);
 
     return {
       city,
+      constructionScope,
       blockCount,
       residentialArea,
       commercialArea,
@@ -118,6 +165,11 @@ export class CostEstimatorService {
       totalArea,
       totalCostMin,
       totalCostMax,
+      averageUnitPrice,
+      steelTons,
+      steelCost,
+      concreteVolume,
+      concreteCost,
       inflationScenarioCost,
       laborSharePercent: LABOR_SHARE_PERCENT,
       materialSharePercent: MATERIAL_SHARE_PERCENT,
