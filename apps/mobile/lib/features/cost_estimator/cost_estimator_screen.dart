@@ -139,6 +139,10 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
             cost: result?['blockCost'] as num?,
             onChanged: _scheduleCalculate,
           ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(t('costEstimator.blockCountNote'), style: const TextStyle(color: AppColors.silver500, fontSize: 11)),
+          ),
           _AreaRow(
             label: t('costEstimator.residentialAreaLabel'),
             controller: _residentialAreaController,
@@ -197,9 +201,20 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
                     value: '${_formatTl(result['totalArea'])} m²',
                   ),
                   _ResultRow(
+                    label: t('costEstimator.averageUnitPriceLabel'),
+                    value: '${_formatTl(result['averageUnitPrice'])} ₺/m²',
+                  ),
+                  _ResultRow(
                     label: t('costEstimator.totalCostLabel'),
                     value: '${_formatTl(result['totalCostMin'])} – ${_formatTl(result['totalCostMax'])} ₺',
                     emphasize: true,
+                  ),
+                  _ResultRow(
+                    label: t('costEstimator.laborMaterialShareLabel'),
+                    value: t('costEstimator.laborMaterialShareValue', vars: {
+                      'labor': '${result['laborSharePercent']}',
+                      'material': '${result['materialSharePercent']}',
+                    }),
                   ),
                   const SizedBox(height: 10),
                   _ResultRow(

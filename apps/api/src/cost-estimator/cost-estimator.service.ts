@@ -26,8 +26,17 @@ const COMMON_AREA_FACTOR = 0.7;
 /** İstinat duvarları hafriyat + betonarme + su yalıtımı gerektirdiğinden normal m² maliyetinden belirgin yüksektir. */
 const RETAINING_WALL_COST_PER_SQM = 12000;
 
-/** Her blok için giriş, merdiven, asansör boşluğu gibi paylaşılan altyapının getirdiği ek maliyet (TL). */
-const BLOCK_OVERHEAD_COST = 350_000;
+/** Her blok için zorunlu yangın merdiveni (betonarme, yangına dayanıklı kapı/basınçlandırma dahil) maliyeti (TL). */
+const FIRE_ESCAPE_STAIRWELL_COST_PER_BLOCK = 180_000;
+
+/** Her blok için personel/hizmet merdiveni maliyeti (TL). */
+const STAFF_STAIRWELL_COST_PER_BLOCK = 120_000;
+
+/** Her blok için asansör (kabin, kuyu inşaatı, montaj dahil) maliyeti (TL). */
+const ELEVATOR_COST_PER_BLOCK = 500_000;
+
+/** Bir bloğun yangın merdiveni + personel merdiveni + asansör toplamından oluşan paylaşılan altyapı maliyeti (TL). */
+const BLOCK_OVERHEAD_COST = FIRE_ESCAPE_STAIRWELL_COST_PER_BLOCK + STAFF_STAIRWELL_COST_PER_BLOCK + ELEVATOR_COST_PER_BLOCK;
 
 const LABOR_SHARE_PERCENT = 35;
 const MATERIAL_SHARE_PERCENT = 65;
@@ -100,6 +109,7 @@ export class CostEstimatorService {
     const totalCostMin = Math.round(totalPointEstimate * (1 - RANGE_SPREAD));
     const totalCostMax = Math.round(totalPointEstimate * (1 + RANGE_SPREAD));
     const inflationScenarioCost = Math.round(totalCostMax * (1 + INFLATION_SCENARIO_BUFFER));
+    const averageUnitPrice = totalArea > 0 ? Math.round(totalPointEstimate / totalArea) : 0;
 
     return {
       city,
@@ -118,6 +128,7 @@ export class CostEstimatorService {
       totalArea,
       totalCostMin,
       totalCostMax,
+      averageUnitPrice,
       inflationScenarioCost,
       laborSharePercent: LABOR_SHARE_PERCENT,
       materialSharePercent: MATERIAL_SHARE_PERCENT,

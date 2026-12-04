@@ -107,6 +107,7 @@ export default function CostEstimatorPage() {
           cost={result?.blockCost}
           max={50}
         />
+        <p className="-mt-2 text-xs text-silver-500">{t("costEstimator.blockCountNote")}</p>
 
         <AreaRow
           label={t("costEstimator.residentialAreaLabel")}
@@ -143,9 +144,24 @@ export default function CostEstimatorPage() {
           </div>
 
           <div className="flex items-center justify-between">
+            <span className="text-sm text-silver-400">{t("costEstimator.averageUnitPriceLabel")}</span>
+            <span className="font-semibold text-silver-200">{formatTl(result.averageUnitPrice)} ₺/m²</span>
+          </div>
+
+          <div className="flex items-center justify-between">
             <span className="text-sm text-silver-400">{t("costEstimator.totalCostLabel")}</span>
             <span className="text-xl font-bold text-gold-400">
               {formatTl(result.totalCostMin)} – {formatTl(result.totalCostMax)} ₺
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-sm text-silver-400">{t("costEstimator.laborMaterialShareLabel")}</span>
+            <span className="font-semibold text-silver-200">
+              {t("costEstimator.laborMaterialShareValue", {
+                labor: result.laborSharePercent,
+                material: result.materialSharePercent,
+              })}
             </span>
           </div>
 
