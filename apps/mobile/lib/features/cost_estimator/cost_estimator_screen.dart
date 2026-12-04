@@ -262,6 +262,12 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
               child: Text(t('costEstimator.footprintExceedsLandWarning'),
                   style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 11)),
             ),
+          if (_totalAreaEntered <= 0)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(t('costEstimator.buildingAreaRequiredNote'),
+                  style: const TextStyle(color: AppColors.silver500, fontSize: 11)),
+            ),
           _AreaRow(
             label: t('costEstimator.residentialAreaLabel'),
             controller: _residentialAreaController,

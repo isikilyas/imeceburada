@@ -152,6 +152,8 @@ export default function CostEstimatorPage() {
           <p className="-mt-2 text-xs text-amber-400">{t("costEstimator.footprintExceedsLandWarning")}</p>
         )}
 
+        {totalAreaEntered <= 0 && <p className="text-xs text-silver-500">{t("costEstimator.buildingAreaRequiredNote")}</p>}
+
         <AreaRow
           label={t("costEstimator.residentialAreaLabel")}
           value={residentialArea}
