@@ -1,5 +1,12 @@
 import { IsIn, IsNumber, IsString, Max, Min } from "class-validator";
-import { CONSTRUCTION_SCOPE_VALUES, ConstructionScope } from "@imeceburada/shared";
+import {
+  COMMERCIAL_TYPE_VALUES,
+  CommercialType,
+  CONSTRUCTION_SCOPE_VALUES,
+  ConstructionScope,
+  PROJECT_TYPE_VALUES,
+  ProjectType,
+} from "@imeceburada/shared";
 
 export class CostEstimateDto {
   @IsString()
@@ -7,6 +14,12 @@ export class CostEstimateDto {
 
   @IsIn(CONSTRUCTION_SCOPE_VALUES)
   constructionScope: ConstructionScope = "BOTH";
+
+  @IsIn(PROJECT_TYPE_VALUES)
+  projectType: ProjectType = "APARTMENT";
+
+  @IsIn(COMMERCIAL_TYPE_VALUES)
+  commercialType: CommercialType = "SHOP";
 
   @IsNumber()
   @Min(0)
