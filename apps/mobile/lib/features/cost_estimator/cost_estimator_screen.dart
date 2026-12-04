@@ -129,7 +129,7 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
       if ((result['concreteVolume'] as num? ?? 0) > 0)
         [t('costEstimator.concreteEstimateLabel'), '${result['concreteVolume']} m³ · ${_formatTl(result['concreteCost'])} ₺'],
       if ((result['excavationCost'] as num? ?? 0) > 0)
-        [t('costEstimator.excavationEstimateLabel'), '${_formatTl(result['excavationCost'])} ₺'],
+        [t('costEstimator.excavationEstimateLabel'), '${result['excavationVolume']} m³ · ${_formatTl(result['excavationCost'])} ₺'],
       if ((result['landscapingCost'] as num? ?? 0) > 0)
         [
           t('costEstimator.landscapingEstimateLabel'),
@@ -358,7 +358,7 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
                   if ((result['excavationCost'] as num? ?? 0) > 0)
                     _ResultRow(
                       label: t('costEstimator.excavationEstimateLabel'),
-                      value: '${_formatTl(result['excavationCost'])} ₺',
+                      value: '${result['excavationVolume']} m³ · ${_formatTl(result['excavationCost'])} ₺',
                     ),
                   if ((result['landscapingCost'] as num? ?? 0) > 0)
                     _ResultRow(

@@ -56,8 +56,10 @@ const CONCRETE_M3_PER_SQM = 0.35;
 /** 2026 Türkiye için ortalama hazır beton fiyatı (TL/m³). */
 const CONCRETE_PRICE_PER_M3 = 3_200;
 
-/** Oturum (taban) alanına göre ortalama hafriyat + temel (betonarme) maliyeti (TL/m²). */
-const EXCAVATION_COST_PER_SQM = 4_500;
+/** Ortalama temel çukuru kazı derinliği (m) — oturum alanından hafriyat hacmini bulmak için kullanılır. */
+const EXCAVATION_DEPTH_METERS = 1.5;
+/** Hafriyat (kazı, nakliye) + temel betonarmesi için m³ başına ortalama maliyet (TL/m³). */
+const EXCAVATION_COST_PER_M3 = 3_000;
 
 /** Arsadan bina tabanı çıkarıldığında kalan açık alanın çevre düzenlemesi (bordür, zemin kaplama, bitkilendirme, aydınlatma) için ortalama maliyet (TL/m²). */
 const LANDSCAPING_COST_PER_SQM = 900;
@@ -166,9 +168,10 @@ export class CostEstimatorService {
     const concreteCost = Math.round(concreteVolume * CONCRETE_PRICE_PER_M3 * cityMultiplier);
 
     // Hafriyat/temel kaba işçiliğe ait bir kalemdir — ince işçilik tek başına seçiliyse anlamsızdır.
-    const excavationCost = includesStructuralMaterials
-      ? Math.round(footprintArea * EXCAVATION_COST_PER_SQM * cityMultiplier)
+    const excavationVolume = includesStructuralMaterials
+      ? Math.round(footprintArea * EXCAVATION_DEPTH_METERS * 10) / 10
       : 0;
+    const excavationCost = Math.round(excavationVolume * EXCAVATION_COST_PER_M3 * cityMultiplier);
     // Çevre düzenlemesi/peyzaj ise tamamlama (ince iş) aşamasında yapılır — kaba işçilik tek başına seçiliyse anlamsızdır.
     const landscapingCost = constructionScope !== "ROUGH"
       ? Math.round(openLandArea * LANDSCAPING_COST_PER_SQM * cityMultiplier)
@@ -200,6 +203,7 @@ export class CostEstimatorService {
       steelCost,
       concreteVolume,
       concreteCost,
+      excavationVolume,
       excavationCost,
       landscapingCost,
       inflationScenarioCost,

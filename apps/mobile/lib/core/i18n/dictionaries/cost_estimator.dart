@@ -16,7 +16,7 @@ const Map<String, Map<String, String>> costEstimatorDict = {
     'costEstimator.footprintAreaNote':
         'Binanın arsaya oturduğu taban alanı — toplam inşaat alanından farklıdır, hafriyat ve temel maliyetini belirler.',
     'costEstimator.footprintExceedsLandWarning': 'Oturum alanı, girilen arsa alanından büyük olamaz.',
-    'costEstimator.excavationEstimateLabel': 'Tahmini Hafriyat ve Temel Maliyeti',
+    'costEstimator.excavationEstimateLabel': 'Tahmini Hafriyat İhtiyacı',
     'costEstimator.landscapingEstimateLabel': 'Tahmini Çevre Düzenleme (Peyzaj) Maliyeti',
     'costEstimator.residentialAreaLabel': 'Daire Alanı (m²)',
     'costEstimator.commercialAreaLabel': 'Dükkan Alanı (m²)',
@@ -60,7 +60,7 @@ const Map<String, Map<String, String>> costEstimatorDict = {
     'costEstimator.footprintAreaNote':
         'The area the building covers on the plot — different from the total construction area; determines excavation and foundation cost.',
     'costEstimator.footprintExceedsLandWarning': "The footprint area can't be larger than the land area you entered.",
-    'costEstimator.excavationEstimateLabel': 'Estimated Excavation & Foundation Cost',
+    'costEstimator.excavationEstimateLabel': 'Estimated Excavation Needed',
     'costEstimator.landscapingEstimateLabel': 'Estimated Landscaping Cost',
     'costEstimator.residentialAreaLabel': 'Residential Area (sqm)',
     'costEstimator.commercialAreaLabel': 'Commercial Area (sqm)',
@@ -106,7 +106,7 @@ const Map<String, Map<String, String>> costEstimatorDict = {
     'costEstimator.footprintAreaNote':
         'Die Fläche, die das Gebäude auf dem Grundstück einnimmt — unterscheidet sich von der Gesamtbaufläche und bestimmt die Aushub- und Fundamentkosten.',
     'costEstimator.footprintExceedsLandWarning': 'Die Grundfläche darf nicht größer sein als die eingegebene Grundstücksfläche.',
-    'costEstimator.excavationEstimateLabel': 'Geschätzte Aushub- und Fundamentkosten',
+    'costEstimator.excavationEstimateLabel': 'Geschätzter Aushubbedarf',
     'costEstimator.landscapingEstimateLabel': 'Geschätzte Landschaftsbaukosten',
     'costEstimator.residentialAreaLabel': 'Wohnfläche (m²)',
     'costEstimator.commercialAreaLabel': 'Gewerbefläche (m²)',
@@ -151,7 +151,7 @@ const Map<String, Map<String, String>> costEstimatorDict = {
     'costEstimator.footprintAreaNote':
         'Площадь, которую здание занимает на участке — отличается от общей площади строительства, определяет стоимость выемки грунта и фундамента.',
     'costEstimator.footprintExceedsLandWarning': 'Площадь застройки не может быть больше указанной площади участка.',
-    'costEstimator.excavationEstimateLabel': 'Ориентировочная стоимость выемки грунта и фундамента',
+    'costEstimator.excavationEstimateLabel': 'Ориентировочный объём выемки грунта',
     'costEstimator.landscapingEstimateLabel': 'Ориентировочная стоимость благоустройства территории',
     'costEstimator.residentialAreaLabel': 'Жилая площадь (м²)',
     'costEstimator.commercialAreaLabel': 'Коммерческая площадь (м²)',
@@ -195,7 +195,7 @@ const Map<String, Map<String, String>> costEstimatorDict = {
     'costEstimator.footprintAreaNote':
         'المساحة التي يشغلها المبنى على الأرض — تختلف عن إجمالي مساحة البناء، وتحدد تكلفة الحفر والأساسات.',
     'costEstimator.footprintExceedsLandWarning': 'لا يمكن أن تكون مساحة التسطيح أكبر من مساحة الأرض المدخلة.',
-    'costEstimator.excavationEstimateLabel': 'التكلفة التقديرية للحفر والأساسات',
+    'costEstimator.excavationEstimateLabel': 'تقدير احتياج الحفر',
     'costEstimator.landscapingEstimateLabel': 'التكلفة التقديرية لتنسيق الحدائق',
     'costEstimator.residentialAreaLabel': 'المساحة السكنية (م²)',
     'costEstimator.commercialAreaLabel': 'المساحة التجارية (م²)',
@@ -237,7 +237,7 @@ const Map<String, Map<String, String>> costEstimatorDict = {
     'costEstimator.footprintAreaNote':
         'El área que el edificio ocupa en el terreno — es diferente del área total de construcción y determina el costo de excavación y cimentación.',
     'costEstimator.footprintExceedsLandWarning': 'La huella no puede ser mayor que la superficie del terreno ingresada.',
-    'costEstimator.excavationEstimateLabel': 'Costo Estimado de Excavación y Cimentación',
+    'costEstimator.excavationEstimateLabel': 'Excavación Estimada Necesaria',
     'costEstimator.landscapingEstimateLabel': 'Costo Estimado de Paisajismo',
     'costEstimator.residentialAreaLabel': 'Área Residencial (m²)',
     'costEstimator.commercialAreaLabel': 'Área Comercial (m²)',
@@ -282,7 +282,7 @@ const Map<String, Map<String, String>> costEstimatorDict = {
     'costEstimator.footprintAreaNote':
         'La surface que le bâtiment occupe sur le terrain — différente de la surface de construction totale, elle détermine le coût de terrassement et de fondation.',
     'costEstimator.footprintExceedsLandWarning': "L'emprise au sol ne peut pas être supérieure à la surface du terrain saisie.",
-    'costEstimator.excavationEstimateLabel': 'Coût Estimé de Terrassement et Fondation',
+    'costEstimator.excavationEstimateLabel': 'Terrassement Estimé Nécessaire',
     'costEstimator.landscapingEstimateLabel': "Coût Estimé d'Aménagement Paysager",
     'costEstimator.residentialAreaLabel': 'Surface Résidentielle (m²)',
     'costEstimator.commercialAreaLabel': 'Surface Commerciale (m²)',

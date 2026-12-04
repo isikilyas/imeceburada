@@ -236,7 +236,9 @@ export default function CostEstimatorPage() {
           {result.excavationCost > 0 && (
             <div className="flex items-center justify-between">
               <span className="text-sm text-silver-400 print:text-black">{t("costEstimator.excavationEstimateLabel")}</span>
-              <span className="font-semibold text-silver-200 print:text-black">{formatTl(result.excavationCost)} ₺</span>
+              <span className="font-semibold text-silver-200 print:text-black">
+                {result.excavationVolume.toLocaleString("tr-TR")} m³ · {formatTl(result.excavationCost)} ₺
+              </span>
             </div>
           )}
           {result.landscapingCost > 0 && (
