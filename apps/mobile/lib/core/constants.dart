@@ -2,6 +2,10 @@
 // sections. Regenerate via the gen-mobile-constants script whenever the shared
 // TypeScript constants change.
 
+/// İlan detay sayfalarını paylaşırken web uygulamasına linklemek için kullanılır
+/// (mobil uygulamada henüz deep link / universal link kurulumu yok).
+const String kWebBaseUrl = 'https://imeceburada.com';
+
 class Option {
   final String value;
   final String label;

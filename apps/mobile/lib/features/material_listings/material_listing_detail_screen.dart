@@ -8,7 +8,7 @@ import '../../models/material_listing.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/favorite_toggle_button.dart';
 import '../../widgets/whatsapp_contact_button.dart';
-import '../../widgets/whatsapp_share_button.dart';
+import '../../widgets/share_button.dart';
 
 typedef _Translate = String Function(String key, {Map<String, String>? vars});
 
@@ -55,11 +55,12 @@ class _MaterialListingDetailScreenState extends State<MaterialListingDetailScree
         actions: [
           if (listing != null) ...[
             FavoriteToggleButton(listingType: 'MATERIAL_LISTING', listingId: listing.id),
-            WhatsAppShareButton(
+            ShareButton(
               text: t('materialListings.detail.shareText', vars: {
                 'label': materialTypes.labelFor(listing.materialType),
                 'city': listing.city,
               }),
+              path: '/material-listings/${listing.id}',
             ),
           ],
         ],

@@ -13,7 +13,7 @@ interface WhatsAppContactButtonProps {
 
 /**
  * Bir kişiyi WhatsApp üzerinden doğrudan iletişime geçmeye davet eden buton —
- * WhatsAppShareButton'dan farklı: bir sohbeti paylaşmaz, doğrudan o numarayla
+ * ShareButton'dan farklı: bir sohbeti paylaşmaz, doğrudan o numarayla
  * hazır mesajlı bir sohbet açar (wa.me/<numara>?text=...).
  *
  * href'i statik olarak render ETMEZ — gerçek numara sayfa kaynağında (view-source,

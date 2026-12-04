@@ -8,7 +8,7 @@ import '../../models/subcontractor.dart';
 import '../../theme/app_theme.dart';
 import '../../core/phone.dart';
 import '../../widgets/whatsapp_contact_button.dart';
-import '../../widgets/whatsapp_share_button.dart';
+import '../../widgets/share_button.dart';
 
 class SubcontractorDetailScreen extends StatefulWidget {
   final String id;
@@ -51,9 +51,10 @@ class _SubcontractorDetailScreenState extends State<SubcontractorDetailScreen> {
         title: Text(t('subcontractors.detail.title')),
         actions: [
           if (subcontractor != null)
-            WhatsAppShareButton(
+            ShareButton(
               text: t('subcontractors.detail.shareText',
                   vars: {'companyName': subcontractor.companyName, 'city': subcontractor.city}),
+              path: '/subcontractors/${widget.id}',
             ),
         ],
       ),

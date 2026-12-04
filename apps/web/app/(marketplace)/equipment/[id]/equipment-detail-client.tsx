@@ -6,7 +6,7 @@ import Image from "next/image";
 import { EquipmentListingDto, EQUIPMENT_TYPES } from "@imeceburada/shared";
 import { apiFetch, API_ORIGIN } from "@/lib/api-client";
 import { useLocale } from "@/lib/i18n/locale-context";
-import { WhatsAppShareButton } from "@/components/whatsapp-share-button";
+import { ShareButton } from "@/components/share-button";
 import { WhatsAppContactButton } from "@/components/whatsapp-contact-button";
 import { FavoriteButton } from "@/components/favorite-button";
 import { VerifiedBadge } from "@/components/verified-badge";
@@ -73,7 +73,7 @@ export function EquipmentDetailClient() {
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <FavoriteButton listingType="EQUIPMENT" listingId={listing.id} className="border border-ink-700" />
-          <WhatsAppShareButton
+          <ShareButton
             text={`🏗️ ${label} — ${listing.city}\n${t("common.whatsappShareSuffix")}`}
             className="inline-flex items-center gap-1.5 rounded-md border border-ink-700 px-3 py-1.5 text-sm text-silver-300 transition hover:border-green-500 hover:text-green-400"
           />
