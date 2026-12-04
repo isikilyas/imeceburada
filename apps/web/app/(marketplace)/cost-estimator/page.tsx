@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ConstructionScope, CostEstimateResult, TURKISH_PROVINCES } from "@imeceburada/shared";
+import { CommercialType, ConstructionScope, CostEstimateResult, ProjectType, TURKISH_PROVINCES } from "@imeceburada/shared";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { ApiError } from "@/lib/api-client";
@@ -14,12 +14,29 @@ function formatTl(value: number) {
   return Math.round(value).toLocaleString("tr-TR");
 }
 
+const PROJECT_TYPE_LABEL_KEYS: Record<ProjectType, string> = {
+  APARTMENT: "costEstimator.projectTypeApartment",
+  VILLA: "costEstimator.projectTypeVilla",
+  DETACHED_HOUSE: "costEstimator.projectTypeDetachedHouse",
+  COMMERCIAL: "costEstimator.projectTypeCommercial",
+};
+
+const COMMERCIAL_TYPE_LABEL_KEYS: Record<CommercialType, string> = {
+  SHOP: "costEstimator.commercialTypeShop",
+  OFFICE: "costEstimator.commercialTypeOffice",
+  WAREHOUSE: "costEstimator.commercialTypeWarehouse",
+  FACTORY: "costEstimator.commercialTypeFactory",
+  OTHER: "costEstimator.commercialTypeOther",
+};
+
 export default function CostEstimatorPage() {
   const { user, isLoading: authLoading, authFetch } = useAuth();
   const { t } = useLocale();
 
   const [city, setCity] = useState(TURKISH_PROVINCES[0]);
   const [constructionScope, setConstructionScope] = useState<ConstructionScope>("BOTH");
+  const [projectType, setProjectType] = useState<ProjectType>("APARTMENT");
+  const [commercialType, setCommercialType] = useState<CommercialType>("SHOP");
   const [blockCount, setBlockCount] = useState("");
   const [landArea, setLandArea] = useState("");
   const [footprintArea, setFootprintArea] = useState("");
@@ -60,6 +77,8 @@ export default function CostEstimatorPage() {
           body: JSON.stringify({
             city,
             constructionScope,
+            projectType,
+            commercialType,
             blockCount: Number(blockCount) || 0,
             landArea: Number(landArea) || 0,
             footprintArea: Number(footprintArea) || 0,
@@ -90,6 +109,8 @@ export default function CostEstimatorPage() {
   }, [
     city,
     constructionScope,
+    projectType,
+    commercialType,
     blockCount,
     landArea,
     footprintArea,
@@ -131,6 +152,27 @@ export default function CostEstimatorPage() {
             <option value="BOTH">{t("costEstimator.constructionScopeBoth")}</option>
           </select>
         </Field>
+
+        <Field label={t("costEstimator.projectTypeLabel")}>
+          <select value={projectType} onChange={(e) => setProjectType(e.target.value as ProjectType)} className={selectClass}>
+            <option value="APARTMENT">{t("costEstimator.projectTypeApartment")}</option>
+            <option value="VILLA">{t("costEstimator.projectTypeVilla")}</option>
+            <option value="DETACHED_HOUSE">{t("costEstimator.projectTypeDetachedHouse")}</option>
+            <option value="COMMERCIAL">{t("costEstimator.projectTypeCommercial")}</option>
+          </select>
+        </Field>
+
+        {projectType === "COMMERCIAL" && (
+          <Field label={t("costEstimator.commercialTypeLabel")}>
+            <select value={commercialType} onChange={(e) => setCommercialType(e.target.value as CommercialType)} className={selectClass}>
+              <option value="SHOP">{t("costEstimator.commercialTypeShop")}</option>
+              <option value="OFFICE">{t("costEstimator.commercialTypeOffice")}</option>
+              <option value="WAREHOUSE">{t("costEstimator.commercialTypeWarehouse")}</option>
+              <option value="FACTORY">{t("costEstimator.commercialTypeFactory")}</option>
+              <option value="OTHER">{t("costEstimator.commercialTypeOther")}</option>
+            </select>
+          </Field>
+        )}
 
         <AreaRow
           label={t("costEstimator.blockCountLabel")}
@@ -211,6 +253,14 @@ export default function CostEstimatorPage() {
               <span>{result.city}</span>
               <span>{t("costEstimator.constructionScopeLabel")}</span>
               <span>{t(`costEstimator.constructionScope${result.constructionScope === "ROUGH" ? "Rough" : result.constructionScope === "FINISHING" ? "Finishing" : "Both"}`)}</span>
+              <span>{t("costEstimator.projectTypeLabel")}</span>
+              <span>{t(PROJECT_TYPE_LABEL_KEYS[result.projectType])}</span>
+              {result.projectType === "COMMERCIAL" && (
+                <>
+                  <span>{t("costEstimator.commercialTypeLabel")}</span>
+                  <span>{t(COMMERCIAL_TYPE_LABEL_KEYS[result.commercialType])}</span>
+                </>
+              )}
               {result.blockCount > 0 && (
                 <>
                   <span>{t("costEstimator.blockCountLabel")}</span>

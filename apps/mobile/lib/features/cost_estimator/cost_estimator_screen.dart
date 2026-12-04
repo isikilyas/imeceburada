@@ -32,9 +32,43 @@ String _scopeLabelKey(String scope) {
   }
 }
 
+const _projectTypes = ['APARTMENT', 'VILLA', 'DETACHED_HOUSE', 'COMMERCIAL'];
+
+String _projectTypeLabelKey(String type) {
+  switch (type) {
+    case 'VILLA':
+      return 'Villa';
+    case 'DETACHED_HOUSE':
+      return 'DetachedHouse';
+    case 'COMMERCIAL':
+      return 'Commercial';
+    default:
+      return 'Apartment';
+  }
+}
+
+const _commercialTypes = ['SHOP', 'OFFICE', 'WAREHOUSE', 'FACTORY', 'OTHER'];
+
+String _commercialTypeLabelKey(String type) {
+  switch (type) {
+    case 'OFFICE':
+      return 'Office';
+    case 'WAREHOUSE':
+      return 'Warehouse';
+    case 'FACTORY':
+      return 'Factory';
+    case 'OTHER':
+      return 'Other';
+    default:
+      return 'Shop';
+  }
+}
+
 class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
   String _city = turkishProvinces.first;
   String _constructionScope = 'BOTH';
+  String _projectType = 'APARTMENT';
+  String _commercialType = 'SHOP';
   final _blockCountController = TextEditingController();
   final _landAreaController = TextEditingController();
   final _footprintAreaController = TextEditingController();
@@ -79,6 +113,8 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
         final raw = await context.read<AuthStore>().authorizedPost('/cost-estimator', body: {
           'city': _city,
           'constructionScope': _constructionScope,
+          'projectType': _projectType,
+          'commercialType': _commercialType,
           'blockCount': num.tryParse(_blockCountController.text.trim()) ?? 0,
           'landArea': num.tryParse(_landAreaController.text.trim()) ?? 0,
           'footprintArea': num.tryParse(_footprintAreaController.text.trim()) ?? 0,
@@ -118,6 +154,9 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
     final enteredInfoRows = <List<String>>[
       [t('costEstimator.cityLabel'), '${result['city']}'],
       [t('costEstimator.constructionScopeLabel'), t('costEstimator.constructionScope${_scopeLabelKey(result['constructionScope'] as String)}')],
+      [t('costEstimator.projectTypeLabel'), t('costEstimator.projectType${_projectTypeLabelKey(result['projectType'] as String)}')],
+      if (result['projectType'] == 'COMMERCIAL')
+        [t('costEstimator.commercialTypeLabel'), t('costEstimator.commercialType${_commercialTypeLabelKey(result['commercialType'] as String)}')],
       if ((result['blockCount'] as num? ?? 0) > 0) [t('costEstimator.blockCountLabel'), '${result['blockCount']}'],
       if ((result['landArea'] as num? ?? 0) > 0) [t('costEstimator.landAreaLabel'), '${_formatTl(result['landArea'])} m²'],
       if ((result['footprintArea'] as num? ?? 0) > 0) [t('costEstimator.footprintAreaLabel'), '${_formatTl(result['footprintArea'])} m²'],
@@ -255,6 +294,25 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
               _scheduleCalculate();
             },
           ),
+          AppDropdown(
+            label: t('costEstimator.projectTypeLabel'),
+            value: _projectType,
+            options: _projectTypes.map((s) => Option(s, t('costEstimator.projectType${_projectTypeLabelKey(s)}'))).toList(),
+            onChanged: (v) {
+              setState(() => _projectType = v);
+              _scheduleCalculate();
+            },
+          ),
+          if (_projectType == 'COMMERCIAL')
+            AppDropdown(
+              label: t('costEstimator.commercialTypeLabel'),
+              value: _commercialType,
+              options: _commercialTypes.map((s) => Option(s, t('costEstimator.commercialType${_commercialTypeLabelKey(s)}'))).toList(),
+              onChanged: (v) {
+                setState(() => _commercialType = v);
+                _scheduleCalculate();
+              },
+            ),
           _AreaRow(
             label: t('costEstimator.blockCountLabel'),
             controller: _blockCountController,

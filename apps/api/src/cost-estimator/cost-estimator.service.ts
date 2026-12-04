@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { CostEstimateDto } from "./dto/cost-estimate.dto";
-import { ConstructionScope, CostEstimateResult, WAGE_INDEX_MIN_SAMPLE_SIZE } from "@imeceburada/shared";
+import { CommercialType, ConstructionScope, CostEstimateResult, ProjectType, WAGE_INDEX_MIN_SAMPLE_SIZE } from "@imeceburada/shared";
 
 /** Genel inşaat işçiliğini temsil eden referans meslek — canlı ücret verisiyle karşılaştırma için kullanılır. */
 const REFERENCE_TRADE_CATEGORY = "INSAAT_ISCISI";
@@ -22,6 +22,23 @@ const CITY_MULTIPLIERS: Record<string, number> = {
 
 /** Ortak alanlar (merdiven, lobi vb.) bağımsız bölüme göre daha az işçilik/malzeme ister. */
 const COMMON_AREA_FACTOR = 0.7;
+
+/** Proje tipine göre m² başı maliyet çarpanı — villa/müstakil evler apartman dairesine göre daha fazla cephe/ince işçilik gerektirir. */
+const PROJECT_TYPE_MULTIPLIERS: Record<ProjectType, number> = {
+  APARTMENT: 1,
+  VILLA: 1.25,
+  DETACHED_HOUSE: 1.1,
+  COMMERCIAL: 1, // COMMERCIAL seçiliyse gerçek çarpan COMMERCIAL_TYPE_MULTIPLIERS'tan gelir.
+};
+
+/** Ticari alan türüne göre m² başı maliyet çarpanı — depo/fabrika gibi basit yapılar dükkan/ofise göre daha az ince işçilik gerektirir. */
+const COMMERCIAL_TYPE_MULTIPLIERS: Record<CommercialType, number> = {
+  SHOP: 1,
+  OFFICE: 1.05,
+  WAREHOUSE: 0.55,
+  FACTORY: 0.75,
+  OTHER: 1,
+};
 
 /** İstinat duvarları hafriyat + betonarme + su yalıtımı gerektirdiğinden normal m² maliyetinden belirgin yüksektir. */
 const RETAINING_WALL_COST_PER_SQM = 12000;
@@ -125,6 +142,8 @@ export class CostEstimatorService {
     const {
       city,
       constructionScope,
+      projectType,
+      commercialType,
       blockCount,
       landArea,
       footprintArea,
@@ -147,9 +166,12 @@ export class CostEstimatorService {
     const wageAdjustment = 1 + (wageRatio - 1) * (LABOR_SHARE_PERCENT / 100);
 
     const costPerSqm = BASE_COST_PER_SQM * cityMultiplier * wageAdjustment;
+    // Ticari seçiliyken konut çarpanı devre dışı, konut tiplerinden biri seçiliyken ticari çarpanı devre dışı — mixed-use girişlerde taraflı çarpan uygulanmaz.
+    const residentialMultiplier = projectType === "COMMERCIAL" ? 1 : PROJECT_TYPE_MULTIPLIERS[projectType];
+    const commercialMultiplier = projectType === "COMMERCIAL" ? COMMERCIAL_TYPE_MULTIPLIERS[commercialType] : 1;
 
-    const residentialCost = residentialArea * costPerSqm;
-    const commercialCost = commercialArea * costPerSqm;
+    const residentialCost = residentialArea * costPerSqm * residentialMultiplier;
+    const commercialCost = commercialArea * costPerSqm * commercialMultiplier;
     const commonAreaCost = commonArea * COMMON_AREA_FACTOR * costPerSqm;
     const retainingWallCost = retainingWallArea * RETAINING_WALL_COST_PER_SQM * cityMultiplier;
     const poolCost = poolArea * costPerSqm;
@@ -182,6 +204,8 @@ export class CostEstimatorService {
     return {
       city,
       constructionScope,
+      projectType,
+      commercialType,
       blockCount,
       landArea,
       footprintArea,

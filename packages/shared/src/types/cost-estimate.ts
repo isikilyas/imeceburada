@@ -1,10 +1,20 @@
 export const CONSTRUCTION_SCOPE_VALUES = ["ROUGH", "FINISHING", "BOTH"] as const;
 export type ConstructionScope = (typeof CONSTRUCTION_SCOPE_VALUES)[number];
 
+export const PROJECT_TYPE_VALUES = ["APARTMENT", "VILLA", "DETACHED_HOUSE", "COMMERCIAL"] as const;
+export type ProjectType = (typeof PROJECT_TYPE_VALUES)[number];
+
+export const COMMERCIAL_TYPE_VALUES = ["SHOP", "OFFICE", "WAREHOUSE", "FACTORY", "OTHER"] as const;
+export type CommercialType = (typeof COMMERCIAL_TYPE_VALUES)[number];
+
 export interface CostEstimateInput {
   city: string;
   /** Hesaplamanın kaba işçilik, ince işçilik veya ikisini birden mi kapsadığı. */
   constructionScope: ConstructionScope;
+  /** Proje tipi (daire, villa, müstakil ev veya ticari alan) — birim maliyeti bu tipe göre değişir. */
+  projectType: ProjectType;
+  /** Proje tipi "COMMERCIAL" ise ticari alanın türü (dükkan, ofis, depo, fabrika, diğer). */
+  commercialType: CommercialType;
   /** Projedeki bina/blok sayısı — her ek blok kendi yangın merdiveni, personel merdiveni ve asansörünü gerektirir. */
   blockCount: number;
   /** Arsanın toplam yüzölçümü (m²) — binanın kendisi değil, projenin üzerine inşa edildiği arazi. */
@@ -28,6 +38,8 @@ export interface CostEstimateInput {
 export interface CostEstimateResult {
   city: string;
   constructionScope: ConstructionScope;
+  projectType: ProjectType;
+  commercialType: CommercialType;
   blockCount: number;
   landArea: number;
   footprintArea: number;
