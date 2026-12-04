@@ -57,7 +57,8 @@ export interface CostEstimateResult {
   /** Tahmini hazır beton ihtiyacı (m³) ve karşılık gelen maliyeti (TL) — kaba işçilik kapsam dışındaysa 0. */
   concreteVolume: number;
   concreteCost: number;
-  /** Oturum alanına göre tahmini hafriyat + temel maliyeti (TL) — kaba işçilik kapsam dışındaysa 0. */
+  /** Oturum alanına göre tahmini hafriyat hacmi (m³) ve karşılık gelen hafriyat+temel maliyeti (TL) — kaba işçilik kapsam dışındaysa 0. */
+  excavationVolume: number;
   excavationCost: number;
   /** Açık/peyzaj alanına göre tahmini çevre düzenleme maliyeti (TL) — kaba işçilik tek başına seçiliyse 0 (bu bir ince iş/tamamlama kalemidir). */
   landscapingCost: number;
