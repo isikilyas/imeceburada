@@ -8,7 +8,7 @@ import { JobPostingDto, TRADE_CATEGORIES } from "@imeceburada/shared";
 import { apiFetch, ApiError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
-import { WhatsAppShareButton } from "@/components/whatsapp-share-button";
+import { ShareButton } from "@/components/share-button";
 import { FavoriteButton } from "@/components/favorite-button";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { StarRating } from "@/components/star-rating";
@@ -84,7 +84,7 @@ export function JobDetailClient() {
         <h1 className="text-2xl font-semibold text-silver-200">{job.title}</h1>
         <div className="flex shrink-0 items-center gap-1.5">
           <FavoriteButton listingType="JOB" listingId={job.id} className="border border-ink-700" />
-          <WhatsAppShareButton
+          <ShareButton
             text={`🏗️ ${job.title} — ${job.companyName} (${job.city})\n${t("common.whatsappShareSuffix")}`}
             className="inline-flex items-center gap-1.5 rounded-md border border-ink-700 px-3 py-1.5 text-sm text-silver-300 transition hover:border-green-500 hover:text-green-400"
           />

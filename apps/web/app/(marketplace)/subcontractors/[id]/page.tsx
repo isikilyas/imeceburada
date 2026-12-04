@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { SubcontractorDirectoryDetailDto, TRADE_CATEGORIES } from "@imeceburada/shared";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
-import { WhatsAppShareButton } from "@/components/whatsapp-share-button";
+import { ShareButton } from "@/components/share-button";
 import { WhatsAppContactButton } from "@/components/whatsapp-contact-button";
 import { PhoneCallButton } from "@/components/phone-call-button";
 import { DetailSkeleton } from "@/components/detail-skeleton";
@@ -28,7 +28,7 @@ export default function SubcontractorDetailPage() {
     <div className="mx-auto max-w-xl">
       <div className="flex items-start justify-between gap-4">
         <h1 className="text-2xl font-semibold text-silver-200">{subcontractor.companyName}</h1>
-        <WhatsAppShareButton
+        <ShareButton
           text={t("subcontractorDetail.shareText", { name: subcontractor.companyName, city: subcontractor.city })}
           className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-ink-700 px-3 py-1.5 text-sm text-silver-300 transition hover:border-green-500 hover:text-green-400"
         />

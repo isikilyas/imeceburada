@@ -8,7 +8,7 @@ import '../../models/job.dart';
 import '../../theme/app_theme.dart';
 import '../auth/login_screen.dart';
 import '../../widgets/favorite_toggle_button.dart';
-import '../../widgets/whatsapp_share_button.dart';
+import '../../widgets/share_button.dart';
 
 class JobDetailScreen extends StatefulWidget {
   final String id;
@@ -101,12 +101,13 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
         actions: [
           if (job != null) ...[
             FavoriteToggleButton(listingType: 'JOB', listingId: job.id),
-            WhatsAppShareButton(
+            ShareButton(
               text: t('jobs.detail.shareText', vars: {
                 'title': job.title,
                 'company': job.companyName,
                 'city': job.city,
               }),
+              path: '/jobs/${job.id}',
             ),
           ],
         ],

@@ -9,7 +9,7 @@ import { apiFetch, ApiError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { SiteMap } from "@/components/site-map";
-import { WhatsAppShareButton } from "@/components/whatsapp-share-button";
+import { ShareButton } from "@/components/share-button";
 import { FavoriteButton } from "@/components/favorite-button";
 
 export function SiteRequestDetailClient() {
@@ -63,7 +63,7 @@ export function SiteRequestDetailClient() {
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <FavoriteButton listingType="SITE_REQUEST" listingId={request.id} className="border border-ink-700" />
-          <WhatsAppShareButton
+          <ShareButton
             text={t("siteRadar.detail.shareText", {
               title: request.title,
               city: request.city,

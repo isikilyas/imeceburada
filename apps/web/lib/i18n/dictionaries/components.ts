@@ -123,8 +123,13 @@ export const componentsDict: Record<Locale, Record<string, any>> = {
       call: "Beni Ara",
       unavailable: "Şu an müsait değil",
     },
-    whatsappShareButton: {
-      share: "WhatsApp'ta Paylaş",
+    shareButton: {
+      share: "Paylaş",
+      whatsapp: "WhatsApp",
+      facebook: "Facebook",
+      instagram: "Instagram",
+      copyLink: "Bağlantıyı Kopyala",
+      copied: "Kopyalandı!",
     },
     storeBadges: {
       appStore: {
@@ -259,8 +264,13 @@ export const componentsDict: Record<Locale, Record<string, any>> = {
       call: "Call Me",
       unavailable: "Not available right now",
     },
-    whatsappShareButton: {
-      share: "Share on WhatsApp",
+    shareButton: {
+      share: "Share",
+      whatsapp: "WhatsApp",
+      facebook: "Facebook",
+      instagram: "Instagram",
+      copyLink: "Copy Link",
+      copied: "Copied!",
     },
     storeBadges: {
       appStore: {
@@ -397,8 +407,13 @@ export const componentsDict: Record<Locale, Record<string, any>> = {
       call: "Anrufen",
       unavailable: "Momentan nicht verfügbar",
     },
-    whatsappShareButton: {
-      share: "Auf WhatsApp teilen",
+    shareButton: {
+      share: "Teilen",
+      whatsapp: "WhatsApp",
+      facebook: "Facebook",
+      instagram: "Instagram",
+      copyLink: "Link kopieren",
+      copied: "Kopiert!",
     },
     storeBadges: {
       appStore: {
@@ -534,8 +549,13 @@ export const componentsDict: Record<Locale, Record<string, any>> = {
       call: "Позвонить",
       unavailable: "Сейчас недоступно",
     },
-    whatsappShareButton: {
-      share: "Поделиться в WhatsApp",
+    shareButton: {
+      share: "Поделиться",
+      whatsapp: "WhatsApp",
+      facebook: "Facebook",
+      instagram: "Instagram",
+      copyLink: "Копировать ссылку",
+      copied: "Скопировано!",
     },
     storeBadges: {
       appStore: {
@@ -670,8 +690,13 @@ export const componentsDict: Record<Locale, Record<string, any>> = {
       call: "اتصل بي",
       unavailable: "غير متاح حاليًا",
     },
-    whatsappShareButton: {
-      share: "شارك على واتساب",
+    shareButton: {
+      share: "مشاركة",
+      whatsapp: "واتساب",
+      facebook: "فيسبوك",
+      instagram: "إنستغرام",
+      copyLink: "نسخ الرابط",
+      copied: "تم النسخ!",
     },
     storeBadges: {
       appStore: {
@@ -808,8 +833,13 @@ export const componentsDict: Record<Locale, Record<string, any>> = {
       call: "Llamarme",
       unavailable: "No disponible en este momento",
     },
-    whatsappShareButton: {
-      share: "Compartir en WhatsApp",
+    shareButton: {
+      share: "Compartir",
+      whatsapp: "WhatsApp",
+      facebook: "Facebook",
+      instagram: "Instagram",
+      copyLink: "Copiar enlace",
+      copied: "¡Copiado!",
     },
     storeBadges: {
       appStore: {
@@ -947,8 +977,13 @@ export const componentsDict: Record<Locale, Record<string, any>> = {
       call: "Appelez-moi",
       unavailable: "Actuellement indisponible",
     },
-    whatsappShareButton: {
-      share: "Partager sur WhatsApp",
+    shareButton: {
+      share: "Partager",
+      whatsapp: "WhatsApp",
+      facebook: "Facebook",
+      instagram: "Instagram",
+      copyLink: "Copier le lien",
+      copied: "Copié !",
     },
     storeBadges: {
       appStore: {

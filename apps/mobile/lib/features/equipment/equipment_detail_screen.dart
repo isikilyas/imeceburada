@@ -8,7 +8,7 @@ import '../../models/equipment_listing.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/favorite_toggle_button.dart';
 import '../../widgets/whatsapp_contact_button.dart';
-import '../../widgets/whatsapp_share_button.dart';
+import '../../widgets/share_button.dart';
 
 typedef _Translate = String Function(String key, {Map<String, String>? vars});
 
@@ -55,11 +55,12 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> {
         actions: [
           if (listing != null) ...[
             FavoriteToggleButton(listingType: 'EQUIPMENT', listingId: listing.id),
-            WhatsAppShareButton(
+            ShareButton(
               text: t('equipment.detail.shareText', vars: {
                 'label': equipmentTypes.labelFor(listing.equipmentType),
                 'city': listing.city,
               }),
+              path: '/equipment/${listing.id}',
             ),
           ],
         ],
