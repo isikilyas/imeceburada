@@ -1,6 +1,8 @@
+import { Transform } from "class-transformer";
 import { ArrayMinSize, IsArray, IsEmail, IsOptional, IsString, Length, MinLength } from "class-validator";
 
 export class RegisterSubcontractorDto {
+  @Transform(({ value }) => (typeof value === "string" ? value.trim().toLowerCase() : value))
   @IsEmail()
   email!: string;
 

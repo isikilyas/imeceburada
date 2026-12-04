@@ -3,10 +3,22 @@
 import { useEffect } from "react";
 import { useLocale } from "@/lib/i18n/locale-context";
 
+const STALE_BUILD_ERROR_PATTERN = /Loading chunk|ChunkLoadError|Failed to fetch dynamically imported module|loading-chunk/i;
+const STALE_BUILD_RELOAD_FLAG = "ib_stale_build_reload";
+
 export default function MarketplaceError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const { t } = useLocale();
   useEffect(() => {
     console.error(error);
+
+    // Yeni bir sürüm yayına alındığında, sekmesi açık kalmış bir kullanıcının eski JS
+    // paketleri sunucuda artık bulunmayabilir — bu da "eski menü/eski görsel" şikayetine
+    // yol açar. Böyle bir hata yakalanınca kullanıcıdan tıklama istemeden otomatik olarak
+    // sayfayı bir kez yeniliyoruz; döngüye girmemek için tek seferlik bir bayrak kullanılıyor.
+    if (STALE_BUILD_ERROR_PATTERN.test(error.message) && !sessionStorage.getItem(STALE_BUILD_RELOAD_FLAG)) {
+      sessionStorage.setItem(STALE_BUILD_RELOAD_FLAG, "1");
+      window.location.reload();
+    }
   }, [error]);
 
   return (

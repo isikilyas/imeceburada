@@ -124,7 +124,9 @@ export class UsersService {
     const passwordMatches = await bcrypt.compare(dto.password, dbUser.passwordHash);
     if (!passwordMatches) throw new UnauthorizedException("Şifre hatalı");
 
-    const existing = await this.prisma.user.findUnique({ where: { email: dto.newEmail } });
+    const existing = await this.prisma.user.findFirst({
+      where: { email: { equals: dto.newEmail, mode: "insensitive" } },
+    });
     if (existing) throw new ConflictException("Bu e-posta zaten kayıtlı");
 
     const code = randomInt(100000, 1000000).toString();
