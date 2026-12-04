@@ -17,8 +17,22 @@ class CostEstimatorScreen extends StatefulWidget {
   State<CostEstimatorScreen> createState() => _CostEstimatorScreenState();
 }
 
+const _constructionScopes = ['ROUGH', 'FINISHING', 'BOTH'];
+
+String _scopeLabelKey(String scope) {
+  switch (scope) {
+    case 'ROUGH':
+      return 'Rough';
+    case 'FINISHING':
+      return 'Finishing';
+    default:
+      return 'Both';
+  }
+}
+
 class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
   String _city = turkishProvinces.first;
+  String _constructionScope = 'BOTH';
   final _blockCountController = TextEditingController();
   final _residentialAreaController = TextEditingController();
   final _commercialAreaController = TextEditingController();
@@ -59,6 +73,7 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
       try {
         final raw = await context.read<AuthStore>().authorizedPost('/cost-estimator', body: {
           'city': _city,
+          'constructionScope': _constructionScope,
           'blockCount': num.tryParse(_blockCountController.text.trim()) ?? 0,
           'residentialArea': num.tryParse(_residentialAreaController.text.trim()) ?? 0,
           'commercialArea': num.tryParse(_commercialAreaController.text.trim()) ?? 0,
@@ -130,6 +145,17 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
             options: turkishProvinces.map((p) => Option(p, p)).toList(),
             onChanged: (v) {
               setState(() => _city = v);
+              _scheduleCalculate();
+            },
+          ),
+          AppDropdown(
+            label: t('costEstimator.constructionScopeLabel'),
+            value: _constructionScope,
+            options: _constructionScopes
+                .map((s) => Option(s, t('costEstimator.constructionScope${_scopeLabelKey(s)}')))
+                .toList(),
+            onChanged: (v) {
+              setState(() => _constructionScope = v);
               _scheduleCalculate();
             },
           ),
@@ -216,6 +242,17 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
                       'material': '${result['materialSharePercent']}',
                     }),
                   ),
+                  const SizedBox(height: 10),
+                  if ((result['steelTons'] as num? ?? 0) > 0)
+                    _ResultRow(
+                      label: t('costEstimator.steelEstimateLabel'),
+                      value: '${result['steelTons']} ton · ${_formatTl(result['steelCost'])} ₺',
+                    ),
+                  if ((result['concreteVolume'] as num? ?? 0) > 0)
+                    _ResultRow(
+                      label: t('costEstimator.concreteEstimateLabel'),
+                      value: '${result['concreteVolume']} m³ · ${_formatTl(result['concreteCost'])} ₺',
+                    ),
                   const SizedBox(height: 10),
                   _ResultRow(
                     label: t('costEstimator.inflationScenarioLabel'),
