@@ -7,6 +7,10 @@ export interface CostEstimateInput {
   constructionScope: ConstructionScope;
   /** Projedeki bina/blok sayısı — her ek blok kendi yangın merdiveni, personel merdiveni ve asansörünü gerektirir. */
   blockCount: number;
+  /** Arsanın toplam yüzölçümü (m²) — binanın kendisi değil, projenin üzerine inşa edildiği arazi. */
+  landArea: number;
+  /** Binanın arsaya oturduğu taban alanı (m²) — toplam inşaat alanından (katlar toplamından) farklıdır; hafriyat/temel maliyetini belirler. */
+  footprintArea: number;
   /** Daire (konut) alanı (m²). */
   residentialArea: number;
   /** Dükkan (ticari) alanı (m²). */
@@ -23,6 +27,10 @@ export interface CostEstimateResult {
   city: string;
   constructionScope: ConstructionScope;
   blockCount: number;
+  landArea: number;
+  footprintArea: number;
+  /** Arsadan bina tabanının kapladığı alan çıkarıldığında kalan açık/peyzaj alanı (m²). */
+  openLandArea: number;
   residentialArea: number;
   commercialArea: number;
   commonArea: number;
@@ -49,6 +57,10 @@ export interface CostEstimateResult {
   /** Tahmini hazır beton ihtiyacı (m³) ve karşılık gelen maliyeti (TL) — kaba işçilik kapsam dışındaysa 0. */
   concreteVolume: number;
   concreteCost: number;
+  /** Oturum alanına göre tahmini hafriyat + temel maliyeti (TL) — kaba işçilik kapsam dışındaysa 0. */
+  excavationCost: number;
+  /** Açık/peyzaj alanına göre tahmini çevre düzenleme maliyeti (TL) — kaba işçilik tek başına seçiliyse 0 (bu bir ince iş/tamamlama kalemidir). */
+  landscapingCost: number;
   /** Türkiye'deki yüksek enflasyon ortamını hesaba katan, olası üst senaryo maliyeti (TL). Bir tahmindir, garanti değildir. */
   inflationScenarioCost: number;
   laborSharePercent: number;
