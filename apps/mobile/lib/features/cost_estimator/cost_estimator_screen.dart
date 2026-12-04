@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
@@ -101,6 +103,55 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
         });
       }
     });
+  }
+
+  Future<void> _printResult(String Function(String, {Map<String, String>? vars}) t) async {
+    final result = _result;
+    if (result == null) return;
+
+    final rows = <List<String>>[
+      [t('costEstimator.totalAreaLabel'), '${_formatTl(result['totalArea'])} m²'],
+      [t('costEstimator.averageUnitPriceLabel'), '${_formatTl(result['averageUnitPrice'])} ₺/m²'],
+      [t('costEstimator.totalCostLabel'), '${_formatTl(result['totalCostMin'])} – ${_formatTl(result['totalCostMax'])} ₺'],
+      [
+        t('costEstimator.laborMaterialShareLabel'),
+        t('costEstimator.laborMaterialShareValue', vars: {
+          'labor': '${result['laborSharePercent']}',
+          'material': '${result['materialSharePercent']}',
+        }),
+      ],
+      if ((result['steelTons'] as num? ?? 0) > 0)
+        [t('costEstimator.steelEstimateLabel'), '${result['steelTons']} ton · ${_formatTl(result['steelCost'])} ₺'],
+      if ((result['concreteVolume'] as num? ?? 0) > 0)
+        [t('costEstimator.concreteEstimateLabel'), '${result['concreteVolume']} m³ · ${_formatTl(result['concreteCost'])} ₺'],
+      [t('costEstimator.inflationScenarioLabel'), '${_formatTl(result['inflationScenarioCost'])} ₺'],
+    ];
+
+    final doc = pw.Document();
+    doc.addPage(
+      pw.Page(
+        build: (context) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Text(t('costEstimator.resultHeading'), style: const pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+            pw.SizedBox(height: 12),
+            ...rows.map(
+              (row) => pw.Padding(
+                padding: const pw.EdgeInsets.symmetric(vertical: 3),
+                child: pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [pw.Text(row[0]), pw.Text(row[1], style: const pw.TextStyle(fontWeight: pw.FontWeight.bold))],
+                ),
+              ),
+            ),
+            pw.SizedBox(height: 12),
+            pw.Text(t('costEstimator.disclaimer'), style: const pw.TextStyle(fontSize: 9)),
+          ],
+        ),
+      ),
+    );
+
+    await Printing.layoutPdf(onLayout: (_) => doc.save());
   }
 
   @override
@@ -219,8 +270,17 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(t('costEstimator.resultHeading'),
-                      style: const TextStyle(color: AppColors.gold400, fontWeight: FontWeight.bold, fontSize: 16)),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(t('costEstimator.resultHeading'),
+                          style: const TextStyle(color: AppColors.gold400, fontWeight: FontWeight.bold, fontSize: 16)),
+                      TextButton(
+                        onPressed: () => _printResult(t),
+                        child: Text(t('costEstimator.printButton')),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 10),
                   _ResultRow(
                     label: t('costEstimator.totalAreaLabel'),

@@ -91,7 +91,7 @@ export default function CostEstimatorPage() {
       <h1 className="mb-2 text-2xl font-semibold text-silver-300">{t("costEstimator.heading")}</h1>
       <p className="mb-6 text-sm text-silver-500">{t("costEstimator.subheading")}</p>
 
-      <div className="space-y-4 rounded-xl border border-ink-700 bg-ink-900 p-6">
+      <div className="print:hidden space-y-4 rounded-xl border border-ink-700 bg-ink-900 p-6">
         <Field label={t("costEstimator.cityLabel")}>
           <select value={city} onChange={(e) => setCity(e.target.value)} className={selectClass}>
             {TURKISH_PROVINCES.map((p) => (
@@ -149,29 +149,38 @@ export default function CostEstimatorPage() {
       </div>
 
       {result && (
-        <div className="mt-6 space-y-3 rounded-xl border border-gold-500/30 bg-gold-500/5 p-6">
-          <h2 className="text-lg font-semibold text-gold-400">{t("costEstimator.resultHeading")}</h2>
-
+        <div className="mt-6 space-y-3 rounded-xl border border-gold-500/30 bg-gold-500/5 p-6 print:border-0 print:bg-white print:p-0">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-silver-400">{t("costEstimator.totalAreaLabel")}</span>
-            <span className="font-semibold text-silver-200">{formatTl(result.totalArea)} m²</span>
+            <h2 className="text-lg font-semibold text-gold-400 print:text-black">{t("costEstimator.resultHeading")}</h2>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="print:hidden rounded-md border border-ink-700 px-3 py-1.5 text-sm font-medium text-silver-300 hover:border-gold-500 hover:text-gold-400"
+            >
+              {t("costEstimator.printButton")}
+            </button>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-sm text-silver-400">{t("costEstimator.averageUnitPriceLabel")}</span>
-            <span className="font-semibold text-silver-200">{formatTl(result.averageUnitPrice)} ₺/m²</span>
+            <span className="text-sm text-silver-400 print:text-black">{t("costEstimator.totalAreaLabel")}</span>
+            <span className="font-semibold text-silver-200 print:text-black">{formatTl(result.totalArea)} m²</span>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-sm text-silver-400">{t("costEstimator.totalCostLabel")}</span>
-            <span className="text-xl font-bold text-gold-400">
+            <span className="text-sm text-silver-400 print:text-black">{t("costEstimator.averageUnitPriceLabel")}</span>
+            <span className="font-semibold text-silver-200 print:text-black">{formatTl(result.averageUnitPrice)} ₺/m²</span>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-sm text-silver-400 print:text-black">{t("costEstimator.totalCostLabel")}</span>
+            <span className="text-xl font-bold text-gold-400 print:text-black">
               {formatTl(result.totalCostMin)} – {formatTl(result.totalCostMax)} ₺
             </span>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-sm text-silver-400">{t("costEstimator.laborMaterialShareLabel")}</span>
-            <span className="font-semibold text-silver-200">
+            <span className="text-sm text-silver-400 print:text-black">{t("costEstimator.laborMaterialShareLabel")}</span>
+            <span className="font-semibold text-silver-200 print:text-black">
               {t("costEstimator.laborMaterialShareValue", {
                 labor: result.laborSharePercent,
                 material: result.materialSharePercent,
@@ -181,28 +190,28 @@ export default function CostEstimatorPage() {
 
           {result.steelTons > 0 && (
             <div className="flex items-center justify-between border-t border-ink-700 pt-3">
-              <span className="text-sm text-silver-400">{t("costEstimator.steelEstimateLabel")}</span>
-              <span className="font-semibold text-silver-200">
+              <span className="text-sm text-silver-400 print:text-black">{t("costEstimator.steelEstimateLabel")}</span>
+              <span className="font-semibold text-silver-200 print:text-black">
                 {result.steelTons.toLocaleString("tr-TR")} ton · {formatTl(result.steelCost)} ₺
               </span>
             </div>
           )}
           {result.concreteVolume > 0 && (
             <div className="flex items-center justify-between">
-              <span className="text-sm text-silver-400">{t("costEstimator.concreteEstimateLabel")}</span>
-              <span className="font-semibold text-silver-200">
+              <span className="text-sm text-silver-400 print:text-black">{t("costEstimator.concreteEstimateLabel")}</span>
+              <span className="font-semibold text-silver-200 print:text-black">
                 {result.concreteVolume.toLocaleString("tr-TR")} m³ · {formatTl(result.concreteCost)} ₺
               </span>
             </div>
           )}
 
           <div className="flex items-center justify-between border-t border-ink-700 pt-3">
-            <span className="text-sm text-silver-400">{t("costEstimator.inflationScenarioLabel")}</span>
-            <span className="font-semibold text-silver-200">{formatTl(result.inflationScenarioCost)} ₺</span>
+            <span className="text-sm text-silver-400 print:text-black">{t("costEstimator.inflationScenarioLabel")}</span>
+            <span className="font-semibold text-silver-200 print:text-black">{formatTl(result.inflationScenarioCost)} ₺</span>
           </div>
-          <p className="text-xs text-silver-500">{t("costEstimator.inflationScenarioNote")}</p>
+          <p className="text-xs text-silver-500 print:text-black">{t("costEstimator.inflationScenarioNote")}</p>
 
-          <p className="border-t border-ink-700 pt-3 text-xs text-silver-500">
+          <p className="border-t border-ink-700 pt-3 text-xs text-silver-500 print:text-black">
             {result.usedLiveWageData
               ? t("costEstimator.liveDataNote", {
                   sampleSize: result.liveWageSampleSize,
@@ -211,7 +220,7 @@ export default function CostEstimatorPage() {
               : t("costEstimator.baselineNote")}
           </p>
 
-          <p className="text-xs text-silver-600">{t("costEstimator.disclaimer")}</p>
+          <p className="text-xs text-silver-600 print:text-black">{t("costEstimator.disclaimer")}</p>
         </div>
       )}
     </div>
