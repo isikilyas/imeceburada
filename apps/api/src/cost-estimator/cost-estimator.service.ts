@@ -56,6 +56,12 @@ const CONCRETE_M3_PER_SQM = 0.35;
 /** 2026 Türkiye için ortalama hazır beton fiyatı (TL/m³). */
 const CONCRETE_PRICE_PER_M3 = 3_200;
 
+/** Oturum (taban) alanına göre ortalama hafriyat + temel (betonarme) maliyeti (TL/m²). */
+const EXCAVATION_COST_PER_SQM = 4_500;
+
+/** Arsadan bina tabanı çıkarıldığında kalan açık alanın çevre düzenlemesi (bordür, zemin kaplama, bitkilendirme, aydınlatma) için ortalama maliyet (TL/m²). */
+const LANDSCAPING_COST_PER_SQM = 900;
+
 /** Ulusal ortalama günlük inşaat işçiliği referansı (TL) — canlı veriyle oranlama için baz alınır. */
 const BASELINE_DAILY_WAGE_REFERENCE = 1400;
 
@@ -112,7 +118,19 @@ export class CostEstimatorService {
   }
 
   async estimate(dto: CostEstimateDto): Promise<CostEstimateResult> {
-    const { city, constructionScope, blockCount, residentialArea, commercialArea, commonArea, retainingWallArea, poolArea } = dto;
+    const {
+      city,
+      constructionScope,
+      blockCount,
+      landArea,
+      footprintArea,
+      residentialArea,
+      commercialArea,
+      commonArea,
+      retainingWallArea,
+      poolArea,
+    } = dto;
+    const openLandArea = Math.max(landArea - footprintArea, 0);
 
     const totalArea = residentialArea + commercialArea + commonArea + retainingWallArea + poolArea;
     if (totalArea <= 0) {
@@ -147,10 +165,22 @@ export class CostEstimatorService {
     const concreteVolume = includesStructuralMaterials ? Math.round(totalArea * CONCRETE_M3_PER_SQM * 10) / 10 : 0;
     const concreteCost = Math.round(concreteVolume * CONCRETE_PRICE_PER_M3 * cityMultiplier);
 
+    // Hafriyat/temel kaba işçiliğe ait bir kalemdir — ince işçilik tek başına seçiliyse anlamsızdır.
+    const excavationCost = includesStructuralMaterials
+      ? Math.round(footprintArea * EXCAVATION_COST_PER_SQM * cityMultiplier)
+      : 0;
+    // Çevre düzenlemesi/peyzaj ise tamamlama (ince iş) aşamasında yapılır — kaba işçilik tek başına seçiliyse anlamsızdır.
+    const landscapingCost = constructionScope !== "ROUGH"
+      ? Math.round(openLandArea * LANDSCAPING_COST_PER_SQM * cityMultiplier)
+      : 0;
+
     return {
       city,
       constructionScope,
       blockCount,
+      landArea,
+      footprintArea,
+      openLandArea,
       residentialArea,
       commercialArea,
       commonArea,
@@ -170,6 +200,8 @@ export class CostEstimatorService {
       steelCost,
       concreteVolume,
       concreteCost,
+      excavationCost,
+      landscapingCost,
       inflationScenarioCost,
       laborSharePercent: LABOR_SHARE_PERCENT,
       materialSharePercent: MATERIAL_SHARE_PERCENT,

@@ -21,6 +21,8 @@ export default function CostEstimatorPage() {
   const [city, setCity] = useState(TURKISH_PROVINCES[0]);
   const [constructionScope, setConstructionScope] = useState<ConstructionScope>("BOTH");
   const [blockCount, setBlockCount] = useState("");
+  const [landArea, setLandArea] = useState("");
+  const [footprintArea, setFootprintArea] = useState("");
   const [residentialArea, setResidentialArea] = useState("");
   const [commercialArea, setCommercialArea] = useState("");
   const [commonArea, setCommonArea] = useState("");
@@ -58,6 +60,8 @@ export default function CostEstimatorPage() {
             city,
             constructionScope,
             blockCount: Number(blockCount) || 0,
+            landArea: Number(landArea) || 0,
+            footprintArea: Number(footprintArea) || 0,
             residentialArea: Number(residentialArea) || 0,
             commercialArea: Number(commercialArea) || 0,
             commonArea: Number(commonArea) || 0,
@@ -81,7 +85,18 @@ export default function CostEstimatorPage() {
 
     return () => clearTimeout(timeoutId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [city, constructionScope, blockCount, residentialArea, commercialArea, commonArea, retainingWallArea, poolArea]);
+  }, [
+    city,
+    constructionScope,
+    blockCount,
+    landArea,
+    footprintArea,
+    residentialArea,
+    commercialArea,
+    commonArea,
+    retainingWallArea,
+    poolArea,
+  ]);
 
   if (authLoading) return <FormSkeleton rows={5} />;
   if (user?.role !== "COMPANY") return <p className="text-silver-500">{t("costEstimator.roleGuard")}</p>;
@@ -122,6 +137,20 @@ export default function CostEstimatorPage() {
           max={50}
         />
         <p className="-mt-2 text-xs text-silver-500">{t("costEstimator.blockCountNote")}</p>
+
+        <AreaRow label={t("costEstimator.landAreaLabel")} value={landArea} onChange={setLandArea} cost={undefined} max={2_000_000} />
+        <p className="-mt-2 text-xs text-silver-500">{t("costEstimator.landAreaNote")}</p>
+
+        <AreaRow
+          label={t("costEstimator.footprintAreaLabel")}
+          value={footprintArea}
+          onChange={setFootprintArea}
+          cost={result?.excavationCost}
+        />
+        <p className="-mt-2 text-xs text-silver-500">{t("costEstimator.footprintAreaNote")}</p>
+        {Number(footprintArea) > 0 && Number(landArea) > 0 && Number(footprintArea) > Number(landArea) && (
+          <p className="-mt-2 text-xs text-amber-400">{t("costEstimator.footprintExceedsLandWarning")}</p>
+        )}
 
         <AreaRow
           label={t("costEstimator.residentialAreaLabel")}
@@ -201,6 +230,20 @@ export default function CostEstimatorPage() {
               <span className="text-sm text-silver-400 print:text-black">{t("costEstimator.concreteEstimateLabel")}</span>
               <span className="font-semibold text-silver-200 print:text-black">
                 {result.concreteVolume.toLocaleString("tr-TR")} m³ · {formatTl(result.concreteCost)} ₺
+              </span>
+            </div>
+          )}
+          {result.excavationCost > 0 && (
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-silver-400 print:text-black">{t("costEstimator.excavationEstimateLabel")}</span>
+              <span className="font-semibold text-silver-200 print:text-black">{formatTl(result.excavationCost)} ₺</span>
+            </div>
+          )}
+          {result.landscapingCost > 0 && (
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-silver-400 print:text-black">{t("costEstimator.landscapingEstimateLabel")}</span>
+              <span className="font-semibold text-silver-200 print:text-black">
+                {result.openLandArea.toLocaleString("tr-TR")} m² · {formatTl(result.landscapingCost)} ₺
               </span>
             </div>
           )}

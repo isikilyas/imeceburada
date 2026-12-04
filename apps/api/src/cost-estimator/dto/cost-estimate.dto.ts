@@ -15,6 +15,16 @@ export class CostEstimateDto {
 
   @IsNumber()
   @Min(0)
+  @Max(2_000_000)
+  landArea: number = 0;
+
+  @IsNumber()
+  @Min(0)
+  @Max(500_000)
+  footprintArea: number = 0;
+
+  @IsNumber()
+  @Min(0)
   @Max(500_000)
   residentialArea: number = 0;
 

@@ -36,6 +36,8 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
   String _city = turkishProvinces.first;
   String _constructionScope = 'BOTH';
   final _blockCountController = TextEditingController();
+  final _landAreaController = TextEditingController();
+  final _footprintAreaController = TextEditingController();
   final _residentialAreaController = TextEditingController();
   final _commercialAreaController = TextEditingController();
   final _commonAreaController = TextEditingController();
@@ -77,6 +79,8 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
           'city': _city,
           'constructionScope': _constructionScope,
           'blockCount': num.tryParse(_blockCountController.text.trim()) ?? 0,
+          'landArea': num.tryParse(_landAreaController.text.trim()) ?? 0,
+          'footprintArea': num.tryParse(_footprintAreaController.text.trim()) ?? 0,
           'residentialArea': num.tryParse(_residentialAreaController.text.trim()) ?? 0,
           'commercialArea': num.tryParse(_commercialAreaController.text.trim()) ?? 0,
           'commonArea': num.tryParse(_commonAreaController.text.trim()) ?? 0,
@@ -124,6 +128,13 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
         [t('costEstimator.steelEstimateLabel'), '${result['steelTons']} ton · ${_formatTl(result['steelCost'])} ₺'],
       if ((result['concreteVolume'] as num? ?? 0) > 0)
         [t('costEstimator.concreteEstimateLabel'), '${result['concreteVolume']} m³ · ${_formatTl(result['concreteCost'])} ₺'],
+      if ((result['excavationCost'] as num? ?? 0) > 0)
+        [t('costEstimator.excavationEstimateLabel'), '${_formatTl(result['excavationCost'])} ₺'],
+      if ((result['landscapingCost'] as num? ?? 0) > 0)
+        [
+          t('costEstimator.landscapingEstimateLabel'),
+          '${result['openLandArea']} m² · ${_formatTl(result['landscapingCost'])} ₺',
+        ],
       [t('costEstimator.inflationScenarioLabel'), '${_formatTl(result['inflationScenarioCost'])} ₺'],
     ];
 
@@ -158,6 +169,8 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
   void dispose() {
     _debounceTimer?.cancel();
     _blockCountController.dispose();
+    _landAreaController.dispose();
+    _footprintAreaController.dispose();
     _residentialAreaController.dispose();
     _commercialAreaController.dispose();
     _commonAreaController.dispose();
@@ -220,6 +233,35 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
             padding: const EdgeInsets.only(bottom: 4),
             child: Text(t('costEstimator.blockCountNote'), style: const TextStyle(color: AppColors.silver500, fontSize: 11)),
           ),
+          _AreaRow(
+            label: t('costEstimator.landAreaLabel'),
+            controller: _landAreaController,
+            cost: null,
+            onChanged: _scheduleCalculate,
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(t('costEstimator.landAreaNote'), style: const TextStyle(color: AppColors.silver500, fontSize: 11)),
+          ),
+          _AreaRow(
+            label: t('costEstimator.footprintAreaLabel'),
+            controller: _footprintAreaController,
+            cost: result?['excavationCost'] as num?,
+            onChanged: _scheduleCalculate,
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(t('costEstimator.footprintAreaNote'), style: const TextStyle(color: AppColors.silver500, fontSize: 11)),
+          ),
+          if ((num.tryParse(_footprintAreaController.text.trim()) ?? 0) > 0 &&
+              (num.tryParse(_landAreaController.text.trim()) ?? 0) > 0 &&
+              (num.tryParse(_footprintAreaController.text.trim()) ?? 0) >
+                  (num.tryParse(_landAreaController.text.trim()) ?? 0))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(t('costEstimator.footprintExceedsLandWarning'),
+                  style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 11)),
+            ),
           _AreaRow(
             label: t('costEstimator.residentialAreaLabel'),
             controller: _residentialAreaController,
@@ -312,6 +354,16 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
                     _ResultRow(
                       label: t('costEstimator.concreteEstimateLabel'),
                       value: '${result['concreteVolume']} m³ · ${_formatTl(result['concreteCost'])} ₺',
+                    ),
+                  if ((result['excavationCost'] as num? ?? 0) > 0)
+                    _ResultRow(
+                      label: t('costEstimator.excavationEstimateLabel'),
+                      value: '${_formatTl(result['excavationCost'])} ₺',
+                    ),
+                  if ((result['landscapingCost'] as num? ?? 0) > 0)
+                    _ResultRow(
+                      label: t('costEstimator.landscapingEstimateLabel'),
+                      value: '${result['openLandArea']} m² · ${_formatTl(result['landscapingCost'])} ₺',
                     ),
                   const SizedBox(height: 10),
                   _ResultRow(
