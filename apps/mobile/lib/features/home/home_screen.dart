@@ -200,7 +200,7 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 28),
-                  const FadeInUp(delay: Duration(milliseconds: 260), child: _PlatformStats()),
+                  FadeInUp(delay: const Duration(milliseconds: 260), child: _PlatformStats(onNavigateTab: onNavigateTab)),
                   const SizedBox(height: 32),
                   const FadeInUp(delay: Duration(milliseconds: 320), child: _HowItWorks()),
                 ]),
@@ -409,7 +409,9 @@ class _HomeCategoryCard extends StatelessWidget {
 
 /// Ana sayfada web'deki "Platformda Şu An" paneliyle eşleşen canlı sayaçlar.
 class _PlatformStats extends StatefulWidget {
-  const _PlatformStats();
+  final void Function(int tabIndex) onNavigateTab;
+
+  const _PlatformStats({required this.onNavigateTab});
 
   @override
   State<_PlatformStats> createState() => _PlatformStatsState();
@@ -492,9 +494,28 @@ class _PlatformStatsState extends State<_PlatformStats> {
                 physics: const NeverScrollableScrollPhysics(),
                 childAspectRatio: 1.7,
                 children: [
-                  _StatTile(icon: Icons.work_outline, value: totals[0], label: t('home.statJobs')),
-                  _StatTile(icon: Icons.construction_outlined, value: totals[1], label: t('home.statEquipment')),
-                  _StatTile(icon: Icons.inventory_2_outlined, value: totals[2], label: t('home.statMaterials')),
+                  _StatTile(
+                    icon: Icons.work_outline,
+                    value: totals[0],
+                    label: t('home.statJobs'),
+                    onTap: () => widget.onNavigateTab(2),
+                  ),
+                  _StatTile(
+                    icon: Icons.construction_outlined,
+                    value: totals[1],
+                    label: t('home.statEquipment'),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const EquipmentListScreen()),
+                    ),
+                  ),
+                  _StatTile(
+                    icon: Icons.inventory_2_outlined,
+                    value: totals[2],
+                    label: t('home.statMaterials'),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const MaterialListingsScreen()),
+                    ),
+                  ),
                   _StatTile(icon: Icons.map_outlined, value: 81, label: t('home.statProvinces')),
                 ],
               ),
@@ -510,12 +531,13 @@ class _StatTile extends StatelessWidget {
   final IconData icon;
   final int value;
   final String label;
+  final VoidCallback? onTap;
 
-  const _StatTile({required this.icon, required this.value, required this.label});
+  const _StatTile({required this.icon, required this.value, required this.label, this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    final content = Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Container(
@@ -543,6 +565,9 @@ class _StatTile extends StatelessWidget {
         ),
       ],
     );
+
+    if (onTap == null) return content;
+    return InkWell(borderRadius: BorderRadius.circular(12), onTap: onTap, child: content);
   }
 }
 
