@@ -115,6 +115,24 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
     final result = _result;
     if (result == null) return;
 
+    final enteredInfoRows = <List<String>>[
+      [t('costEstimator.cityLabel'), '${result['city']}'],
+      [t('costEstimator.constructionScopeLabel'), t('costEstimator.constructionScope${_scopeLabelKey(result['constructionScope'] as String)}')],
+      if ((result['blockCount'] as num? ?? 0) > 0) [t('costEstimator.blockCountLabel'), '${result['blockCount']}'],
+      if ((result['landArea'] as num? ?? 0) > 0) [t('costEstimator.landAreaLabel'), '${_formatTl(result['landArea'])} m²'],
+      if ((result['footprintArea'] as num? ?? 0) > 0) [t('costEstimator.footprintAreaLabel'), '${_formatTl(result['footprintArea'])} m²'],
+      if ((result['basementFloorCount'] as num? ?? 0) > 0)
+        [t('costEstimator.basementFloorCountLabel'), '${result['basementFloorCount']}'],
+      if ((result['residentialArea'] as num? ?? 0) > 0)
+        [t('costEstimator.residentialAreaLabel'), '${_formatTl(result['residentialArea'])} m²'],
+      if ((result['commercialArea'] as num? ?? 0) > 0)
+        [t('costEstimator.commercialAreaLabel'), '${_formatTl(result['commercialArea'])} m²'],
+      if ((result['commonArea'] as num? ?? 0) > 0) [t('costEstimator.commonAreaLabel'), '${_formatTl(result['commonArea'])} m²'],
+      if ((result['retainingWallArea'] as num? ?? 0) > 0)
+        [t('costEstimator.retainingWallAreaLabel'), '${_formatTl(result['retainingWallArea'])} m²'],
+      if ((result['poolArea'] as num? ?? 0) > 0) [t('costEstimator.poolAreaLabel'), '${_formatTl(result['poolArea'])} m²'],
+    ];
+
     final rows = <List<String>>[
       [t('costEstimator.totalAreaLabel'), '${_formatTl(result['totalArea'])} m²'],
       [t('costEstimator.averageUnitPriceLabel'), '${_formatTl(result['averageUnitPrice'])} ₺/m²'],
@@ -147,6 +165,17 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
             pw.Text(t('costEstimator.resultHeading'), style: const pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+            pw.SizedBox(height: 12),
+            pw.Text(t('costEstimator.enteredInfoHeading'), style: const pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
+            ...enteredInfoRows.map(
+              (row) => pw.Padding(
+                padding: const pw.EdgeInsets.symmetric(vertical: 2),
+                child: pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [pw.Text(row[0], style: const pw.TextStyle(fontSize: 11)), pw.Text(row[1], style: const pw.TextStyle(fontSize: 11))],
+                ),
+              ),
+            ),
             pw.SizedBox(height: 12),
             ...rows.map(
               (row) => pw.Padding(
