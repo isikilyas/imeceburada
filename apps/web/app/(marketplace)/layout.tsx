@@ -12,12 +12,18 @@ export const metadata: Metadata = {
 export default function MarketplaceLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
-      <Header />
+      <div className="print:hidden">
+        <Header />
+      </div>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-        <BackButton />
+        <div className="print:hidden">
+          <BackButton />
+        </div>
         {children}
       </main>
-      <Footer />
+      <div className="print:hidden">
+        <Footer />
+      </div>
     </div>
   );
 }
