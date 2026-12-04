@@ -71,6 +71,12 @@ const List<TradeField> tradeFields = [
       Option('BRIKET_USTASI', 'Briket Ustası'),
       Option('YIGMA_YAPI_USTASI', 'Yığma Yapı Ustası'),
     ]),
+    TradeBranch('Prefabrik ve Modüler Yapı', [
+      Option('PREFABRIK_YAPI_USTASI', 'Prefabrik Yapı Ustası'),
+      Option('MODULER_YAPI_USTASI', 'Modüler Yapı Montaj Ustası'),
+      Option('KONTEYNER_EV_USTASI', 'Konteyner Ev Montaj Ustası'),
+      Option('CELIK_KARKAS_EV_USTASI', 'Çelik Karkas Ev Ustası'),
+    ]),
   ]),
   TradeField('🧱', 'İnce Yapı', [
     TradeBranch('Sıva İşleri', [
@@ -314,6 +320,16 @@ const List<TradeField> tradeFields = [
       Option('KALDIRIM_USTASI', 'Kaldırım Ustası'),
       Option('PARKE_TASI_USTASI', 'Parke Taşı Ustası'),
     ]),
+    TradeBranch('Yıkım ve Zemin İyileştirme', [
+      Option('YIKIM_USTASI', 'Yıkım Ustası'),
+      Option('YIKIM_OPERATORU', 'Yıkım Operatörü'),
+      Option('KONTROLLU_PATLATMA_UZMANI', 'Kontrollü Patlatma Uzmanı'),
+      Option('FORE_KAZIK_USTASI', 'Fore Kazık Ustası'),
+      Option('JET_GROUTING_OPERATORU', 'Jet Grouting Operatörü'),
+      Option('ENJEKSIYON_USTASI', 'Enjeksiyon Ustası'),
+      Option('IKSA_USTASI', 'İksa Ustası'),
+      Option('ZEMIN_IYILESTIRME_UZMANI', 'Zemin İyileştirme Uzmanı'),
+    ]),
   ]),
   TradeField('🚜', 'İş Makineleri ve Operatörler', [
     TradeBranch('Operatörler', [
@@ -410,6 +426,11 @@ const List<TradeField> tradeFields = [
       Option('MALZEME_TASIMA_PERSONELI', 'Malzeme Taşıma Personeli'),
       Option('DEPO_PERSONELI', 'Depo Personeli'),
     ]),
+    TradeBranch('Teslim Öncesi Temizlik', [
+      Option('INCE_TEMIZLIK_ELEMANI', 'İnce Temizlik Elemanı'),
+      Option('CAM_TEMIZLIK_ELEMANI', 'Cam Temizlik Elemanı'),
+      Option('SANTIYE_SONRASI_TEMIZLIK_ELEMANI', 'Şantiye Sonrası Temizlik Elemanı'),
+    ]),
   ]),
   TradeField('🏡', 'Peyzaj ve Çevre Düzenleme', [
     TradeBranch('Peyzaj ve Çevre Düzenleme', [
@@ -423,6 +444,109 @@ const List<TradeField> tradeFields = [
       Option('TAS_DUVAR_USTASI', 'Taş Duvar Ustası'),
       Option('PEYZAJ_TAS_USTASI', 'Peyzaj Taş Ustası'),
       Option('CEVRE_DUZENLEME_USTASI', 'Çevre Düzenleme Ustası'),
+    ]),
+  ]),
+  TradeField('🦺', 'İş Sağlığı, Güvenliği ve Kalite', [
+    TradeBranch('İş Sağlığı ve Güvenliği', [
+      Option('IS_GUVENLIGI_UZMANI_A', 'İş Güvenliği Uzmanı (A Sınıfı)'),
+      Option('IS_GUVENLIGI_UZMANI_B', 'İş Güvenliği Uzmanı (B Sınıfı)'),
+      Option('IS_GUVENLIGI_UZMANI_C', 'İş Güvenliği Uzmanı (C Sınıfı)'),
+      Option('ISYERI_HEKIMI', 'İşyeri Hekimi'),
+      Option('SAGLIK_PERSONELI', 'Sağlık Personeli (Paramedik/Hemşire)'),
+      Option('ISG_KURULU_UYESI', 'İSG Kurulu Üyesi'),
+    ]),
+    TradeBranch('Kalite ve Laboratuvar', [
+      Option('KALITE_GUVENCE_MUHENDISI', 'Kalite Güvence Mühendisi (QA)'),
+      Option('KALITE_KONTROL_MUHENDISI', 'Kalite Kontrol Mühendisi (QC)'),
+      Option('BETON_LABORATUVAR_TEKNISYENI', 'Beton Laboratuvar Teknisyeni'),
+      Option('ZEMIN_ETUDU_UZMANI', 'Zemin Etüdü Uzmanı'),
+      Option('GEOTEKNIK_MUHENDISI', 'Geoteknik Mühendisi'),
+      Option('NUMUNE_ALMA_ELEMANI', 'Numune Alma Elemanı'),
+    ]),
+    TradeBranch('Çevre Yönetimi', [
+      Option('CEVRE_MUHENDISI', 'Çevre Mühendisi'),
+      Option('CEVRE_GOREVLISI', 'Çevre Görevlisi'),
+      Option('ATIK_YONETIMI_SORUMLUSU', 'Atık Yönetimi Sorumlusu'),
+    ]),
+  ]),
+  TradeField('🛗', 'Özel Sistemler', [
+    TradeBranch('Asansör ve Yürüyen Sistemler', [
+      Option('ASANSOR_MONTAJ_TEKNISYENI', 'Asansör Montaj Teknisyeni'),
+      Option('ASANSOR_BAKIM_TEKNISYENI', 'Asansör Bakım Teknisyeni'),
+      Option('YURUYEN_MERDIVEN_TEKNISYENI', 'Yürüyen Merdiven Teknisyeni'),
+    ]),
+    TradeBranch('Havuz Sistemleri', [
+      Option('HAVUZ_USTASI', 'Havuz Ustası'),
+      Option('HAVUZ_TEKNISYENI', 'Havuz Teknisyeni'),
+      Option('HAVUZ_FILTRASYON_UZMANI', 'Havuz Filtrasyon Uzmanı'),
+    ]),
+    TradeBranch('Bina Otomasyonu ve Enerji', [
+      Option('BINA_OTOMASYON_TEKNISYENI', 'Bina Otomasyon Teknisyeni (BMS)'),
+      Option('GUNES_PANELI_MONTAJ_TEKNISYENI', 'Güneş Paneli Montaj Teknisyeni (GES)'),
+      Option('AKILLI_EV_SISTEMLERI_UZMANI', 'Akıllı Ev Sistemleri Uzmanı'),
+    ]),
+  ]),
+  TradeField('📋', 'İdari, Mali ve Proje Yönetimi', [
+    TradeBranch('Genel Yönetim', [
+      Option('GENEL_MUDUR', 'Genel Müdür'),
+      Option('GENEL_MUDUR_YARDIMCISI', 'Genel Müdür Yardımcısı'),
+      Option('SIRKET_ORTAGI', 'Şirket Ortağı / Yönetim Kurulu Üyesi'),
+    ]),
+    TradeBranch('Proje ve Planlama', [
+      Option('PROJE_YONETICISI', 'Proje Yöneticisi'),
+      Option('PROJE_MUHENDISI', 'Proje Mühendisi'),
+      Option('PLANLAMA_MUHENDISI', 'Planlama Mühendisi'),
+      Option('MALIYET_MUHENDISI', 'Maliyet Mühendisi'),
+      Option('IHALE_UZMANI', 'İhale Uzmanı'),
+      Option('SOZLESME_YONETICISI', 'Sözleşme Yöneticisi'),
+    ]),
+    TradeBranch('Satın Alma ve Tedarik', [
+      Option('SATIN_ALMA_MUDURU', 'Satın Alma Müdürü'),
+      Option('SATIN_ALMA_UZMANI', 'Satın Alma Uzmanı'),
+      Option('TEDARIK_ZINCIRI_UZMANI', 'Tedarik Zinciri Uzmanı'),
+      Option('ITHALAT_IHRACAT_UZMANI', 'İthalat-İhracat Uzmanı'),
+    ]),
+    TradeBranch('Mali İşler', [
+      Option('MALI_ISLER_MUDURU', 'Mali İşler Müdürü'),
+      Option('MUHASEBE_MUDURU', 'Muhasebe Müdürü'),
+      Option('MUHASEBE_UZMANI', 'Muhasebe Uzmanı'),
+      Option('MALI_MUSAVIR', 'Mali Müşavir'),
+      Option('BUTCE_UZMANI', 'Bütçe Uzmanı'),
+      Option('FINANS_UZMANI', 'Finans Uzmanı'),
+      Option('KASA_SORUMLUSU', 'Kasa Sorumlusu'),
+    ]),
+    TradeBranch('İnsan Kaynakları', [
+      Option('IK_MUDURU', 'İnsan Kaynakları Müdürü'),
+      Option('IK_UZMANI', 'İnsan Kaynakları Uzmanı'),
+      Option('BORDRO_UZMANI', 'Bordro Uzmanı'),
+      Option('ISE_ALIM_UZMANI', 'İşe Alım Uzmanı'),
+      Option('EGITIM_UZMANI', 'Eğitim Uzmanı'),
+    ]),
+    TradeBranch('Hukuk', [
+      Option('HUKUK_MUSAVIRI', 'Hukuk Müşaviri'),
+      Option('AVUKAT', 'Avukat'),
+    ]),
+    TradeBranch('Pazarlama ve Satış', [
+      Option('SATIS_MUDURU', 'Satış Müdürü'),
+      Option('SATIS_TEMSILCISI', 'Satış Temsilcisi'),
+      Option('PAZARLAMA_UZMANI', 'Pazarlama Uzmanı'),
+      Option('DIJITAL_PAZARLAMA_UZMANI', 'Dijital Pazarlama Uzmanı'),
+      Option('MUSTERI_ILISKILERI_SORUMLUSU', 'Müşteri İlişkileri Sorumlusu'),
+    ]),
+    TradeBranch('Bilgi Teknolojileri ve Tasarım Desteği', [
+      Option('BT_UZMANI', 'Bilgi Teknolojileri Uzmanı'),
+      Option('SISTEM_YONETICISI', 'Sistem Yöneticisi'),
+      Option('BIM_UZMANI', 'BIM Uzmanı'),
+      Option('TEKNIK_RESSAM', 'Teknik Ressam'),
+      Option('AUTOCAD_OPERATORU', 'AutoCAD Operatörü'),
+    ]),
+    TradeBranch('Ofis ve İdari İşler', [
+      Option('OFIS_YONETICISI', 'Ofis Yöneticisi'),
+      Option('SEKRETER', 'Sekreter'),
+      Option('RESEPSIYONIST', 'Resepsiyonist'),
+      Option('OFIS_ASISTANI', 'Ofis Asistanı'),
+      Option('ARSIV_SORUMLUSU', 'Arşiv Sorumlusu'),
+      Option('EVRAK_YONETIMI_UZMANI', 'Evrak Yönetimi Uzmanı'),
     ]),
   ]),
 ];
