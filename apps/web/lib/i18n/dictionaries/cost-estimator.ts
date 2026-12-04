@@ -17,6 +17,8 @@ export const costEstimatorDict: Record<Locale, Record<string, any>> = {
     footprintAreaLabel: "Oturum (Taban) Alanı (m²)",
     footprintAreaNote: "Binanın arsaya oturduğu taban alanı — toplam inşaat alanından farklıdır, hafriyat ve temel maliyetini belirler.",
     footprintExceedsLandWarning: "Oturum alanı, girilen arsa alanından büyük olamaz.",
+    basementFloorCountLabel: "Bodrum Kat Sayısı",
+    basementFloorCountNote: "Varsa, projedeki bodrum (zemin altı) kat sayısı — hafriyat derinliğini ve hacmini artırır.",
     buildingAreaRequiredNote:
       "Maliyeti ve yazdırma seçeneğini görmek için aşağıdaki alanlardan (daire, dükkan, ortak alan, istinat duvarı veya havuz) en az birine değer girin.",
     excavationEstimateLabel: "Tahmini Hafriyat İhtiyacı",
@@ -62,6 +64,8 @@ export const costEstimatorDict: Record<Locale, Record<string, any>> = {
     footprintAreaLabel: "Building Footprint (m²)",
     footprintAreaNote: "The area the building covers on the plot — different from the total construction area; determines excavation and foundation cost.",
     footprintExceedsLandWarning: "The footprint area can't be larger than the land area you entered.",
+    basementFloorCountLabel: "Number of Basement Floors",
+    basementFloorCountNote: "If any, the number of below-ground floors in the project — increases the excavation depth and volume.",
     buildingAreaRequiredNote:
       "To see the cost and the print option, enter a value in at least one of the fields below (residential, commercial, common area, retaining wall, or pool).",
     excavationEstimateLabel: "Estimated Excavation Needed",
@@ -107,6 +111,8 @@ export const costEstimatorDict: Record<Locale, Record<string, any>> = {
     footprintAreaLabel: "Gebäudegrundfläche (m²)",
     footprintAreaNote: "Die Fläche, die das Gebäude auf dem Grundstück einnimmt — unterscheidet sich von der Gesamtbaufläche und bestimmt die Aushub- und Fundamentkosten.",
     footprintExceedsLandWarning: "Die Grundfläche darf nicht größer sein als die eingegebene Grundstücksfläche.",
+    basementFloorCountLabel: "Anzahl der Untergeschosse",
+    basementFloorCountNote: "Falls vorhanden, die Anzahl der Untergeschosse im Projekt — erhöht die Aushubtiefe und das Aushubvolumen.",
     buildingAreaRequiredNote:
       "Um die Kosten und die Druckoption zu sehen, geben Sie einen Wert in mindestens eines der folgenden Felder ein (Wohnfläche, Gewerbefläche, Gemeinschaftsfläche, Stützwand oder Pool).",
     excavationEstimateLabel: "Geschätzter Aushubbedarf",
@@ -152,6 +158,8 @@ export const costEstimatorDict: Record<Locale, Record<string, any>> = {
     footprintAreaLabel: "Площадь застройки (м²)",
     footprintAreaNote: "Площадь, которую здание занимает на участке — отличается от общей площади строительства, определяет стоимость выемки грунта и фундамента.",
     footprintExceedsLandWarning: "Площадь застройки не может быть больше указанной площади участка.",
+    basementFloorCountLabel: "Количество подземных этажей",
+    basementFloorCountNote: "Количество подземных этажей в проекте, если есть — увеличивает глубину и объём выемки грунта.",
     buildingAreaRequiredNote:
       "Чтобы увидеть стоимость и опцию печати, введите значение хотя бы в одно из полей ниже (жилая, коммерческая, общая площадь, подпорная стена или бассейн).",
     excavationEstimateLabel: "Ориентировочный объём выемки грунта",
@@ -197,6 +205,8 @@ export const costEstimatorDict: Record<Locale, Record<string, any>> = {
     footprintAreaLabel: "مساحة تسطيح المبنى (م²)",
     footprintAreaNote: "المساحة التي يشغلها المبنى على الأرض — تختلف عن إجمالي مساحة البناء، وتحدد تكلفة الحفر والأساسات.",
     footprintExceedsLandWarning: "لا يمكن أن تكون مساحة التسطيح أكبر من مساحة الأرض المدخلة.",
+    basementFloorCountLabel: "عدد الطوابق تحت الأرض",
+    basementFloorCountNote: "عدد الطوابق تحت الأرض في المشروع، إن وجدت — يزيد من عمق وحجم الحفر.",
     buildingAreaRequiredNote: "لرؤية التكلفة وخيار الطباعة، أدخل قيمة في حقل واحد على الأقل أدناه (سكني، تجاري، مساحة مشتركة، جدار استناد، أو مسبح).",
     excavationEstimateLabel: "تقدير احتياج الحفر",
     landscapingEstimateLabel: "التكلفة التقديرية لتنسيق الحدائق",
@@ -239,6 +249,8 @@ export const costEstimatorDict: Record<Locale, Record<string, any>> = {
     footprintAreaLabel: "Huella de la Edificación (m²)",
     footprintAreaNote: "El área que el edificio ocupa en el terreno — es diferente del área total de construcción y determina el costo de excavación y cimentación.",
     footprintExceedsLandWarning: "La huella no puede ser mayor que la superficie del terreno ingresada.",
+    basementFloorCountLabel: "Número de Sótanos",
+    basementFloorCountNote: "Si los hay, el número de pisos subterráneos del proyecto — aumenta la profundidad y el volumen de excavación.",
     buildingAreaRequiredNote:
       "Para ver el costo y la opción de impresión, ingrese un valor en al menos uno de los siguientes campos (residencial, comercial, área común, muro de contención o piscina).",
     excavationEstimateLabel: "Excavación Estimada Necesaria",
@@ -284,6 +296,8 @@ export const costEstimatorDict: Record<Locale, Record<string, any>> = {
     footprintAreaLabel: "Emprise au Sol (m²)",
     footprintAreaNote: "La surface que le bâtiment occupe sur le terrain — différente de la surface de construction totale, elle détermine le coût de terrassement et de fondation.",
     footprintExceedsLandWarning: "L'emprise au sol ne peut pas être supérieure à la surface du terrain saisie.",
+    basementFloorCountLabel: "Nombre de Sous-sols",
+    basementFloorCountNote: "Le cas échéant, le nombre de sous-sols du projet — augmente la profondeur et le volume de terrassement.",
     buildingAreaRequiredNote:
       "Pour voir le coût et l'option d'impression, saisissez une valeur dans au moins un des champs ci-dessous (résidentiel, commercial, surface commune, mur de soutènement ou piscine).",
     excavationEstimateLabel: "Terrassement Estimé Nécessaire",

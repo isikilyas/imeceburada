@@ -38,6 +38,7 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
   final _blockCountController = TextEditingController();
   final _landAreaController = TextEditingController();
   final _footprintAreaController = TextEditingController();
+  final _basementFloorCountController = TextEditingController();
   final _residentialAreaController = TextEditingController();
   final _commercialAreaController = TextEditingController();
   final _commonAreaController = TextEditingController();
@@ -81,6 +82,7 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
           'blockCount': num.tryParse(_blockCountController.text.trim()) ?? 0,
           'landArea': num.tryParse(_landAreaController.text.trim()) ?? 0,
           'footprintArea': num.tryParse(_footprintAreaController.text.trim()) ?? 0,
+          'basementFloorCount': num.tryParse(_basementFloorCountController.text.trim()) ?? 0,
           'residentialArea': num.tryParse(_residentialAreaController.text.trim()) ?? 0,
           'commercialArea': num.tryParse(_commercialAreaController.text.trim()) ?? 0,
           'commonArea': num.tryParse(_commonAreaController.text.trim()) ?? 0,
@@ -171,6 +173,7 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
     _blockCountController.dispose();
     _landAreaController.dispose();
     _footprintAreaController.dispose();
+    _basementFloorCountController.dispose();
     _residentialAreaController.dispose();
     _commercialAreaController.dispose();
     _commonAreaController.dispose();
@@ -262,6 +265,16 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
               child: Text(t('costEstimator.footprintExceedsLandWarning'),
                   style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 11)),
             ),
+          _AreaRow(
+            label: t('costEstimator.basementFloorCountLabel'),
+            controller: _basementFloorCountController,
+            cost: null,
+            onChanged: _scheduleCalculate,
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(t('costEstimator.basementFloorCountNote'), style: const TextStyle(color: AppColors.silver500, fontSize: 11)),
+          ),
           if (_totalAreaEntered <= 0)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
