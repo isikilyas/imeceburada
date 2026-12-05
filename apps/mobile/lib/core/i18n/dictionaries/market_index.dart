@@ -1,6 +1,7 @@
 const Map<String, Map<String, String>> marketIndexDict = {
   'tr': {
     'marketIndex.connectionError': 'Bağlantı hatası, tekrar deneyin',
+    'marketIndex.loginRequired': 'Piyasa endeksini görüntülemek için giriş yapmalısın.',
     'marketIndex.title': 'Canlı Piyasa Endeksi',
     'marketIndex.weatherTooltip': 'Şantiye Hava Durumu',
     'marketIndex.materialTooltip': 'Malzeme İlanları',
@@ -32,6 +33,7 @@ const Map<String, Map<String, String>> marketIndexDict = {
   },
   'en': {
     'marketIndex.connectionError': 'Connection error, please try again',
+    'marketIndex.loginRequired': 'You need to log in to view the market index.',
     'marketIndex.title': 'Live Market Index',
     'marketIndex.weatherTooltip': 'Site Weather',
     'marketIndex.materialTooltip': 'Material Listings',
@@ -63,6 +65,7 @@ const Map<String, Map<String, String>> marketIndexDict = {
   },
   'de': {
     'marketIndex.connectionError': 'Verbindungsfehler, bitte erneut versuchen',
+    'marketIndex.loginRequired': 'Du musst dich anmelden, um den Marktindex zu sehen.',
     'marketIndex.title': 'Live-Marktindex',
     'marketIndex.weatherTooltip': 'Baustellenwetter',
     'marketIndex.materialTooltip': 'Materialanzeigen',
@@ -94,6 +97,7 @@ const Map<String, Map<String, String>> marketIndexDict = {
   },
   'ru': {
     'marketIndex.connectionError': 'Ошибка соединения, попробуйте снова',
+    'marketIndex.loginRequired': 'Чтобы увидеть индекс рынка, нужно войти в систему.',
     'marketIndex.title': 'Индекс рынка в реальном времени',
     'marketIndex.weatherTooltip': 'Погода на объекте',
     'marketIndex.materialTooltip': 'Объявления о материалах',
@@ -125,6 +129,7 @@ const Map<String, Map<String, String>> marketIndexDict = {
   },
   'ar': {
     'marketIndex.connectionError': 'خطأ في الاتصال، حاول مرة أخرى',
+    'marketIndex.loginRequired': 'لعرض مؤشر السوق يجب تسجيل الدخول.',
     'marketIndex.title': 'مؤشر السوق المباشر',
     'marketIndex.weatherTooltip': 'طقس الموقع',
     'marketIndex.materialTooltip': 'إعلانات المواد',
@@ -156,6 +161,7 @@ const Map<String, Map<String, String>> marketIndexDict = {
   },
   'es': {
     'marketIndex.connectionError': 'Error de conexión, inténtalo de nuevo',
+    'marketIndex.loginRequired': 'Debes iniciar sesión para ver el índice de mercado.',
     'marketIndex.title': 'Índice de Mercado en Vivo',
     'marketIndex.weatherTooltip': 'Clima en la Obra',
     'marketIndex.materialTooltip': 'Anuncios de Materiales',
@@ -187,6 +193,7 @@ const Map<String, Map<String, String>> marketIndexDict = {
   },
   'fr': {
     'marketIndex.connectionError': 'Erreur de connexion, veuillez réessayer',
+    'marketIndex.loginRequired': 'Tu dois te connecter pour voir l\'indice de marché.',
     'marketIndex.title': 'Indice de Marché en Direct',
     'marketIndex.weatherTooltip': 'Météo du Chantier',
     'marketIndex.materialTooltip': 'Annonces de Matériaux',

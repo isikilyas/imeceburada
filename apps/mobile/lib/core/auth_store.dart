@@ -23,6 +23,21 @@ class AuthStore extends ChangeNotifier {
   String get apiOrigin => _api.origin;
 
   Future<void> init() async {
+    try {
+      // Güvenli depo/SharedPreferences bazı cihazlarda (ör. Android Keystore
+      // sorunları) ya da platform eklentisi hiç kayıtlı değilse (ör. widget
+      // testleri) hiç sonuçlanmadan askıda kalabilir — tüm geri yükleme akışını
+      // tek bir süre aşımıyla sınırlandırıp oturumsuz devam ediyoruz, aksi halde
+      // isLoading sonsuza kadar true kalır ve ona bağlı her ekran kilitlenir.
+      await _restoreSession().timeout(const Duration(seconds: 3));
+    } catch (_) {
+      // Depo okunamazsa ya da süre aşımına uğrarsa oturumsuz devam et.
+    }
+    isLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> _restoreSession() async {
     var raw = await _secureStorage.read(key: _storageKey);
     if (raw == null) {
       // Eski sürümlerde token'lar SharedPreferences'ta düz metin saklanıyordu.
@@ -42,8 +57,6 @@ class AuthStore extends ChangeNotifier {
         await _secureStorage.delete(key: _storageKey);
       }
     }
-    isLoading = false;
-    notifyListeners();
   }
 
   Future<void> _persist(AuthSession? session) async {
