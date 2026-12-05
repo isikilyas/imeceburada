@@ -11,6 +11,7 @@ import '../../widgets/app_dropdown.dart';
 import '../material_listings/material_listings_screen.dart';
 import '../weather/weather_screen.dart';
 import '../../widgets/supplier_spotlight.dart';
+import '../auth/login_screen.dart';
 import 'submit_price_screen.dart';
 
 enum _IndexMode { labor, material }
@@ -33,10 +34,40 @@ class _MarketIndexScreenState extends State<MarketIndexScreen> {
   String? _error;
   List<IndexPoint> _points = [];
 
+  AuthStore? _authStore;
+  bool? _wasAuthenticated;
+
   @override
   void initState() {
     super.initState();
-    _load();
+    // AuthStore.init() güvenli depodan oturumu asenkron olarak yükler; bu sekme
+    // uygulama açılışında diğer tüm sekmelerle birlikte hemen oluşturulduğundan,
+    // oturum yüklenmeden istek atarsak kullanıcı giriş yapmış olsa bile anlık
+    // "oturum gerekli" hatası görünür. Oturum durumu netleşene kadar bekle.
+    final auth = context.read<AuthStore>();
+    _authStore = auth;
+    auth.addListener(_onAuthChanged);
+    _maybeLoad();
+  }
+
+  void _onAuthChanged() => _maybeLoad();
+
+  void _maybeLoad() {
+    final auth = _authStore;
+    if (auth == null || auth.isLoading) return;
+    final authenticated = auth.isAuthenticated;
+    if (authenticated && authenticated != _wasAuthenticated) {
+      _wasAuthenticated = authenticated;
+      _load();
+    } else {
+      _wasAuthenticated = authenticated;
+    }
+  }
+
+  @override
+  void dispose() {
+    _authStore?.removeListener(_onAuthChanged);
+    super.dispose();
   }
 
   List<Option> get _categoryOptions => _mode == _IndexMode.labor ? tradeCategories : materialTypes;
@@ -78,7 +109,41 @@ class _MarketIndexScreenState extends State<MarketIndexScreen> {
   @override
   Widget build(BuildContext context) {
     final t = context.watch<LocaleStore>().t;
-    final userRole = context.watch<AuthStore>().user?.role;
+    final authStore = context.watch<AuthStore>();
+    if (authStore.isLoading) {
+      return Scaffold(
+        appBar: AppBar(title: Text(t('marketIndex.title'))),
+        body: const Center(child: CircularProgressIndicator(color: AppColors.gold500)),
+      );
+    }
+    if (!authStore.isAuthenticated) {
+      return Scaffold(
+        appBar: AppBar(title: Text(t('marketIndex.title'))),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  t('marketIndex.loginRequired'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.silver400),
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  ),
+                  child: Text(t('auth.loginButton')),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    final userRole = authStore.user?.role;
     final canShare = _mode == _IndexMode.labor || userRole == 'SUPPLIER';
     return Scaffold(
       appBar: AppBar(

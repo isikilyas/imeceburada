@@ -1,4 +1,4 @@
-import { ConflictException, Inject, Injectable, UnauthorizedException } from "@nestjs/common";
+import { ConflictException, Inject, Injectable, Logger, UnauthorizedException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { ConfigService } from "@nestjs/config";
 import * as bcrypt from "bcrypt";
@@ -19,6 +19,8 @@ const PASSWORD_RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
@@ -197,7 +199,14 @@ export class AuthService {
         },
       });
       const webBaseUrl = this.config.get<string>("WEB_BASE_URL") ?? "http://localhost:3000";
-      await this.emailService.sendPasswordResetLink(user.email, `${webBaseUrl}/reset-password?token=${rawToken}`);
+      try {
+        await this.emailService.sendPasswordResetLink(user.email, `${webBaseUrl}/reset-password?token=${rawToken}`);
+      } catch (err) {
+        // E-posta sağlayıcısı başarısız olursa bile aynı genel başarı cevabını döneriz
+        // (yoksa hata, kullanıcı numaralandırmasını açığa çıkarır ve kullanıcıya hesabının
+        // var olduğunu ama e-postanın gönderilemediğini gösteren kafa karıştırıcı bir mesaj verir).
+        this.logger.error(`Şifre sıfırlama e-postası gönderilemedi (${user.email}): ${err}`);
+      }
     }
     return { success: true };
   }
