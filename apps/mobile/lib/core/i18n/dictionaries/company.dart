@@ -4,6 +4,11 @@ const Map<String, Map<String, String>> companyDict = {
     'company.dashboard.membership': 'Üyelik',
     'company.dashboard.hint':
         'Bu bilgiler ilanlarında ve firma profilinde görünür.',
+    'company.dashboard.accountTypeCompany': 'Firma',
+    'company.dashboard.accountTypeIndividual': 'Bireysel',
+    'company.dashboard.nameLabelIndividual': 'Ad Soyad',
+    'company.dashboard.accountTypeHint':
+        'Kendi evinizi/arsanızı yaptıracaksanız Bireysel\'i seçin — vergi/firma bilgisi istenmez.',
     'company.dashboard.companyNameLabel': 'Firma Adı',
     'company.dashboard.sectorLabel': 'Sektör (opsiyonel)',
     'company.dashboard.maxSalaryOfferLabel': 'Verebileceğim Maksimum Maaş',
@@ -34,6 +39,11 @@ const Map<String, Map<String, String>> companyDict = {
     'company.dashboard.membership': 'Membership',
     'company.dashboard.hint':
         'This information appears on your listings and company profile.',
+    'company.dashboard.accountTypeCompany': 'Company',
+    'company.dashboard.accountTypeIndividual': 'Individual',
+    'company.dashboard.nameLabelIndividual': 'Full Name',
+    'company.dashboard.accountTypeHint':
+        'Choose Individual if you\'re building your own home/land — no tax/company info required.',
     'company.dashboard.companyNameLabel': 'Company Name',
     'company.dashboard.sectorLabel': 'Sector (optional)',
     'company.dashboard.maxSalaryOfferLabel': 'Maximum Salary I Can Offer',
@@ -65,6 +75,11 @@ const Map<String, Map<String, String>> companyDict = {
     'company.dashboard.membership': 'Mitgliedschaft',
     'company.dashboard.hint':
         'Diese Angaben erscheinen in deinen Anzeigen und im Firmenprofil.',
+    'company.dashboard.accountTypeCompany': 'Firma',
+    'company.dashboard.accountTypeIndividual': 'Privatperson',
+    'company.dashboard.nameLabelIndividual': 'Vor- und Nachname',
+    'company.dashboard.accountTypeHint':
+        'Wählen Sie Privatperson, wenn Sie Ihr eigenes Haus/Grundstück bauen lassen — keine Steuer-/Firmendaten erforderlich.',
     'company.dashboard.companyNameLabel': 'Firmenname',
     'company.dashboard.sectorLabel': 'Branche (optional)',
     'company.dashboard.maxSalaryOfferLabel':
@@ -97,6 +112,11 @@ const Map<String, Map<String, String>> companyDict = {
     'company.dashboard.membership': 'Членство',
     'company.dashboard.hint':
         'Эта информация отображается в ваших объявлениях и профиле компании.',
+    'company.dashboard.accountTypeCompany': 'Компания',
+    'company.dashboard.accountTypeIndividual': 'Физическое лицо',
+    'company.dashboard.nameLabelIndividual': 'Имя и фамилия',
+    'company.dashboard.accountTypeHint':
+        'Выберите «Физическое лицо», если строите собственный дом/участок — налоговые/фирменные данные не требуются.',
     'company.dashboard.companyNameLabel': 'Название компании',
     'company.dashboard.sectorLabel': 'Сфера деятельности (опционально)',
     'company.dashboard.maxSalaryOfferLabel':
@@ -129,6 +149,10 @@ const Map<String, Map<String, String>> companyDict = {
     'company.dashboard.title': 'ملف شركتي',
     'company.dashboard.membership': 'العضوية',
     'company.dashboard.hint': 'تظهر هذه المعلومات في إعلاناتك وملف الشركة.',
+    'company.dashboard.accountTypeCompany': 'شركة',
+    'company.dashboard.accountTypeIndividual': 'فردي',
+    'company.dashboard.nameLabelIndividual': 'الاسم الكامل',
+    'company.dashboard.accountTypeHint': 'اختر "فردي" إذا كنت تبني منزلك/أرضك الخاصة — لا حاجة لمعلومات ضريبية أو تجارية.',
     'company.dashboard.companyNameLabel': 'اسم الشركة',
     'company.dashboard.sectorLabel': 'القطاع (اختياري)',
     'company.dashboard.maxSalaryOfferLabel':
@@ -160,6 +184,11 @@ const Map<String, Map<String, String>> companyDict = {
     'company.dashboard.membership': 'Membresía',
     'company.dashboard.hint':
         'Esta información aparece en tus anuncios y en el perfil de la empresa.',
+    'company.dashboard.accountTypeCompany': 'Empresa',
+    'company.dashboard.accountTypeIndividual': 'Particular',
+    'company.dashboard.nameLabelIndividual': 'Nombre Completo',
+    'company.dashboard.accountTypeHint':
+        'Elija Particular si va a construir su propia casa/terreno — no se requiere información fiscal/empresarial.',
     'company.dashboard.companyNameLabel': 'Nombre de la Empresa',
     'company.dashboard.sectorLabel': 'Sector (opcional)',
     'company.dashboard.maxSalaryOfferLabel': 'Salario Máximo que Puedo Ofrecer',
@@ -193,6 +222,11 @@ const Map<String, Map<String, String>> companyDict = {
     'company.dashboard.membership': 'Adhésion',
     'company.dashboard.hint':
         "Ces informations apparaissent sur vos annonces et votre profil d'entreprise.",
+    'company.dashboard.accountTypeCompany': 'Entreprise',
+    'company.dashboard.accountTypeIndividual': 'Particulier',
+    'company.dashboard.nameLabelIndividual': 'Nom Complet',
+    'company.dashboard.accountTypeHint':
+        'Choisissez Particulier si vous construisez votre propre maison/terrain — aucune info fiscale/entreprise requise.',
     'company.dashboard.companyNameLabel': "Nom de l'Entreprise",
     'company.dashboard.sectorLabel': 'Secteur (optionnel)',
     'company.dashboard.maxSalaryOfferLabel':

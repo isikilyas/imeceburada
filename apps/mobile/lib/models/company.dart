@@ -1,5 +1,7 @@
 class CompanyProfile {
   final String id;
+  final String accountType;
+  final String? logoUrl;
   final String companyName;
   final String? sector;
   final int? maxSalaryOffer;
@@ -19,6 +21,8 @@ class CompanyProfile {
 
   const CompanyProfile({
     required this.id,
+    this.accountType = 'COMPANY',
+    this.logoUrl,
     required this.companyName,
     this.sector,
     this.maxSalaryOffer,
@@ -39,6 +43,8 @@ class CompanyProfile {
 
   factory CompanyProfile.fromJson(Map<String, dynamic> json) => CompanyProfile(
         id: json['id'] as String,
+        accountType: json['accountType'] as String? ?? 'COMPANY',
+        logoUrl: json['logoUrl'] as String?,
         companyName: json['companyName'] as String,
         sector: json['sector'] as String?,
         maxSalaryOffer: json['maxSalaryOffer'] as int?,

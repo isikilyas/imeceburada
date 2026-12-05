@@ -1,5 +1,6 @@
 class CandidateProfile {
   final String id;
+  final String? photoUrl;
   final String fullName;
   final String? phone;
   final String city;
@@ -22,6 +23,7 @@ class CandidateProfile {
 
   const CandidateProfile({
     required this.id,
+    this.photoUrl,
     required this.fullName,
     this.phone,
     required this.city,
@@ -45,6 +47,7 @@ class CandidateProfile {
 
   factory CandidateProfile.fromJson(Map<String, dynamic> json) => CandidateProfile(
         id: json['id'] as String,
+        photoUrl: json['photoUrl'] as String?,
         fullName: json['fullName'] as String,
         phone: json['phone'] as String?,
         city: json['city'] as String,

@@ -30,6 +30,26 @@ class ApiClient {
 
   final String baseUrl;
 
+  /// API köküne göre dönen göreli yol tabanlı resim URL'lerini (örn. photoUrl)
+  /// tam adrese çevirmek için — baseUrl'deki '/api' son ekini çıkarır.
+  String get origin => baseUrl.endsWith('/api') ? baseUrl.substring(0, baseUrl.length - 4) : baseUrl;
+
+  Future<dynamic> uploadMultipart(
+    String path, {
+    required String fieldName,
+    required List<int> bytes,
+    required String filename,
+    String? accessToken,
+  }) async {
+    final uri = Uri.parse('$baseUrl$path');
+    final request = http.MultipartRequest('POST', uri);
+    if (accessToken != null) request.headers['Authorization'] = 'Bearer $accessToken';
+    request.files.add(http.MultipartFile.fromBytes(fieldName, bytes, filename: filename));
+    final streamed = await request.send();
+    final response = await http.Response.fromStream(streamed);
+    return _handle(response);
+  }
+
   Future<dynamic> get(String path,
       {Map<String, String>? query, String? accessToken}) async {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: query);

@@ -1,6 +1,11 @@
-import { IsBoolean, IsEmail, IsInt, IsOptional, IsString, Min, MaxLength } from "class-validator";
+import { IsBoolean, IsEmail, IsIn, IsInt, IsOptional, IsString, Min, MaxLength } from "class-validator";
+import { CompanyAccountType } from "@prisma/client";
 
 export class UpdateCompanyProfileDto {
+  @IsOptional()
+  @IsIn(["INDIVIDUAL", "COMPANY"])
+  accountType?: CompanyAccountType;
+
   @IsOptional()
   @IsString()
   companyName?: string;

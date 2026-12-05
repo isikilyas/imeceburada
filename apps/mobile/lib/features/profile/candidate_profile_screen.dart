@@ -8,6 +8,8 @@ import '../../models/candidate_profile.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_dropdown.dart';
 import '../../widgets/multi_checkbox_list.dart';
+import '../../widgets/account_security_sections.dart';
+import '../../widgets/photo_uploader.dart';
 import '../../widgets/province_district_picker.dart';
 import '../../widgets/trade_category_picker.dart';
 
@@ -22,6 +24,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
   bool _isLoading = true;
   String? _loadError;
 
+  String? _photoUrl;
   String _tradeCategory = tradeFields.first.branches.first.professions.first.value;
   String _city = turkishProvinces.first;
   String _district = '';
@@ -68,6 +71,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
       final raw = await context.read<AuthStore>().authorizedGet('/users/me/profile');
       final profile = CandidateProfile.fromJson(raw as Map<String, dynamic>);
       setState(() {
+        _photoUrl = profile.photoUrl;
         _tradeCategory = profile.primaryTradeCategory ?? _tradeCategory;
         _city = profile.city;
         _district = profile.district ?? '';
@@ -150,6 +154,12 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
+                    PhotoUploader(
+                      photoUrl: _photoUrl,
+                      uploadPath: '/users/me/candidate-photo',
+                      fieldName: 'photo',
+                      onChanged: (url) => setState(() => _photoUrl = url),
+                    ),
                     TradeCategoryPicker(
                       value: _tradeCategory,
                       onChanged: (v) => setState(() => _tradeCategory = v),
@@ -359,6 +369,12 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
                           ? t('profile.candidateProfile.saving')
                           : t('profile.candidateProfile.saveButton')),
                     ),
+                    const SizedBox(height: 16),
+                    const ChangePasswordSection(),
+                    const SizedBox(height: 16),
+                    const ChangeEmailSection(),
+                    const SizedBox(height: 16),
+                    const LogoutAllSection(),
                   ],
                 ),
     );

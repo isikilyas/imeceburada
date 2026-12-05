@@ -1,5 +1,6 @@
 class SupplierProfile {
   final String id;
+  final String? logoUrl;
   final String companyName;
   final String? phone;
   final bool phoneVisible;
@@ -19,6 +20,7 @@ class SupplierProfile {
 
   const SupplierProfile({
     required this.id,
+    this.logoUrl,
     required this.companyName,
     this.phone,
     this.phoneVisible = false,
@@ -39,6 +41,7 @@ class SupplierProfile {
 
   factory SupplierProfile.fromJson(Map<String, dynamic> json) => SupplierProfile(
         id: json['id'] as String,
+        logoUrl: json['logoUrl'] as String?,
         companyName: json['companyName'] as String,
         phone: json['phone'] as String?,
         phoneVisible: json['phoneVisible'] as bool? ?? false,

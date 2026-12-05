@@ -15,6 +15,14 @@ enum UserRole {
   ADMIN
 }
 
+/// COMPANY rolünün kendi evini/arsasını yaptıracak bireysel kullanıcı mı,
+/// yoksa gerçek bir firma mı olduğunu ayırt eder — izin/üyelik mantığına dokunmaz,
+/// sadece kayıt formundaki zorunlu alanları ve profil gösterimini değiştirir.
+enum CompanyAccountType {
+  INDIVIDUAL
+  COMPANY
+}
+
 enum EmploymentType {
   FULL_TIME
   PART_TIME
@@ -245,6 +253,8 @@ model CompanyProfile {
   id          String   @id @default(uuid())
   userId      String   @unique
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Firma mı yoksa kendi evini/arsasını yaptıracak bireysel kullanıcı mı — varsayılan COMPANY (geriye dönük uyumluluk).
+  accountType CompanyAccountType @default(COMPANY)
   companyName String
   sector      String?
   /// Verebileceği azami maaş (aylık, TL) — Hesabım panelinden veya kayıt sırasında girilir,

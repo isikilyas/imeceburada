@@ -7,10 +7,12 @@ import '../../core/locale_store.dart';
 import '../../models/material_listing.dart';
 import '../../models/supplier_profile.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/account_security_sections.dart';
 import '../../widgets/app_dropdown.dart';
 import '../../widgets/company_name_warning.dart';
 import '../../widgets/custom_term_field.dart';
 import '../../widgets/material_category_picker.dart';
+import '../../widgets/photo_uploader.dart';
 import '../../widgets/province_district_picker.dart';
 import '../membership/membership_screen.dart';
 
@@ -35,6 +37,7 @@ class _SupplierDashboardScreenState extends State<SupplierDashboardScreen> {
   String? _error;
 
   bool _isProfileLoading = true;
+  String? _logoUrl;
   final _companyNameController = TextEditingController();
   final _serviceRadiusController = TextEditingController();
   final _profileDescriptionController = TextEditingController();
@@ -82,6 +85,7 @@ class _SupplierDashboardScreenState extends State<SupplierDashboardScreen> {
       final raw = await context.read<AuthStore>().authorizedGet('/users/me/profile');
       final profile = SupplierProfile.fromJson(raw as Map<String, dynamic>);
       setState(() {
+        _logoUrl = profile.logoUrl;
         _companyNameController.text = profile.companyName;
         _profileCity = profile.city;
         _profileDistrict = profile.district ?? '';
@@ -228,6 +232,12 @@ class _SupplierDashboardScreenState extends State<SupplierDashboardScreen> {
           if (_isProfileLoading)
             const Center(child: CircularProgressIndicator(color: AppColors.gold500))
           else ...[
+            PhotoUploader(
+              photoUrl: _logoUrl,
+              uploadPath: '/users/me/company-logo',
+              fieldName: 'logo',
+              onChanged: (url) => setState(() => _logoUrl = url),
+            ),
             TextField(
               controller: _companyNameController,
               onChanged: (_) => setState(() {}),
@@ -339,6 +349,12 @@ class _SupplierDashboardScreenState extends State<SupplierDashboardScreen> {
               onPressed: _isProfileSaving ? null : _saveProfile,
               child: Text(_isProfileSaving ? t('company.dashboard.saving') : t('company.dashboard.save')),
             ),
+            const SizedBox(height: 16),
+            const ChangePasswordSection(),
+            const SizedBox(height: 16),
+            const ChangeEmailSection(),
+            const SizedBox(height: 16),
+            const LogoutAllSection(),
           ],
           const Divider(height: 32, color: AppColors.ink800),
           Text(t('materialListings.dashboard.myListings'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 18)),

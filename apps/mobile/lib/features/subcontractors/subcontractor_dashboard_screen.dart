@@ -6,7 +6,9 @@ import '../../core/constants.dart';
 import '../../core/locale_store.dart';
 import '../../models/subcontractor.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/account_security_sections.dart';
 import '../../widgets/company_name_warning.dart';
+import '../../widgets/photo_uploader.dart';
 import '../../widgets/province_district_picker.dart';
 import '../../widgets/trade_category_picker.dart';
 import '../membership/membership_screen.dart';
@@ -22,6 +24,7 @@ class _SubcontractorDashboardScreenState extends State<SubcontractorDashboardScr
   bool _isLoading = true;
   String? _loadError;
 
+  String? _logoUrl;
   final _companyNameController = TextEditingController();
   final _descriptionController = TextEditingController();
   String _city = turkishProvinces.first;
@@ -59,6 +62,7 @@ class _SubcontractorDashboardScreenState extends State<SubcontractorDashboardScr
       final raw = await context.read<AuthStore>().authorizedGet('/users/me/profile');
       final profile = SubcontractorProfile.fromJson(raw as Map<String, dynamic>);
       setState(() {
+        _logoUrl = profile.logoUrl;
         _companyNameController.text = profile.companyName;
         _city = profile.city;
         _district = profile.district ?? '';
@@ -139,6 +143,12 @@ class _SubcontractorDashboardScreenState extends State<SubcontractorDashboardScr
                         t('subcontractors.dashboard.hint'),
                         style: const TextStyle(color: AppColors.silver500, fontSize: 12),
                       ),
+                    ),
+                    PhotoUploader(
+                      photoUrl: _logoUrl,
+                      uploadPath: '/users/me/company-logo',
+                      fieldName: 'logo',
+                      onChanged: (url) => setState(() => _logoUrl = url),
                     ),
                     TextField(
                       controller: _companyNameController,
@@ -232,6 +242,12 @@ class _SubcontractorDashboardScreenState extends State<SubcontractorDashboardScr
                       onPressed: _isSaving ? null : _save,
                       child: Text(_isSaving ? t('subcontractors.dashboard.saving') : t('subcontractors.dashboard.save')),
                     ),
+                    const SizedBox(height: 16),
+                    const ChangePasswordSection(),
+                    const SizedBox(height: 16),
+                    const ChangeEmailSection(),
+                    const SizedBox(height: 16),
+                    const LogoutAllSection(),
                   ],
                 ),
     );

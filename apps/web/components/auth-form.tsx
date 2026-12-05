@@ -84,6 +84,7 @@ export function AuthForm({ defaultTab }: AuthFormProps) {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [regPassword, setRegPassword] = useState("");
+  const [regPasswordConfirm, setRegPasswordConfirm] = useState("");
   const [city, setCity] = useState(TURKISH_PROVINCES[0]);
   const [district, setDistrict] = useState("");
   const [fullName, setFullName] = useState("");
@@ -98,6 +99,10 @@ export function AuthForm({ defaultTab }: AuthFormProps) {
   async function handleRegisterSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    if (regPassword !== regPasswordConfirm) {
+      setError("Şifreler eşleşmiyor");
+      return;
+    }
     setIsSubmitting(true);
     try {
       const districtValue = district || undefined;
@@ -353,6 +358,14 @@ export function AuthForm({ defaultTab }: AuthFormProps) {
             </p>
             <Field label="Şifre (en az 8 karakter)">
               <PasswordInput required minLength={8} value={regPassword} onChange={(e) => setRegPassword(e.target.value)} />
+            </Field>
+            <Field label="Şifre (Tekrar)">
+              <PasswordInput
+                required
+                minLength={8}
+                value={regPasswordConfirm}
+                onChange={(e) => setRegPasswordConfirm(e.target.value)}
+              />
             </Field>
 
             {error && <p className="text-sm text-red-400">{error}</p>}

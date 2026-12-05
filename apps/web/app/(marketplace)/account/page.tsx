@@ -475,6 +475,7 @@ function CompanyAccountPanel() {
   const { status, error, save } = useProfileSave("/users/me/profile/company", ["my-company-profile"]);
   const [tab, setTab] = useState<Tab>("profile");
 
+  const [accountType, setAccountType] = useState<"INDIVIDUAL" | "COMPANY">("COMPANY");
   const [companyName, setCompanyName] = useState("");
   const [sector, setSector] = useState("");
   const [maxSalaryOffer, setMaxSalaryOffer] = useState("");
@@ -494,6 +495,7 @@ function CompanyAccountPanel() {
 
   useEffect(() => {
     if (!profile) return;
+    setAccountType(profile.accountType ?? "COMPANY");
     setCompanyName(profile.companyName);
     setSector(profile.sector ?? "");
     setMaxSalaryOffer(profile.maxSalaryOffer != null ? String(profile.maxSalaryOffer) : "");
@@ -515,6 +517,7 @@ function CompanyAccountPanel() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     await save({
+      accountType,
       companyName,
       sector: sector || undefined,
       maxSalaryOffer: maxSalaryOffer ? Number(maxSalaryOffer) : undefined,
@@ -564,10 +567,43 @@ function CompanyAccountPanel() {
             <>
               <CompanyLogoUploader logoUrl={profile.logoUrl} queryKey="my-company-profile" />
               <UsernameField value={profile.username} queryKey="my-company-profile" />
-              <Field label={t("dashboard.company.companyNameLabel")}>
+              <Field label={t("accountPanel.companyAccountType.label")}>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAccountType("COMPANY")}
+                    className={`flex-1 rounded-md border py-2 text-sm font-medium transition ${
+                      accountType === "COMPANY"
+                        ? "border-gold-500 bg-ink-800 text-gold-400"
+                        : "border-ink-700 text-silver-400 hover:border-ink-600"
+                    }`}
+                  >
+                    {t("accountPanel.companyAccountType.company")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAccountType("INDIVIDUAL")}
+                    className={`flex-1 rounded-md border py-2 text-sm font-medium transition ${
+                      accountType === "INDIVIDUAL"
+                        ? "border-gold-500 bg-ink-800 text-gold-400"
+                        : "border-ink-700 text-silver-400 hover:border-ink-600"
+                    }`}
+                  >
+                    {t("accountPanel.companyAccountType.individual")}
+                  </button>
+                </div>
+                <p className="mt-1.5 text-xs text-silver-500">{t("accountPanel.companyAccountType.hint")}</p>
+              </Field>
+              <Field
+                label={
+                  accountType === "INDIVIDUAL"
+                    ? t("accountPanel.companyAccountType.nameLabelIndividual")
+                    : t("dashboard.company.companyNameLabel")
+                }
+              >
                 <input value={companyName} onChange={(e) => setCompanyName(e.target.value)} className={inputClass} />
               </Field>
-              <CompanyNameWarning name={companyName} />
+              {accountType === "COMPANY" && <CompanyNameWarning name={companyName} />}
               <Field label={t("dashboard.company.sectorLabel")}>
                 <input value={sector} onChange={(e) => setSector(e.target.value)} className={inputClass} />
               </Field>

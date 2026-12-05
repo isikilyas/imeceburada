@@ -6,7 +6,9 @@ import '../../core/constants.dart';
 import '../../core/locale_store.dart';
 import '../../models/company.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/account_security_sections.dart';
 import '../../widgets/company_name_warning.dart';
+import '../../widgets/photo_uploader.dart';
 import '../../widgets/province_district_picker.dart';
 import '../membership/membership_screen.dart';
 
@@ -21,6 +23,8 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
   bool _isLoading = true;
   String? _loadError;
 
+  String _accountType = 'COMPANY';
+  String? _logoUrl;
   final _companyNameController = TextEditingController();
   final _sectorController = TextEditingController();
   final _maxSalaryOfferController = TextEditingController();
@@ -71,6 +75,8 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
       final raw = await context.read<AuthStore>().authorizedGet('/users/me/profile');
       final profile = CompanyProfile.fromJson(raw as Map<String, dynamic>);
       setState(() {
+        _accountType = profile.accountType;
+        _logoUrl = profile.logoUrl;
         _companyNameController.text = profile.companyName;
         _sectorController.text = profile.sector ?? '';
         _maxSalaryOfferController.text = profile.maxSalaryOffer?.toString() ?? '';
@@ -109,6 +115,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
     });
     try {
       await context.read<AuthStore>().authorizedPatch('/users/me/profile/company', body: {
+        'accountType': _accountType,
         'companyName': _companyNameController.text.trim(),
         'sector': _sectorController.text.trim(),
         if (_maxSalaryOfferController.text.trim().isNotEmpty)
@@ -165,12 +172,38 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
                         style: const TextStyle(color: AppColors.silver500, fontSize: 12),
                       ),
                     ),
+                    PhotoUploader(
+                      photoUrl: _logoUrl,
+                      uploadPath: '/users/me/company-logo',
+                      fieldName: 'logo',
+                      onChanged: (url) => setState(() => _logoUrl = url),
+                    ),
+                    SegmentedButton<String>(
+                      segments: [
+                        ButtonSegment(value: 'COMPANY', label: Text(t('company.dashboard.accountTypeCompany'))),
+                        ButtonSegment(
+                            value: 'INDIVIDUAL', label: Text(t('company.dashboard.accountTypeIndividual'))),
+                      ],
+                      selected: {_accountType},
+                      onSelectionChanged: (s) => setState(() => _accountType = s.first),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6, bottom: 12),
+                      child: Text(
+                        t('company.dashboard.accountTypeHint'),
+                        style: const TextStyle(color: AppColors.silver500, fontSize: 12),
+                      ),
+                    ),
                     TextField(
                       controller: _companyNameController,
                       onChanged: (_) => setState(() {}),
-                      decoration: InputDecoration(labelText: t('company.dashboard.companyNameLabel')),
+                      decoration: InputDecoration(
+                        labelText: _accountType == 'INDIVIDUAL'
+                            ? t('company.dashboard.nameLabelIndividual')
+                            : t('company.dashboard.companyNameLabel'),
+                      ),
                     ),
-                    CompanyNameWarning(name: _companyNameController.text),
+                    if (_accountType == 'COMPANY') CompanyNameWarning(name: _companyNameController.text),
                     const SizedBox(height: 12),
                     TextField(
                       controller: _sectorController,
@@ -281,6 +314,12 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
                       onPressed: _isSaving ? null : _save,
                       child: Text(_isSaving ? t('company.dashboard.saving') : t('company.dashboard.save')),
                     ),
+                    const SizedBox(height: 16),
+                    const ChangePasswordSection(),
+                    const SizedBox(height: 16),
+                    const ChangeEmailSection(),
+                    const SizedBox(height: 16),
+                    const LogoutAllSection(),
                   ],
                 ),
     );
