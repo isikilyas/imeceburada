@@ -85,6 +85,22 @@ export const TRADE_FIELDS: TradeField[] = [
           { value: "CELIK_KARKAS_EV_USTASI", label: "Çelik Karkas Ev Ustası" },
         ],
       },
+      {
+        label: "Güçlendirme İşleri",
+        professions: [
+          { value: "GUCLENDIRME_USTASI", label: "Güçlendirme Ustası" },
+          { value: "KARBON_FIBER_GUCLENDIRME_UZMANI", label: "Karbon Fiber Güçlendirme Uzmanı" },
+        ],
+      },
+      {
+        label: "İskele İşleri",
+        professions: [
+          { value: "ISKELECI", label: "İskeleci" },
+          { value: "ISKELE_MONTAJ_USTASI", label: "İskele Montaj Ustası" },
+          { value: "ISKELE_SOKUM_USTASI", label: "İskele Söküm Ustası" },
+          { value: "CEPHE_ISKELESI_USTASI", label: "Cephe İskelesi Ustası" },
+        ],
+      },
     ],
   },
   {
@@ -351,6 +367,14 @@ export const TRADE_FIELDS: TradeField[] = [
           { value: "METAL_MONTAJ_USTASI", label: "Metal Montaj Ustası" },
         ],
       },
+      {
+        label: "Kaynak Muayene (NDT)",
+        professions: [
+          { value: "KAYNAK_MUAYENE_UZMANI", label: "Kaynak Muayene Uzmanı (NDT)" },
+          { value: "ULTRASONIK_TEST_TEKNISYENI", label: "Ultrasonik Test Teknisyeni" },
+          { value: "RADYOGRAFIK_TEST_TEKNISYENI", label: "Radyografik Test Teknisyeni" },
+        ],
+      },
     ],
   },
   {
@@ -418,6 +442,10 @@ export const TRADE_FIELDS: TradeField[] = [
           { value: "AKUSTIK_UYGULAMA_USTASI", label: "Akustik Uygulama Ustası" },
         ],
       },
+      {
+        label: "Enerji Verimliliği",
+        professions: [{ value: "ENERJI_KIMLIK_BELGESI_UZMANI", label: "Enerji Kimlik Belgesi (EKB) Uzmanı" }],
+      },
     ],
   },
   {
@@ -466,6 +494,8 @@ export const TRADE_FIELDS: TradeField[] = [
           { value: "ENJEKSIYON_USTASI", label: "Enjeksiyon Ustası" },
           { value: "IKSA_USTASI", label: "İksa Ustası" },
           { value: "ZEMIN_IYILESTIRME_UZMANI", label: "Zemin İyileştirme Uzmanı" },
+          { value: "SONDOR", label: "Sondör" },
+          { value: "SONDAJ_OPERATORU", label: "Sondaj Operatörü" },
         ],
       },
     ],
@@ -509,6 +539,8 @@ export const TRADE_FIELDS: TradeField[] = [
           { value: "HARITA_MUHENDISI", label: "Harita Mühendisi" },
           { value: "JEOLOJI_MUHENDISI", label: "Jeoloji Mühendisi" },
           { value: "JEOFIZIK_MUHENDISI", label: "Jeofizik Mühendisi" },
+          { value: "DEPREM_RISK_DEGERLENDIRME_MUHENDISI", label: "Deprem Risk Değerlendirme Mühendisi" },
+          { value: "PERFORMANS_ANALIZI_MUHENDISI", label: "Performans Analizi Mühendisi" },
         ],
       },
       {
@@ -693,6 +725,7 @@ export const TRADE_FIELDS: TradeField[] = [
         professions: [
           { value: "ASANSOR_MONTAJ_TEKNISYENI", label: "Asansör Montaj Teknisyeni" },
           { value: "ASANSOR_BAKIM_TEKNISYENI", label: "Asansör Bakım Teknisyeni" },
+          { value: "ASANSOR_PERIYODIK_KONTROL_UZMANI", label: "Asansör Periyodik Kontrol Uzmanı" },
           { value: "YURUYEN_MERDIVEN_TEKNISYENI", label: "Yürüyen Merdiven Teknisyeni" },
         ],
       },
@@ -710,6 +743,21 @@ export const TRADE_FIELDS: TradeField[] = [
           { value: "BINA_OTOMASYON_TEKNISYENI", label: "Bina Otomasyon Teknisyeni (BMS)" },
           { value: "GUNES_PANELI_MONTAJ_TEKNISYENI", label: "Güneş Paneli Montaj Teknisyeni (GES)" },
           { value: "AKILLI_EV_SISTEMLERI_UZMANI", label: "Akıllı Ev Sistemleri Uzmanı" },
+        ],
+      },
+    ],
+  },
+  {
+    icon: "🔍",
+    label: "Yapı Denetim",
+    branches: [
+      {
+        label: "Yapı Denetim",
+        professions: [
+          { value: "YAPI_DENETCISI_MUHENDIS", label: "Yapı Denetçisi Mühendisi" },
+          { value: "PROJE_VE_UYGULAMA_DENETCISI", label: "Proje ve Uygulama Denetçisi" },
+          { value: "YAPI_DENETIM_KONTROL_MUHENDISI", label: "Yapı Denetim Kontrol Mühendisi" },
+          { value: "YARDIMCI_KONTROL_ELEMANI", label: "Yardımcı Kontrol Elemanı" },
         ],
       },
     ],
@@ -776,6 +824,21 @@ export const TRADE_FIELDS: TradeField[] = [
         ],
       },
       {
+        label: "Ruhsat ve İmar",
+        professions: [
+          { value: "IMAR_UZMANI", label: "İmar Uzmanı" },
+          { value: "RUHSAT_TAKIP_UZMANI", label: "Ruhsat Takip Uzmanı" },
+          { value: "YAPI_KAYIT_UZMANI", label: "Yapı Kayıt Uzmanı" },
+        ],
+      },
+      {
+        label: "Gayrimenkul ve Değerleme",
+        professions: [
+          { value: "GAYRIMENKUL_DEGERLEME_UZMANI", label: "Gayrimenkul Değerleme Uzmanı (Eksper)" },
+          { value: "GAYRIMENKUL_DANISMANI", label: "Gayrimenkul Danışmanı" },
+        ],
+      },
+      {
         label: "Pazarlama ve Satış",
         professions: [
           { value: "SATIS_MUDURU", label: "Satış Müdürü" },
@@ -793,6 +856,8 @@ export const TRADE_FIELDS: TradeField[] = [
           { value: "BIM_UZMANI", label: "BIM Uzmanı" },
           { value: "TEKNIK_RESSAM", label: "Teknik Ressam" },
           { value: "AUTOCAD_OPERATORU", label: "AutoCAD Operatörü" },
+          { value: "GORSELLESTIRME_UZMANI", label: "3D Görselleştirme Uzmanı" },
+          { value: "RENDER_SANATCISI", label: "Render Sanatçısı" },
         ],
       },
       {
@@ -804,6 +869,21 @@ export const TRADE_FIELDS: TradeField[] = [
           { value: "OFIS_ASISTANI", label: "Ofis Asistanı" },
           { value: "ARSIV_SORUMLUSU", label: "Arşiv Sorumlusu" },
           { value: "EVRAK_YONETIMI_UZMANI", label: "Evrak Yönetimi Uzmanı" },
+        ],
+      },
+    ],
+  },
+  {
+    icon: "🔑",
+    label: "Bina Yönetimi ve Teslim Sonrası Hizmetler",
+    branches: [
+      {
+        label: "Bina ve Tesis Yönetimi",
+        professions: [
+          { value: "BINA_YONETICISI", label: "Bina Yöneticisi" },
+          { value: "APARTMAN_YONETICISI", label: "Apartman Yöneticisi" },
+          { value: "TEKNIK_BAKIM_SORUMLUSU", label: "Teknik Bakım Sorumlusu (Facility)" },
+          { value: "TESIS_YONETICISI", label: "Tesis Yöneticisi (Facility Manager)" },
         ],
       },
     ],

@@ -81,6 +81,16 @@ const List<TradeField> tradeFields = [
       Option('KONTEYNER_EV_USTASI', 'Konteyner Ev Montaj Ustası'),
       Option('CELIK_KARKAS_EV_USTASI', 'Çelik Karkas Ev Ustası'),
     ]),
+    TradeBranch('Güçlendirme İşleri', [
+      Option('GUCLENDIRME_USTASI', 'Güçlendirme Ustası'),
+      Option('KARBON_FIBER_GUCLENDIRME_UZMANI', 'Karbon Fiber Güçlendirme Uzmanı'),
+    ]),
+    TradeBranch('İskele İşleri', [
+      Option('ISKELECI', 'İskeleci'),
+      Option('ISKELE_MONTAJ_USTASI', 'İskele Montaj Ustası'),
+      Option('ISKELE_SOKUM_USTASI', 'İskele Söküm Ustası'),
+      Option('CEPHE_ISKELESI_USTASI', 'Cephe İskelesi Ustası'),
+    ]),
   ]),
   TradeField('🧱', 'İnce Yapı', [
     TradeBranch('Sıva İşleri', [
@@ -259,6 +269,11 @@ const List<TradeField> tradeFields = [
       Option('KORKULUK_USTASI', 'Korkuluk Ustası'),
       Option('METAL_MONTAJ_USTASI', 'Metal Montaj Ustası'),
     ]),
+    TradeBranch('Kaynak Muayene (NDT)', [
+      Option('KAYNAK_MUAYENE_UZMANI', 'Kaynak Muayene Uzmanı (NDT)'),
+      Option('ULTRASONIK_TEST_TEKNISYENI', 'Ultrasonik Test Teknisyeni'),
+      Option('RADYOGRAFIK_TEST_TEKNISYENI', 'Radyografik Test Teknisyeni'),
+    ]),
   ]),
   TradeField('🪚', 'Ahşap ve Marangozluk', [
     TradeBranch('Marangozluk', [
@@ -300,6 +315,9 @@ const List<TradeField> tradeFields = [
       Option('SES_YALITIM_USTASI', 'Ses Yalıtım Ustası'),
       Option('AKUSTIK_UYGULAMA_USTASI', 'Akustik Uygulama Ustası'),
     ]),
+    TradeBranch('Enerji Verimliliği', [
+      Option('ENERJI_KIMLIK_BELGESI_UZMANI', 'Enerji Kimlik Belgesi (EKB) Uzmanı'),
+    ]),
   ]),
   TradeField('🚜', 'Hafriyat ve Altyapı', [
     TradeBranch('Hafriyat', [
@@ -333,6 +351,8 @@ const List<TradeField> tradeFields = [
       Option('ENJEKSIYON_USTASI', 'Enjeksiyon Ustası'),
       Option('IKSA_USTASI', 'İksa Ustası'),
       Option('ZEMIN_IYILESTIRME_UZMANI', 'Zemin İyileştirme Uzmanı'),
+      Option('SONDOR', 'Sondör'),
+      Option('SONDAJ_OPERATORU', 'Sondaj Operatörü'),
     ]),
   ]),
   TradeField('🚜', 'İş Makineleri ve Operatörler', [
@@ -362,6 +382,8 @@ const List<TradeField> tradeFields = [
       Option('HARITA_MUHENDISI', 'Harita Mühendisi'),
       Option('JEOLOJI_MUHENDISI', 'Jeoloji Mühendisi'),
       Option('JEOFIZIK_MUHENDISI', 'Jeofizik Mühendisi'),
+      Option('DEPREM_RISK_DEGERLENDIRME_MUHENDISI', 'Deprem Risk Değerlendirme Mühendisi'),
+      Option('PERFORMANS_ANALIZI_MUHENDISI', 'Performans Analizi Mühendisi'),
     ]),
     TradeBranch('Mimarlık ve Tasarım', [
       Option('MIMAR', 'Mimar'),
@@ -389,6 +411,12 @@ const List<TradeField> tradeFields = [
       Option('HAKEDIS_UZMANI', 'Hakediş Uzmanı'),
       Option('SATIN_ALMA_SORUMLUSU', 'Satın Alma Sorumlusu'),
       Option('SATIN_ALMA_PERSONELI', 'Satın Alma Personeli'),
+    ]),
+    TradeBranch('Güvenlik ve Bekçilik', [
+      Option('GECE_BEKCISI', 'Gece Bekçisi'),
+      Option('GUNDUZ_BEKCISI', 'Gündüz Bekçisi'),
+      Option('SANTIYE_BEKCISI', 'Şantiye Bekçisi'),
+      Option('SANTIYE_GUVENLIK_GOREVLISI', 'Şantiye Güvenlik Görevlisi'),
     ]),
   ]),
   TradeField('📐', 'Harita ve Ölçüm', [
@@ -477,6 +505,7 @@ const List<TradeField> tradeFields = [
     TradeBranch('Asansör ve Yürüyen Sistemler', [
       Option('ASANSOR_MONTAJ_TEKNISYENI', 'Asansör Montaj Teknisyeni'),
       Option('ASANSOR_BAKIM_TEKNISYENI', 'Asansör Bakım Teknisyeni'),
+      Option('ASANSOR_PERIYODIK_KONTROL_UZMANI', 'Asansör Periyodik Kontrol Uzmanı'),
       Option('YURUYEN_MERDIVEN_TEKNISYENI', 'Yürüyen Merdiven Teknisyeni'),
     ]),
     TradeBranch('Havuz Sistemleri', [
@@ -488,6 +517,14 @@ const List<TradeField> tradeFields = [
       Option('BINA_OTOMASYON_TEKNISYENI', 'Bina Otomasyon Teknisyeni (BMS)'),
       Option('GUNES_PANELI_MONTAJ_TEKNISYENI', 'Güneş Paneli Montaj Teknisyeni (GES)'),
       Option('AKILLI_EV_SISTEMLERI_UZMANI', 'Akıllı Ev Sistemleri Uzmanı'),
+    ]),
+  ]),
+  TradeField('🔍', 'Yapı Denetim', [
+    TradeBranch('Yapı Denetim', [
+      Option('YAPI_DENETCISI_MUHENDIS', 'Yapı Denetçisi Mühendisi'),
+      Option('PROJE_VE_UYGULAMA_DENETCISI', 'Proje ve Uygulama Denetçisi'),
+      Option('YAPI_DENETIM_KONTROL_MUHENDISI', 'Yapı Denetim Kontrol Mühendisi'),
+      Option('YARDIMCI_KONTROL_ELEMANI', 'Yardımcı Kontrol Elemanı'),
     ]),
   ]),
   TradeField('📋', 'İdari, Mali ve Proje Yönetimi', [
@@ -530,6 +567,15 @@ const List<TradeField> tradeFields = [
       Option('HUKUK_MUSAVIRI', 'Hukuk Müşaviri'),
       Option('AVUKAT', 'Avukat'),
     ]),
+    TradeBranch('Ruhsat ve İmar', [
+      Option('IMAR_UZMANI', 'İmar Uzmanı'),
+      Option('RUHSAT_TAKIP_UZMANI', 'Ruhsat Takip Uzmanı'),
+      Option('YAPI_KAYIT_UZMANI', 'Yapı Kayıt Uzmanı'),
+    ]),
+    TradeBranch('Gayrimenkul ve Değerleme', [
+      Option('GAYRIMENKUL_DEGERLEME_UZMANI', 'Gayrimenkul Değerleme Uzmanı (Eksper)'),
+      Option('GAYRIMENKUL_DANISMANI', 'Gayrimenkul Danışmanı'),
+    ]),
     TradeBranch('Pazarlama ve Satış', [
       Option('SATIS_MUDURU', 'Satış Müdürü'),
       Option('SATIS_TEMSILCISI', 'Satış Temsilcisi'),
@@ -543,6 +589,8 @@ const List<TradeField> tradeFields = [
       Option('BIM_UZMANI', 'BIM Uzmanı'),
       Option('TEKNIK_RESSAM', 'Teknik Ressam'),
       Option('AUTOCAD_OPERATORU', 'AutoCAD Operatörü'),
+      Option('GORSELLESTIRME_UZMANI', '3D Görselleştirme Uzmanı'),
+      Option('RENDER_SANATCISI', 'Render Sanatçısı'),
     ]),
     TradeBranch('Ofis ve İdari İşler', [
       Option('OFIS_YONETICISI', 'Ofis Yöneticisi'),
@@ -551,6 +599,14 @@ const List<TradeField> tradeFields = [
       Option('OFIS_ASISTANI', 'Ofis Asistanı'),
       Option('ARSIV_SORUMLUSU', 'Arşiv Sorumlusu'),
       Option('EVRAK_YONETIMI_UZMANI', 'Evrak Yönetimi Uzmanı'),
+    ]),
+  ]),
+  TradeField('🔑', 'Bina Yönetimi ve Teslim Sonrası Hizmetler', [
+    TradeBranch('Bina ve Tesis Yönetimi', [
+      Option('BINA_YONETICISI', 'Bina Yöneticisi'),
+      Option('APARTMAN_YONETICISI', 'Apartman Yöneticisi'),
+      Option('TEKNIK_BAKIM_SORUMLUSU', 'Teknik Bakım Sorumlusu (Facility)'),
+      Option('TESIS_YONETICISI', 'Tesis Yöneticisi (Facility Manager)'),
     ]),
   ]),
 ];

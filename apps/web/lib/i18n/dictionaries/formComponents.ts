@@ -43,6 +43,9 @@ export const formComponentsDict: Record<Locale, Record<string, any>> = {
       allProfessions: "Tüm Meslekler",
       remove: "Kaldır",
       addButton: "+ Branş Ekle",
+      search: "Meslek Ara",
+      searchPlaceholder: "Meslek veya branş adı yazın (örn. kaynak, elektrik)...",
+      noResults: "Eşleşen meslek bulunamadı",
     },
     photoUploader: {
       invalidFileType: "Sadece JPEG, PNG veya WEBP dosyaları yüklenebilir",
@@ -117,6 +120,9 @@ export const formComponentsDict: Record<Locale, Record<string, any>> = {
       allProfessions: "All Professions",
       remove: "Remove",
       addButton: "+ Add Branch",
+      search: "Search Profession",
+      searchPlaceholder: "Type a profession or branch name (e.g. welding, electrical)...",
+      noResults: "No matching profession found",
     },
     photoUploader: {
       invalidFileType: "Only JPEG, PNG, or WEBP files can be uploaded",
@@ -191,6 +197,9 @@ export const formComponentsDict: Record<Locale, Record<string, any>> = {
       allProfessions: "Alle Berufe",
       remove: "Entfernen",
       addButton: "+ Fachrichtung hinzufügen",
+      search: "Beruf Suchen",
+      searchPlaceholder: "Beruf oder Fachrichtung eingeben (z. B. Schweißen, Elektrik)...",
+      noResults: "Kein passender Beruf gefunden",
     },
     photoUploader: {
       invalidFileType: "Es können nur JPEG-, PNG- oder WEBP-Dateien hochgeladen werden",
@@ -265,6 +274,9 @@ export const formComponentsDict: Record<Locale, Record<string, any>> = {
       allProfessions: "Все профессии",
       remove: "Удалить",
       addButton: "+ Добавить направление",
+      search: "Поиск профессии",
+      searchPlaceholder: "Введите профессию или направление (напр. сварка, электрика)...",
+      noResults: "Подходящая профессия не найдена",
     },
     photoUploader: {
       invalidFileType: "Можно загружать только файлы JPEG, PNG или WEBP",
@@ -339,6 +351,9 @@ export const formComponentsDict: Record<Locale, Record<string, any>> = {
       allProfessions: "جميع المهن",
       remove: "إزالة",
       addButton: "+ إضافة تخصص",
+      search: "بحث عن مهنة",
+      searchPlaceholder: "اكتب اسم مهنة أو تخصص (مثال: لحام، كهرباء)...",
+      noResults: "لم يتم العثور على مهنة مطابقة",
     },
     photoUploader: {
       invalidFileType: "يمكن رفع ملفات JPEG أو PNG أو WEBP فقط",
@@ -413,6 +428,9 @@ export const formComponentsDict: Record<Locale, Record<string, any>> = {
       allProfessions: "Todas las Profesiones",
       remove: "Eliminar",
       addButton: "+ Añadir Especialidad",
+      search: "Buscar Profesión",
+      searchPlaceholder: "Escriba una profesión o especialidad (p. ej. soldadura, electricidad)...",
+      noResults: "No se encontró ninguna profesión coincidente",
     },
     photoUploader: {
       invalidFileType: "Solo se pueden subir archivos JPEG, PNG o WEBP",
@@ -487,6 +505,9 @@ export const formComponentsDict: Record<Locale, Record<string, any>> = {
       allProfessions: "Tous les Métiers",
       remove: "Supprimer",
       addButton: "+ Ajouter une Spécialité",
+      search: "Rechercher un Métier",
+      searchPlaceholder: "Saisissez un métier ou une spécialité (p. ex. soudure, électricité)...",
+      noResults: "Aucun métier correspondant trouvé",
     },
     photoUploader: {
       invalidFileType: "Seuls les fichiers JPEG, PNG ou WEBP peuvent être téléchargés",
