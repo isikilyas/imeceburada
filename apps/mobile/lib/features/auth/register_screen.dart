@@ -30,6 +30,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _passwordConfirmController = TextEditingController();
   final _nameController = TextEditingController(); // ad soyad ya da şirket/firma adı
   final _descriptionController = TextEditingController();
 
@@ -46,6 +47,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> _submit() async {
     if (_role == _Role.subcontractor && _subcontractorTradeCategories.isEmpty) {
       setState(() => _error = context.read<LocaleStore>().t('auth.subcontractorCategoryRequired'));
+      return;
+    }
+    if (_passwordController.text != _passwordConfirmController.text) {
+      setState(() => _error = context.read<LocaleStore>().t('auth.passwordMismatch'));
       return;
     }
     setState(() {
@@ -202,6 +207,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
           const SizedBox(height: 12),
           PasswordField(controller: _passwordController, labelText: t('auth.passwordMinLabel')),
+          const SizedBox(height: 12),
+          PasswordField(controller: _passwordConfirmController, labelText: t('auth.passwordConfirmLabel')),
           if (_error != null) ...[
             const SizedBox(height: 12),
             Text(_error!, style: const TextStyle(color: AppColors.red400)),

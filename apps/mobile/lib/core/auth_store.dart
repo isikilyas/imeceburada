@@ -20,6 +20,7 @@ class AuthStore extends ChangeNotifier {
   AuthSession? get session => _session;
   AuthUser? get user => _session?.user;
   bool get isAuthenticated => _session != null;
+  String get apiOrigin => _api.origin;
 
   Future<void> init() async {
     var raw = await _secureStorage.read(key: _storageKey);
@@ -199,4 +200,14 @@ class AuthStore extends ChangeNotifier {
 
   Future<dynamic> authorizedDelete(String path, {Map<String, dynamic>? body}) =>
       _withRefresh((token) => _api.delete(path, body: body, accessToken: token));
+
+  Future<dynamic> authorizedUpload(
+    String path, {
+    required String fieldName,
+    required List<int> bytes,
+    required String filename,
+  }) =>
+      _withRefresh(
+        (token) => _api.uploadMultipart(path, fieldName: fieldName, bytes: bytes, filename: filename, accessToken: token),
+      );
 }

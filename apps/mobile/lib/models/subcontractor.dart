@@ -51,6 +51,7 @@ class SubcontractorDirectoryDetail extends SubcontractorDirectoryEntry {
 
 class SubcontractorProfile {
   final String id;
+  final String? logoUrl;
   final String companyName;
   final String? phone;
   final String city;
@@ -65,6 +66,7 @@ class SubcontractorProfile {
 
   const SubcontractorProfile({
     required this.id,
+    this.logoUrl,
     required this.companyName,
     this.phone,
     required this.city,
@@ -80,6 +82,7 @@ class SubcontractorProfile {
 
   factory SubcontractorProfile.fromJson(Map<String, dynamic> json) => SubcontractorProfile(
         id: json['id'] as String,
+        logoUrl: json['logoUrl'] as String?,
         companyName: json['companyName'] as String,
         phone: json['phone'] as String?,
         city: json['city'] as String,

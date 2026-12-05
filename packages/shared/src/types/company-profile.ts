@@ -1,5 +1,8 @@
+export type CompanyAccountType = "INDIVIDUAL" | "COMPANY";
+
 export interface CompanyProfileDto {
   id: string;
+  accountType: CompanyAccountType;
   companyName: string;
   sector?: string | null;
   maxSalaryOffer?: number | null;
@@ -24,6 +27,7 @@ export interface CompanyProfileDto {
 }
 
 export interface UpdateCompanyProfileInput {
+  accountType?: CompanyAccountType;
   companyName?: string;
   sector?: string;
   maxSalaryOffer?: number;
