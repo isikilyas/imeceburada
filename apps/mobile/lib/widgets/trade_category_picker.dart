@@ -24,6 +24,16 @@ TradeBranch? _branchOf(String professionValue) {
   return null;
 }
 
+String _normalizeTr(String s) {
+  return s.replaceAll('İ', 'i').replaceAll('I', 'ı').toLowerCase().trim();
+}
+
+List<Option> _searchProfessions(String query) {
+  final q = _normalizeTr(query);
+  if (q.length < 2) return const [];
+  return tradeCategories.where((p) => _normalizeTr(p.label).contains(q)).take(8).toList();
+}
+
 /// Alan → Branş → Meslek kademeli seçimi — web'deki TradeCategorySelect ile aynı.
 class TradeCategoryPicker extends StatefulWidget {
   final String value;
@@ -39,12 +49,34 @@ class _TradeCategoryPickerState extends State<TradeCategoryPicker> {
   late String _fieldLabel;
   late String _branchLabel;
   bool _showCustom = false;
+  final TextEditingController _searchController = TextEditingController();
+  String _search = '';
 
   @override
   void initState() {
     super.initState();
     _fieldLabel = _fieldOf(widget.value)?.label ?? tradeFields.first.label;
     _branchLabel = _branchOf(widget.value)?.label ?? tradeFields.first.branches.first.label;
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _selectSearchResult(String professionValue) {
+    final field = _fieldOf(professionValue);
+    final branch = _branchOf(professionValue);
+    if (field != null && branch != null) {
+      setState(() {
+        _fieldLabel = field.label;
+        _branchLabel = branch.label;
+        _search = '';
+        _searchController.clear();
+      });
+    }
+    widget.onChanged(professionValue);
   }
 
   @override
@@ -72,9 +104,53 @@ class _TradeCategoryPickerState extends State<TradeCategoryPicker> {
       (b) => b.label == _branchLabel,
       orElse: () => field.branches.first,
     );
+    final searchResults = _searchProfessions(_search);
 
     return Column(
       children: [
+        TextField(
+          controller: _searchController,
+          onChanged: (v) => setState(() => _search = v),
+          decoration: InputDecoration(
+            labelText: t('widgets.tradeCategory.searchLabel'),
+            hintText: t('widgets.tradeCategory.searchPlaceholder'),
+          ),
+        ),
+        if (_search.trim().length >= 2)
+          Container(
+            margin: const EdgeInsets.only(top: 4, bottom: 12),
+            constraints: const BoxConstraints(maxHeight: 240),
+            decoration: BoxDecoration(
+              border: Border.all(color: AppColors.ink700),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: searchResults.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Text(
+                      t('widgets.tradeCategory.noResults'),
+                      style: const TextStyle(color: AppColors.silver500, fontSize: 12),
+                    ),
+                  )
+                : ListView(
+                    shrinkWrap: true,
+                    children: searchResults.map((p) {
+                      final loc = _fieldOf(p.value);
+                      final branchLoc = _branchOf(p.value);
+                      return ListTile(
+                        dense: true,
+                        title: Text(p.label, style: const TextStyle(color: AppColors.silver300, fontSize: 14)),
+                        subtitle: loc != null && branchLoc != null
+                            ? Text(
+                                '${loc.label} › ${branchLoc.label}',
+                                style: const TextStyle(color: AppColors.silver500, fontSize: 11),
+                              )
+                            : null,
+                        onTap: () => _selectSearchResult(p.value),
+                      );
+                    }).toList(),
+                  ),
+          ),
         AppDropdown(
           label: t('widgets.tradeCategory.fieldLabel'),
           value: field.label,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { TRADE_FIELDS } from "@imeceburada/shared";
+import { TRADE_CATEGORIES, TRADE_FIELDS } from "@imeceburada/shared";
 import { Field, selectClass } from "@/components/form";
 import { CustomTermInput } from "@/components/custom-term-input";
 import { useLocale } from "@/lib/i18n/locale-context";
@@ -23,6 +23,16 @@ function findLocation(value: string) {
   return null;
 }
 
+function normalizeTr(s: string) {
+  return s.toLocaleLowerCase("tr-TR").trim();
+}
+
+function searchProfessions(query: string) {
+  const q = normalizeTr(query);
+  if (q.length < 2) return [];
+  return TRADE_CATEGORIES.filter((p) => normalizeTr(p.label).includes(q)).slice(0, 8);
+}
+
 export function TradeCategorySelect({ value, onChange, allowEmpty = false }: TradeCategorySelectProps) {
   const { t } = useLocale();
   const located = findLocation(value);
@@ -33,6 +43,7 @@ export function TradeCategorySelect({ value, onChange, allowEmpty = false }: Tra
     located?.branchLabel ?? (allowEmpty ? "" : TRADE_FIELDS[0].branches[0].label),
   );
   const [showCustom, setShowCustom] = useState(false);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     const loc = findLocation(value);
@@ -41,6 +52,13 @@ export function TradeCategorySelect({ value, onChange, allowEmpty = false }: Tra
       setBranchLabel(loc.branchLabel);
     }
   }, [value]);
+
+  const searchResults = searchProfessions(search);
+
+  function handleSearchSelect(professionValue: string) {
+    onChange(professionValue);
+    setSearch("");
+  }
 
   const field = TRADE_FIELDS.find((f) => f.label === fieldLabel);
   const branches = field?.branches ?? [];
@@ -72,6 +90,41 @@ export function TradeCategorySelect({ value, onChange, allowEmpty = false }: Tra
 
   return (
     <div className="space-y-3">
+      <Field label={t("formComponents.tradeCategory.search")}>
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={t("formComponents.tradeCategory.searchPlaceholder")}
+          className={selectClass}
+        />
+        {search.trim().length >= 2 && (
+          <div className="mt-1 overflow-hidden rounded-md border border-ink-700">
+            {searchResults.length === 0 ? (
+              <div className="px-3 py-2 text-xs text-silver-500">{t("formComponents.tradeCategory.noResults")}</div>
+            ) : (
+              searchResults.map((p) => {
+                const loc = findLocation(p.value);
+                return (
+                  <button
+                    key={p.value}
+                    type="button"
+                    onClick={() => handleSearchSelect(p.value)}
+                    className="flex w-full flex-col items-start px-3 py-2 text-left text-sm hover:bg-ink-800"
+                  >
+                    <span className="text-silver-200">{p.label}</span>
+                    {loc && (
+                      <span className="text-xs text-silver-500">
+                        {loc.fieldLabel} › {loc.branchLabel}
+                      </span>
+                    )}
+                  </button>
+                );
+              })
+            )}
+          </div>
+        )}
+      </Field>
       <Field label={t("formComponents.tradeCategory.field")}>
         <select value={fieldLabel} onChange={(e) => handleFieldChange(e.target.value)} className={selectClass}>
           {allowEmpty && <option value="">{t("formComponents.tradeCategory.allFields")}</option>}
