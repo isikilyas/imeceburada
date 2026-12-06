@@ -1,14 +1,18 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
+import '../../core/constants.dart';
 import '../../core/locale_store.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/fade_in_up.dart';
 import '../../widgets/language_switcher.dart';
 import '../auth/register_screen.dart';
 import '../candidates/candidate_directory_screen.dart';
+import '../cost_estimator/cost_estimator_screen.dart';
 import '../equipment/equipment_list_screen.dart';
 import '../jobs/company_jobs_screen.dart';
 import '../jobs/my_applications_screen.dart';
@@ -72,6 +76,15 @@ class HomeScreen extends StatelessWidget {
           MaterialPageRoute(builder: (_) => const WeatherScreen()),
         ),
       ),
+      if (authUser?.role == 'COMPANY')
+        _HomeCard(
+          icon: Icons.calculate_outlined,
+          titleKey: 'costEstimator.title',
+          descKey: 'home.costEstimatorDesc',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const CostEstimatorScreen()),
+          ),
+        ),
     ];
 
     final VoidCallback createListingTap = switch (authUser?.role) {
@@ -199,10 +212,23 @@ class HomeScreen extends StatelessWidget {
                         ),
                     ],
                   ),
+                  const SizedBox(height: 20),
+                  const FadeInUp(delay: Duration(milliseconds: 180), child: _WeatherHomeWidget()),
+                  const SizedBox(height: 14),
+                  FadeInUp(
+                    delay: const Duration(milliseconds: 220),
+                    child: _WageSummaryHomeWidget(onNavigateTab: onNavigateTab),
+                  ),
                   const SizedBox(height: 28),
                   FadeInUp(delay: const Duration(milliseconds: 260), child: _PlatformStats(onNavigateTab: onNavigateTab)),
                   const SizedBox(height: 32),
                   const FadeInUp(delay: Duration(milliseconds: 320), child: _HowItWorks()),
+                  const SizedBox(height: 32),
+                  const FadeInUp(delay: Duration(milliseconds: 360), child: _TrustStrip()),
+                  if (authUser == null) ...[
+                    const SizedBox(height: 32),
+                    const FadeInUp(delay: Duration(milliseconds: 400), child: _GuestCta()),
+                  ],
                 ]),
               ),
             ),
@@ -631,6 +657,462 @@ class _HowItWorks extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+({String emoji, String conditionKey}) _weatherKindFromCode(int code) {
+  if (code == 0) return (emoji: '☀️', conditionKey: 'clear');
+  if (code == 1 || code == 2) return (emoji: '🌤️', conditionKey: 'partlyCloudy');
+  if (code == 3) return (emoji: '☁️', conditionKey: 'cloudy');
+  if (code == 45 || code == 48) return (emoji: '🌫️', conditionKey: 'fog');
+  if (code >= 51 && code <= 57) return (emoji: '🌦️', conditionKey: 'drizzle');
+  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return (emoji: '🌧️', conditionKey: 'rain');
+  if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return (emoji: '❄️', conditionKey: 'snow');
+  if (code >= 95) return (emoji: '⛈️', conditionKey: 'storm');
+  return (emoji: '☁️', conditionKey: 'cloudy');
+}
+
+class _WeatherDay {
+  final DateTime date;
+  final int weatherCode;
+  final int tempMin;
+  final int tempMax;
+  const _WeatherDay({required this.date, required this.weatherCode, required this.tempMin, required this.tempMax});
+}
+
+class _WeatherSummary {
+  final int temperature;
+  final int weatherCode;
+  final int windSpeed;
+  final int todayMin;
+  final int todayMax;
+  final List<_WeatherDay> week;
+  const _WeatherSummary({
+    required this.temperature,
+    required this.weatherCode,
+    required this.windSpeed,
+    required this.todayMin,
+    required this.todayMax,
+    required this.week,
+  });
+}
+
+const _istanbulLat = 41.0082;
+const _istanbulLon = 28.9784;
+
+/// Ana sayfadaki hava durumu özeti — web'deki WeatherWidget'ın mobil karşılığı.
+/// Web konumu tarayıcı geolocation'ıyla çözüyor; mobilde bu paket hiç
+/// kullanılmadığından (bkz. weather_screen.dart'ın il/ilçe seçici deseni),
+/// burada da sabit İstanbul konumuna düşülüyor.
+class _WeatherHomeWidget extends StatefulWidget {
+  const _WeatherHomeWidget();
+
+  @override
+  State<_WeatherHomeWidget> createState() => _WeatherHomeWidgetState();
+}
+
+class _WeatherHomeWidgetState extends State<_WeatherHomeWidget> {
+  _WeatherSummary? _weather;
+  bool _error = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final uri = Uri.parse(
+        'https://api.open-meteo.com/v1/forecast?latitude=$_istanbulLat&longitude=$_istanbulLon&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=7&timezone=auto',
+      );
+      final res = await http.get(uri);
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      final current = data['current'] as Map<String, dynamic>;
+      final daily = data['daily'] as Map<String, dynamic>;
+      final dates = daily['time'] as List;
+      final week = List.generate(
+        dates.length,
+        (i) => _WeatherDay(
+          date: DateTime.parse(dates[i] as String),
+          weatherCode: (daily['weather_code'][i] as num).toInt(),
+          tempMin: (daily['temperature_2m_min'][i] as num).round(),
+          tempMax: (daily['temperature_2m_max'][i] as num).round(),
+        ),
+      );
+      if (!mounted) return;
+      setState(() => _weather = _WeatherSummary(
+            temperature: (current['temperature_2m'] as num).round(),
+            weatherCode: (current['weather_code'] as num).toInt(),
+            windSpeed: (current['wind_speed_10m'] as num).round(),
+            todayMin: week.first.tempMin,
+            todayMax: week.first.tempMax,
+            week: week,
+          ));
+    } catch (_) {
+      if (mounted) setState(() => _error = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.watch<LocaleStore>().t;
+    if (_error) return const SizedBox.shrink();
+    final weather = _weather;
+    if (weather == null) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        decoration: BoxDecoration(
+          color: AppColors.ink900,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.ink700),
+        ),
+        child: Row(
+          children: [
+            const SizedBox(
+              width: 10,
+              height: 10,
+              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.gold400),
+            ),
+            const SizedBox(width: 10),
+            Text(t('home.weatherWidget.loading'), style: const TextStyle(color: AppColors.silver500, fontSize: 13)),
+          ],
+        ),
+      );
+    }
+
+    final kind = _weatherKindFromCode(weather.weatherCode);
+    final showFrost = weather.todayMin <= 0;
+    final showHeat = weather.todayMax >= 33;
+    final showWind = weather.windSpeed >= 40;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WeatherScreen())),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.ink900,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.ink700),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(kind.emoji, style: const TextStyle(fontSize: 32)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${weather.temperature}°  ·  ${t('home.weatherWidget.conditions.${kind.conditionKey}')}',
+                        style: const TextStyle(color: AppColors.silver300, fontWeight: FontWeight.w700, fontSize: 15),
+                      ),
+                      Text(
+                        '${weather.todayMin}° / ${weather.todayMax}°',
+                        style: const TextStyle(color: AppColors.silver500, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right, color: AppColors.gold400, size: 20),
+              ],
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 64,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: weather.week.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 10),
+                itemBuilder: (context, i) {
+                  final day = weather.week[i];
+                  final dayKind = _weatherKindFromCode(day.weatherCode);
+                  return SizedBox(
+                    width: 42,
+                    child: Column(
+                      children: [
+                        Text(
+                          i == 0 ? t('home.weatherWidget.today') : _weekdayShort(day.date),
+                          style: const TextStyle(color: AppColors.silver500, fontSize: 10),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(dayKind.emoji, style: const TextStyle(fontSize: 16)),
+                        const SizedBox(height: 4),
+                        Text('${day.tempMax}°', style: const TextStyle(color: AppColors.silver300, fontSize: 10)),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+            if (showFrost || showHeat || showWind) ...[
+              const SizedBox(height: 10),
+              if (showFrost)
+                _WeatherWarning(
+                  icon: '❄️',
+                  title: t('home.weatherWidget.frostWarningTitle'),
+                  text: t('home.weatherWidget.frostWarningText'),
+                ),
+              if (showHeat)
+                _WeatherWarning(
+                  icon: '🔥',
+                  title: t('home.weatherWidget.heatWarningTitle'),
+                  text: t('home.weatherWidget.heatWarningText'),
+                ),
+              if (showWind)
+                _WeatherWarning(
+                  icon: '💨',
+                  title: t('home.weatherWidget.windWarningTitle'),
+                  text: t('home.weatherWidget.windWarningText'),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _weekdayShort(DateTime date) {
+  const labels = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+  return labels[date.weekday - 1];
+}
+
+class _WeatherWarning extends StatelessWidget {
+  final String icon;
+  final String title;
+  final String text;
+  const _WeatherWarning({required this.icon, required this.title, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(icon, style: const TextStyle(fontSize: 13)),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: '$title ', style: const TextStyle(color: AppColors.gold400, fontWeight: FontWeight.w600, fontSize: 11)),
+                  TextSpan(text: text, style: const TextStyle(color: AppColors.silver500, fontSize: 11)),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Ana sayfadaki ücret endeksi özeti — web'deki WageSummaryWidget'ın mobil
+/// karşılığı. Geolocation yok, dolayısıyla sadece "Türkiye Ortalaması" kartı
+/// gösteriliyor (web'deki yerel/il bazlı ikinci kart atlanıyor).
+class _WageSummaryHomeWidget extends StatefulWidget {
+  final void Function(int tabIndex) onNavigateTab;
+  const _WageSummaryHomeWidget({required this.onNavigateTab});
+
+  @override
+  State<_WageSummaryHomeWidget> createState() => _WageSummaryHomeWidgetState();
+}
+
+class _WageSummaryHomeWidgetState extends State<_WageSummaryHomeWidget> {
+  final _api = ApiClient();
+  List<Map<String, dynamic>> _items = [];
+  int _index = 0;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final raw = await _api.get('/wage-index/homepage-summary');
+      final items = ((raw as Map)['items'] as List).cast<Map<String, dynamic>>();
+      if (!mounted) return;
+      setState(() => _items = items);
+      if (items.length > 1) {
+        _timer = Timer.periodic(const Duration(milliseconds: 4500), (_) {
+          if (mounted) setState(() => _index = (_index + 1) % _items.length);
+        });
+      }
+    } catch (_) {
+      // sessizce geç — widget sadece veri varsa gösterilir
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.watch<LocaleStore>().t;
+    if (_items.isEmpty) return const SizedBox.shrink();
+    final item = _items[_index];
+    final label = tradeCategories.labelFor(item['tradeCategory'] as String);
+    final amount = (item['averageAmount'] as num).round();
+    final sampleSize = (item['sampleSize'] as num).toInt();
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () => widget.onNavigateTab(1),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.ink900,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.ink700),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              t('home.wageWidget.nationalTitle'),
+              style: const TextStyle(color: AppColors.silver500, fontSize: 11, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(label,
+                      style: const TextStyle(color: AppColors.silver300, fontSize: 14, fontWeight: FontWeight.w600),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis),
+                ),
+                Text('$amount ₺', style: const TextStyle(color: AppColors.gold400, fontSize: 17, fontWeight: FontWeight.w700)),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  t('home.wageWidget.sampleSizeNote', vars: {'count': '$sampleSize'}),
+                  style: const TextStyle(color: AppColors.silver500, fontSize: 11),
+                ),
+                if (_items.length > 1)
+                  Row(
+                    children: [
+                      for (var i = 0; i < _items.length; i++)
+                        Container(
+                          margin: const EdgeInsets.only(left: 3),
+                          width: 4,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: i == _index ? AppColors.gold400 : AppColors.ink700,
+                          ),
+                        ),
+                    ],
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Ana sayfadaki güven şeridi — web'deki 4 ilkelik ("Güven/Tecrübe/Teknoloji/
+/// Gelecek") şeritle aynı.
+class _TrustStrip extends StatelessWidget {
+  const _TrustStrip();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.watch<LocaleStore>().t;
+    final pillars = [
+      (Icons.shield_outlined, t('home.pillarTrust')),
+      (Icons.construction_outlined, t('home.pillarExperience')),
+      (Icons.settings_outlined, t('home.pillarTech')),
+      (Icons.rocket_launch_outlined, t('home.pillarFuture')),
+    ];
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 20,
+      runSpacing: 12,
+      children: pillars
+          .map(
+            (p) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 28,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppColors.gold500.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.gold500.withValues(alpha: 0.2)),
+                  ),
+                  child: Icon(p.$1, color: AppColors.gold500, size: 15),
+                ),
+                const SizedBox(width: 8),
+                Text(p.$2, style: const TextStyle(color: AppColors.gold500, fontWeight: FontWeight.w600, fontSize: 13)),
+              ],
+            ),
+          )
+          .toList(),
+    );
+  }
+}
+
+/// Misafir kullanıcıya gösterilen son kayıt çağrısı — web'deki final CTA
+/// bölümüyle aynı, yalnızca oturum açılmamışken gösterilir.
+class _GuestCta extends StatelessWidget {
+  const _GuestCta();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.watch<LocaleStore>().t;
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [AppColors.ink900, AppColors.ink950],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.gold500.withValues(alpha: 0.2)),
+      ),
+      child: Column(
+        children: [
+          Text(
+            t('home.ctaHeading'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.silver300, fontSize: 18, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            t('home.ctaDesc'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.silver500, fontSize: 13, height: 1.4),
+          ),
+          const SizedBox(height: 18),
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RegisterScreen())),
+            child: Text(t('home.ctaButton')),
+          ),
+        ],
+      ),
     );
   }
 }
