@@ -11,6 +11,8 @@ class CandidateDirectoryEntry {
   final String availabilityStatus;
   final int? expectedSalaryMin;
   final String? expectedSalaryPeriod;
+  final double? averageRating;
+  final int? reviewCount;
 
   const CandidateDirectoryEntry({
     required this.id,
@@ -25,6 +27,8 @@ class CandidateDirectoryEntry {
     this.availabilityStatus = 'AVAILABLE',
     this.expectedSalaryMin,
     this.expectedSalaryPeriod,
+    this.averageRating,
+    this.reviewCount,
   });
 
   factory CandidateDirectoryEntry.fromJson(Map<String, dynamic> json) => CandidateDirectoryEntry(
@@ -40,5 +44,7 @@ class CandidateDirectoryEntry {
         availabilityStatus: json['availabilityStatus'] as String? ?? 'AVAILABLE',
         expectedSalaryMin: json['expectedSalaryMin'] as int?,
         expectedSalaryPeriod: json['expectedSalaryPeriod'] as String?,
+        averageRating: (json['averageRating'] as num?)?.toDouble(),
+        reviewCount: json['reviewCount'] as int?,
       );
 }

@@ -5,6 +5,7 @@ import '../../core/auth_store.dart';
 import '../../core/locale_store.dart';
 import '../../models/application.dart';
 import '../../theme/app_theme.dart';
+import '../messages/message_thread_screen.dart';
 
 class JobApplicationsScreen extends StatefulWidget {
   final String jobId;
@@ -107,7 +108,20 @@ class _JobApplicationsScreenState extends State<JobApplicationsScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(app.applicantName, style: Theme.of(context).textTheme.titleMedium),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(
+                                      child: Text(app.applicantName, style: Theme.of(context).textTheme.titleMedium),
+                                    ),
+                                    TextButton(
+                                      onPressed: () => Navigator.of(context).push(
+                                        MaterialPageRoute(builder: (_) => MessageThreadScreen(applicationId: app.id)),
+                                      ),
+                                      child: Text(t('messages.title')),
+                                    ),
+                                  ],
+                                ),
                                 const SizedBox(height: 2),
                                 Text(t('jobs.status.${app.status}'),
                                     style: const TextStyle(color: AppColors.silver500, fontSize: 12)),

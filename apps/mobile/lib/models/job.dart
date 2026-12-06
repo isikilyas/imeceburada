@@ -17,6 +17,8 @@ class JobPosting {
   final String status;
   final String createdAt;
   final List<PortfolioItem> companyPortfolioItems;
+  final double? averageRating;
+  final int? reviewCount;
 
   const JobPosting({
     required this.id,
@@ -35,6 +37,8 @@ class JobPosting {
     required this.status,
     required this.createdAt,
     this.companyPortfolioItems = const [],
+    this.averageRating,
+    this.reviewCount,
   });
 
   factory JobPosting.fromJson(Map<String, dynamic> json) => JobPosting(
@@ -57,5 +61,7 @@ class JobPosting {
                 ?.map((e) => PortfolioItem.fromJson(e as Map<String, dynamic>))
                 .toList() ??
             const [],
+        averageRating: (json['averageRating'] as num?)?.toDouble(),
+        reviewCount: json['reviewCount'] as int?,
       );
 }

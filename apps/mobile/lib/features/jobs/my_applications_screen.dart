@@ -4,6 +4,7 @@ import '../../core/auth_store.dart';
 import '../../core/locale_store.dart';
 import '../../models/application.dart';
 import '../../theme/app_theme.dart';
+import '../messages/message_thread_screen.dart';
 import 'job_detail_screen.dart';
 
 class MyApplicationsScreen extends StatefulWidget {
@@ -63,6 +64,12 @@ class _MyApplicationsScreenState extends State<MyApplicationsScreen> {
                             subtitle: Text(
                               t('jobs.status.${app.status}'),
                               style: const TextStyle(color: AppColors.silver500),
+                            ),
+                            trailing: TextButton(
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute(builder: (_) => MessageThreadScreen(applicationId: app.id)),
+                              ),
+                              child: Text(t('messages.title')),
                             ),
                             onTap: () => Navigator.of(context).push(
                               MaterialPageRoute(builder: (_) => JobDetailScreen(id: app.jobId)),

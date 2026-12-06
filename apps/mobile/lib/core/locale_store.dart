@@ -12,8 +12,10 @@ import 'i18n/dictionaries/jobs.dart';
 import 'i18n/dictionaries/market_index.dart';
 import 'i18n/dictionaries/material_listings.dart';
 import 'i18n/dictionaries/membership.dart';
+import 'i18n/dictionaries/messages.dart';
 import 'i18n/dictionaries/portfolio.dart';
 import 'i18n/dictionaries/profile.dart';
+import 'i18n/dictionaries/reviews.dart';
 import 'i18n/dictionaries/search.dart';
 import 'i18n/dictionaries/site_radar.dart';
 import 'i18n/dictionaries/subcontractors.dart';
@@ -93,8 +95,10 @@ Map<String, Map<String, String>> _mergeDicts() {
     marketIndexDict,
     materialListingsDict,
     membershipDict,
+    messagesDict,
     portfolioDict,
     profileDict,
+    reviewsDict,
     searchDict,
     siteRadarDict,
     subcontractorsDict,

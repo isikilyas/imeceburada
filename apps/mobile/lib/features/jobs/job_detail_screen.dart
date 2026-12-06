@@ -9,6 +9,7 @@ import '../../theme/app_theme.dart';
 import '../auth/login_screen.dart';
 import '../../widgets/favorite_toggle_button.dart';
 import '../../widgets/share_button.dart';
+import '../../widgets/star_rating.dart';
 import '../../widgets/verified_badge.dart';
 
 class JobDetailScreen extends StatefulWidget {
@@ -141,6 +142,10 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                             if (job.companyVerified) const Padding(padding: EdgeInsets.only(left: 4), child: VerifiedBadge()),
                           ],
                         ),
+                        if (job.averageRating != null) ...[
+                          const SizedBox(height: 4),
+                          StarRating(averageRating: job.averageRating, reviewCount: job.reviewCount, fontSize: 13),
+                        ],
                         const SizedBox(height: 8),
                         Text(
                           '${job.city} · ${employmentTypes.labelFor(job.employmentType)}'

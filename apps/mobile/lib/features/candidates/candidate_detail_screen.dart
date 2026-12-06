@@ -8,6 +8,7 @@ import '../../models/candidate_directory.dart';
 import '../../theme/app_theme.dart';
 import '../../core/phone.dart';
 import '../../widgets/phone_call_button.dart';
+import '../../widgets/star_rating.dart';
 import '../../widgets/whatsapp_contact_button.dart';
 
 class CandidateDetailScreen extends StatefulWidget {
@@ -93,6 +94,10 @@ class _CandidateDetailScreenState extends State<CandidateDetailScreen> {
           t('candidates.detail.meta', vars: {'city': candidate.city, 'years': candidate.experienceYears.toString()}),
           style: const TextStyle(color: AppColors.silver500),
         ),
+        if (candidate.averageRating != null) ...[
+          const SizedBox(height: 4),
+          StarRating(averageRating: candidate.averageRating, reviewCount: candidate.reviewCount, fontSize: 13),
+        ],
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
