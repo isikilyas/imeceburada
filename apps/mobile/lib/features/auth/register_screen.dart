@@ -25,7 +25,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String _city = turkishProvinces.first;
   String _district = '';
   List<String> _supplyCategories = [];
-  List<String> _subcontractorTradeCategories = [tradeFields.first.branches.first.professions.first.value];
+  List<String> _subcontractorTradeCategories = [];
 
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();

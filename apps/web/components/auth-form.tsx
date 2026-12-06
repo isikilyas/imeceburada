@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { TRADE_FIELDS, TURKISH_PROVINCES, UserRole } from "@imeceburada/shared";
+import { TURKISH_PROVINCES, UserRole } from "@imeceburada/shared";
 import { useAuth } from "@/lib/auth-context";
 import { ApiError } from "@/lib/api-client";
 import { Field, inputClass, PasswordInput } from "@/components/form";
@@ -90,9 +90,7 @@ export function AuthForm({ defaultTab }: AuthFormProps) {
   const [fullName, setFullName] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [sector, setSector] = useState("");
-  const [tradeCategories, setTradeCategories] = useState<string[]>([
-    TRADE_FIELDS[0].branches[0].professions[0].value,
-  ]);
+  const [tradeCategories, setTradeCategories] = useState<string[]>([]);
   const [supplyCategories, setSupplyCategories] = useState<string[]>([]);
   const [description, setDescription] = useState("");
 
