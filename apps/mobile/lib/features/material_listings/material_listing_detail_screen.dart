@@ -11,6 +11,7 @@ import '../../widgets/email_contact_button.dart';
 import '../../widgets/favorite_toggle_button.dart';
 import '../../widgets/whatsapp_contact_button.dart';
 import '../../widgets/share_button.dart';
+import '../../widgets/verified_badge.dart';
 
 typedef _Translate = String Function(String key, {Map<String, String>? vars});
 
@@ -85,9 +86,17 @@ class _MaterialListingDetailScreenState extends State<MaterialListingDetailScree
       children: [
         Text(label, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 22)),
         const SizedBox(height: 4),
-        Text(
-          '${listing.supplierName} · ${listing.city}${listing.district != null ? ' / ${listing.district}' : ''}',
-          style: const TextStyle(color: AppColors.silver500),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                '${listing.supplierName} · ${listing.city}${listing.district != null ? ' / ${listing.district}' : ''}',
+                style: const TextStyle(color: AppColors.silver500),
+              ),
+            ),
+            if (listing.supplierVerified) const Padding(padding: EdgeInsets.only(left: 4), child: VerifiedBadge()),
+          ],
         ),
         const SizedBox(height: 8),
         Text(

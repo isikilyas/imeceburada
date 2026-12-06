@@ -11,6 +11,7 @@ import '../../widgets/app_dropdown.dart';
 import '../material_listings/material_listings_screen.dart';
 import '../weather/weather_screen.dart';
 import '../../widgets/supplier_spotlight.dart';
+import '../../widgets/wage_index_chart.dart';
 import '../auth/login_screen.dart';
 import 'submit_price_screen.dart';
 
@@ -237,6 +238,10 @@ class _MarketIndexScreenState extends State<MarketIndexScreen> {
                 style: const TextStyle(color: AppColors.silver500),
               ),
             ),
+          if (!_isLoading && _error == null && _points.length >= 2) ...[
+            WageIndexChart(points: _points, unitLabel: _points.first.unit != null ? '₺/${_points.first.unit}' : '₺'),
+            const SizedBox(height: 12),
+          ],
           ..._points.map((p) => _IndexCard(point: p, numberFormat: _numberFormat)),
         ],
       ),

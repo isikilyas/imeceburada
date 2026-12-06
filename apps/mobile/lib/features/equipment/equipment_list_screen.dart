@@ -7,6 +7,7 @@ import '../../models/equipment_listing.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_dropdown.dart';
 import '../../widgets/province_district_picker.dart';
+import '../../widgets/verified_badge.dart';
 import '../search/search_screen.dart';
 import 'equipment_detail_screen.dart';
 import 'new_equipment_screen.dart';
@@ -137,9 +138,21 @@ class _EquipmentListScreenState extends State<EquipmentListScreen> {
                   '${equipmentTypes.labelFor(listing.equipmentType)}${listing.capacity != null ? ' · ${listing.capacity}' : ''}',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                subtitle: Text(
-                  '${listing.ownerName} · ${listing.city}${listing.district != null ? ' / ${listing.district}' : ''}',
-                  style: const TextStyle(color: AppColors.silver500),
+                subtitle: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        listing.ownerName,
+                        style: const TextStyle(color: AppColors.silver500),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (listing.ownerVerified) const Padding(padding: EdgeInsets.only(left: 4), child: VerifiedBadge()),
+                    Text(
+                      ' · ${listing.city}${listing.district != null ? ' / ${listing.district}' : ''}',
+                      style: const TextStyle(color: AppColors.silver500),
+                    ),
+                  ],
                 ),
                 trailing: Text(
                   listing.dailyRate != null
