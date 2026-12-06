@@ -119,6 +119,9 @@ export const componentsDict: Record<Locale, Record<string, any>> = {
       contact: "WhatsApp ile İletişime Geç",
       unavailable: "Şu an müsait değil",
     },
+    emailContactButton: {
+      contact: "E-posta ile İletişime Geç",
+    },
     phoneCallButton: {
       call: "Beni Ara",
       unavailable: "Şu an müsait değil",
@@ -259,6 +262,9 @@ export const componentsDict: Record<Locale, Record<string, any>> = {
     whatsappContactButton: {
       contact: "Contact via WhatsApp",
       unavailable: "Not available right now",
+    },
+    emailContactButton: {
+      contact: "Contact via Email",
     },
     phoneCallButton: {
       call: "Call Me",
@@ -403,6 +409,9 @@ export const componentsDict: Record<Locale, Record<string, any>> = {
       contact: "Über WhatsApp kontaktieren",
       unavailable: "Momentan nicht verfügbar",
     },
+    emailContactButton: {
+      contact: "Per E-Mail kontaktieren",
+    },
     phoneCallButton: {
       call: "Anrufen",
       unavailable: "Momentan nicht verfügbar",
@@ -545,6 +554,9 @@ export const componentsDict: Record<Locale, Record<string, any>> = {
       contact: "Связаться через WhatsApp",
       unavailable: "Сейчас недоступно",
     },
+    emailContactButton: {
+      contact: "Связаться по эл. почте",
+    },
     phoneCallButton: {
       call: "Позвонить",
       unavailable: "Сейчас недоступно",
@@ -685,6 +697,9 @@ export const componentsDict: Record<Locale, Record<string, any>> = {
     whatsappContactButton: {
       contact: "تواصل عبر واتساب",
       unavailable: "غير متاح حاليًا",
+    },
+    emailContactButton: {
+      contact: "تواصل عبر البريد الإلكتروني",
     },
     phoneCallButton: {
       call: "اتصل بي",
@@ -829,6 +844,9 @@ export const componentsDict: Record<Locale, Record<string, any>> = {
       contact: "Contactar por WhatsApp",
       unavailable: "No disponible en este momento",
     },
+    emailContactButton: {
+      contact: "Contactar por Correo",
+    },
     phoneCallButton: {
       call: "Llamarme",
       unavailable: "No disponible en este momento",
@@ -972,6 +990,9 @@ export const componentsDict: Record<Locale, Record<string, any>> = {
     whatsappContactButton: {
       contact: "Contacter via WhatsApp",
       unavailable: "Actuellement indisponible",
+    },
+    emailContactButton: {
+      contact: "Contacter par E-mail",
     },
     phoneCallButton: {
       call: "Appelez-moi",

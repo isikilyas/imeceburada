@@ -13,6 +13,7 @@ import { FavoriteButton } from "@/components/favorite-button";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { StarRating } from "@/components/star-rating";
 import { DetailSkeleton } from "@/components/detail-skeleton";
+import { API_ORIGIN } from "@/lib/api-client";
 
 export function JobDetailClient() {
   const { id } = useParams<{ id: string }>();
@@ -116,6 +117,30 @@ export function JobDetailClient() {
       </div>
 
       <p className="mt-6 whitespace-pre-wrap text-silver-300">{job.description}</p>
+
+      {!!job.companyPortfolioItems?.length && (
+        <div className="mt-8">
+          <h2 className="mb-3 text-lg font-semibold text-silver-300">{t("portfolio.heading")}</h2>
+          <div className="space-y-4">
+            {job.companyPortfolioItems.map((item) => (
+              <div key={item.id}>
+                <p className="mb-2 text-sm font-medium text-silver-300">{item.title}</p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {item.photoUrls.map((url) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={url}
+                      src={`${API_ORIGIN}${url}`}
+                      alt={item.title}
+                      className="aspect-square w-full rounded-lg object-cover"
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="mt-8">
         {!authLoading && !user && (

@@ -8,6 +8,7 @@ import { apiFetch } from "@/lib/api-client";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { Field, selectClass } from "@/components/form";
 import { ProvinceDistrictSelect } from "@/components/province-district-select";
+import { ListingThumbnail } from "@/components/listing-thumbnail";
 
 export function SupplierSpotlight() {
   const { t } = useLocale();
@@ -75,7 +76,8 @@ export function SupplierSpotlight() {
               href={`/material-listings/${listing.id}`}
               className="w-56 shrink-0 rounded-xl bg-ink-900 p-4 transition hover:bg-ink-800"
             >
-              <p className="text-xs text-silver-500">{listing.supplierName}</p>
+              <ListingThumbnail photoUrl={listing.photoUrls[0]} icon="🧱" size={48} />
+              <p className="mt-2 text-xs text-silver-500">{listing.supplierName}</p>
               <h3 className="mt-1 font-medium text-silver-200">{label}</h3>
               <p className="mt-1 text-xs text-silver-500">
                 {listing.city}

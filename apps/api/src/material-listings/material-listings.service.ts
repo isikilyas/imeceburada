@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { unlink } from "fs/promises";
 import { join } from "path";
 import { PrismaService } from "../prisma/prisma.service";
@@ -11,6 +11,8 @@ import { getMaterialUnit } from "@imeceburada/shared";
 
 const supplierInclude = { supplier: true };
 
+export const MAX_MATERIAL_LISTING_PHOTOS = 4;
+
 interface ListingWithSupplier {
   id: string;
   supplierId: string;
@@ -19,11 +21,17 @@ interface ListingWithSupplier {
   city: string;
   district: string | null;
   price: number;
-  photoUrl: string | null;
+  photoUrls: string[];
   description: string;
   status: string;
   createdAt: Date;
-  supplier: { companyName: string; phone: string | null; phoneVisible: boolean; phoneVerifiedAt: Date | null };
+  supplier: {
+    companyName: string;
+    phone: string | null;
+    phoneVisible: boolean;
+    phoneVerifiedAt: Date | null;
+    companyEmail: string | null;
+  };
 }
 
 @Injectable()
@@ -124,32 +132,36 @@ export class MaterialListingsService {
     return { success: true };
   }
 
-  async setPhoto(user: RequestUser, id: string, filename: string) {
+  async addPhotos(user: RequestUser, id: string, filenames: string[]) {
     const supplierId = await this.getSupplierId(user);
     const listing = await this.prisma.materialListing.findUnique({ where: { id } });
     if (!listing) throw new NotFoundException("İlan bulunamadı");
     if (listing.supplierId !== supplierId) throw new ForbiddenException("Bu ilanı düzenleme yetkiniz yok");
+    if (listing.photoUrls.length + filenames.length > MAX_MATERIAL_LISTING_PHOTOS) {
+      throw new BadRequestException(`Bir ilana en fazla ${MAX_MATERIAL_LISTING_PHOTOS} görsel eklenebilir`);
+    }
 
-    if (listing.photoUrl) await unlink(join(process.cwd(), listing.photoUrl)).catch(() => undefined);
-    const photoUrl = `/uploads/materials/${filename}`;
+    const newUrls = filenames.map((filename) => `/uploads/materials/${filename}`);
     const updated = await this.prisma.materialListing.update({
       where: { id },
-      data: { photoUrl },
+      data: { photoUrls: [...listing.photoUrls, ...newUrls] },
       include: supplierInclude,
     });
     return this.toDto(updated);
   }
 
-  async removePhoto(user: RequestUser, id: string) {
+  async removePhoto(user: RequestUser, id: string, url: string) {
     const supplierId = await this.getSupplierId(user);
     const listing = await this.prisma.materialListing.findUnique({ where: { id } });
     if (!listing) throw new NotFoundException("İlan bulunamadı");
     if (listing.supplierId !== supplierId) throw new ForbiddenException("Bu ilanı düzenleme yetkiniz yok");
 
-    if (listing.photoUrl) await unlink(join(process.cwd(), listing.photoUrl)).catch(() => undefined);
+    if (listing.photoUrls.includes(url)) {
+      await unlink(join(process.cwd(), url)).catch(() => undefined);
+    }
     const updated = await this.prisma.materialListing.update({
       where: { id },
-      data: { photoUrl: null },
+      data: { photoUrls: listing.photoUrls.filter((u) => u !== url) },
       include: supplierInclude,
     });
     return this.toDto(updated);
@@ -160,13 +172,14 @@ export class MaterialListingsService {
     supplierId: listing.supplierId,
     supplierName: listing.supplier.companyName,
     supplierPhone: listing.supplier.phoneVisible ? listing.supplier.phone : null,
+    supplierEmail: listing.supplier.companyEmail,
     supplierVerified: !!listing.supplier.phoneVerifiedAt,
     materialType: listing.materialType,
     unit: listing.unit,
     city: listing.city,
     district: listing.district,
     price: listing.price,
-    photoUrl: listing.photoUrl,
+    photoUrls: listing.photoUrls,
     description: listing.description,
     status: listing.status,
     createdAt: listing.createdAt.toISOString(),

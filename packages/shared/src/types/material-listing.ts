@@ -5,13 +5,14 @@ export interface MaterialListingDto {
   supplierId: string;
   supplierName: string;
   supplierPhone?: string | null;
+  supplierEmail?: string | null;
   supplierVerified: boolean;
   materialType: string;
   unit: string;
   city: string;
   district?: string | null;
   price: number;
-  photoUrl?: string | null;
+  photoUrls: string[];
   description: string;
   status: MaterialListingStatus;
   createdAt: string;

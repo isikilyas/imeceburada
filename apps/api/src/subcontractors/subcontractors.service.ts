@@ -47,7 +47,7 @@ export class SubcontractorsService {
   async findOne(id: string) {
     const subcontractor = await this.prisma.subcontractorProfile.findUnique({
       where: { id },
-      include: { user: true },
+      include: { user: true, portfolioItems: { orderBy: { createdAt: "desc" } } },
     });
     if (!subcontractor || !subcontractor.isPublic || subcontractor.user.deactivatedAt) {
       throw new NotFoundException("Taşeron bulunamadı");
@@ -61,6 +61,12 @@ export class SubcontractorsService {
       tradeCategories: subcontractor.tradeCategories,
       description: subcontractor.description,
       phone: subcontractor.phoneVisible ? subcontractor.phone : null,
+      portfolioItems: subcontractor.portfolioItems.map((p) => ({
+        id: p.id,
+        title: p.title,
+        photoUrls: p.photoUrls,
+        createdAt: p.createdAt.toISOString(),
+      })),
     };
   }
 }

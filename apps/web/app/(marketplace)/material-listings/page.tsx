@@ -11,6 +11,7 @@ import { ProvinceDistrictSelect } from "@/components/province-district-select";
 import { ListingsTabs } from "@/components/listings-tabs";
 import { FavoriteButton } from "@/components/favorite-button";
 import { VerifiedBadge } from "@/components/verified-badge";
+import { ListingThumbnail } from "@/components/listing-thumbnail";
 import { ListSkeleton } from "@/components/list-skeleton";
 import { Pagination } from "@/components/pagination";
 import { useLocale } from "@/lib/i18n/locale-context";
@@ -85,14 +86,17 @@ export default function MaterialListingsPage() {
             className="block rounded-lg border border-ink-800 bg-ink-900 p-4 hover:border-gold-500"
           >
             <div className="flex items-start justify-between gap-4">
-              <div>
-                <h3 className="font-medium text-silver-200">
-                  {t(`enums.materialType.${listing.materialType}`)}
-                </h3>
-                <p className="flex items-center gap-1 text-sm text-silver-500">
-                  {listing.supplierName}
-                  {listing.supplierVerified && <VerifiedBadge />}
-                </p>
+              <div className="flex items-start gap-3">
+                <ListingThumbnail photoUrl={listing.photoUrls[0]} icon="🧱" size={56} />
+                <div>
+                  <h3 className="font-medium text-silver-200">
+                    {t(`enums.materialType.${listing.materialType}`)}
+                  </h3>
+                  <p className="flex items-center gap-1 text-sm text-silver-500">
+                    {listing.supplierName}
+                    {listing.supplierVerified && <VerifiedBadge />}
+                  </p>
+                </div>
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 <span className="rounded-full bg-ink-800 px-3 py-1 text-xs text-gold-400">

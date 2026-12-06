@@ -59,6 +59,8 @@ export const formComponentsDict: Record<Locale, Record<string, any>> = {
       remove: "Kaldır",
       hint: "JPEG, PNG veya WEBP · en fazla {{size}} MB",
       saved: "Kaydedildi ✓",
+      tooManyFiles: "En fazla {{max}} görsel seçebilirsin",
+      countHint: "{{count}}/{{max}} görsel",
     },
     searchBox: {
       placeholder: "İlan ara...",
@@ -136,6 +138,8 @@ export const formComponentsDict: Record<Locale, Record<string, any>> = {
       remove: "Remove",
       hint: "JPEG, PNG, or WEBP · max {{size}} MB",
       saved: "Saved ✓",
+      tooManyFiles: "You can select up to {{max}} photos",
+      countHint: "{{count}}/{{max}} photos",
     },
     searchBox: {
       placeholder: "Search listings...",
@@ -213,6 +217,8 @@ export const formComponentsDict: Record<Locale, Record<string, any>> = {
       remove: "Entfernen",
       hint: "JPEG, PNG oder WEBP · max. {{size}} MB",
       saved: "Gespeichert ✓",
+      tooManyFiles: "Du kannst maximal {{max}} Fotos auswählen",
+      countHint: "{{count}}/{{max}} Fotos",
     },
     searchBox: {
       placeholder: "Anzeigen durchsuchen...",
@@ -290,6 +296,8 @@ export const formComponentsDict: Record<Locale, Record<string, any>> = {
       remove: "Удалить",
       hint: "JPEG, PNG или WEBP · макс. {{size}} МБ",
       saved: "Сохранено ✓",
+      tooManyFiles: "Можно выбрать не более {{max}} фото",
+      countHint: "{{count}}/{{max}} фото",
     },
     searchBox: {
       placeholder: "Поиск объявлений...",
@@ -367,6 +375,8 @@ export const formComponentsDict: Record<Locale, Record<string, any>> = {
       remove: "إزالة",
       hint: "JPEG أو PNG أو WEBP · بحد أقصى {{size}} ميجابايت",
       saved: "تم الحفظ ✓",
+      tooManyFiles: "يمكنك اختيار {{max}} صورة كحد أقصى",
+      countHint: "{{count}}/{{max}} صورة",
     },
     searchBox: {
       placeholder: "ابحث عن الإعلانات...",
@@ -444,6 +454,8 @@ export const formComponentsDict: Record<Locale, Record<string, any>> = {
       remove: "Eliminar",
       hint: "JPEG, PNG o WEBP · máx. {{size}} MB",
       saved: "Guardado ✓",
+      tooManyFiles: "Puedes seleccionar hasta {{max}} fotos",
+      countHint: "{{count}}/{{max}} fotos",
     },
     searchBox: {
       placeholder: "Buscar anuncios...",
@@ -521,6 +533,8 @@ export const formComponentsDict: Record<Locale, Record<string, any>> = {
       remove: "Supprimer",
       hint: "JPEG, PNG ou WEBP · max. {{size}} Mo",
       saved: "Enregistré ✓",
+      tooManyFiles: "Vous pouvez sélectionner jusqu'à {{max}} photos",
+      countHint: "{{count}}/{{max}} photos",
     },
     searchBox: {
       placeholder: "Rechercher des annonces...",

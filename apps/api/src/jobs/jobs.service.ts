@@ -68,7 +68,7 @@ export class JobsService {
   async findOne(id: string) {
     const job = await this.prisma.jobPosting.findUnique({
       where: { id },
-      include: { company: { include: { user: true } } },
+      include: { company: { include: { user: true, portfolioItems: { orderBy: { createdAt: "desc" } } } } },
     });
     if (!job || job.company.user.deactivatedAt) throw new NotFoundException("İlan bulunamadı");
 
@@ -77,7 +77,17 @@ export class JobsService {
       _avg: { rating: true },
       _count: true,
     });
-    return { ...this.toDto(job), averageRating: reviewAggregate._avg.rating, reviewCount: reviewAggregate._count };
+    return {
+      ...this.toDto(job),
+      averageRating: reviewAggregate._avg.rating,
+      reviewCount: reviewAggregate._count,
+      companyPortfolioItems: job.company.portfolioItems.map((p) => ({
+        id: p.id,
+        title: p.title,
+        photoUrls: p.photoUrls,
+        createdAt: p.createdAt.toISOString(),
+      })),
+    };
   }
 
   /** Birden fazla firma için tek sorguda ortalama puan/yorum sayısı — arama sonuçlarında N+1 sorgu yapmamak için. */

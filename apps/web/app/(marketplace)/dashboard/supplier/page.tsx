@@ -10,7 +10,7 @@ import { ApiError } from "@/lib/api-client";
 import { Field, inputClass, selectClass } from "@/components/form";
 import { ProvinceDistrictSelect } from "@/components/province-district-select";
 import { CustomTermInput } from "@/components/custom-term-input";
-import { ListingPhotoUploader } from "@/components/listing-photo-uploader";
+import { MultiPhotoUploader } from "@/components/multi-photo-uploader";
 import { BetaBanner } from "@/components/beta-banner";
 import { FormSkeleton } from "@/components/form-skeleton";
 
@@ -110,9 +110,10 @@ export default function SupplierDashboardPage() {
                   )}
                 </div>
                 <div className="mt-3">
-                  <ListingPhotoUploader
-                    endpoint={`/material-listings/${listing.id}/photo`}
-                    photoUrl={listing.photoUrl}
+                  <MultiPhotoUploader
+                    endpoint={`/material-listings/${listing.id}/photos`}
+                    photoUrls={listing.photoUrls}
+                    max={4}
                     invalidateKey={["my-material-listings"]}
                   />
                 </div>
