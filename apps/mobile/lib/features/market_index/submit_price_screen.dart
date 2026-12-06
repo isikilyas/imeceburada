@@ -24,22 +24,47 @@ class SubmitPriceScreen extends StatefulWidget {
 class _SubmitPriceScreenState extends State<SubmitPriceScreen> {
   String _tradeCategory = tradeFields.first.branches.first.professions.first.value;
   String _materialType = materialTypes.first.value;
+  String _subjectType = 'INDIVIDUAL';
+  String _equipmentType = equipmentTypes.first.value;
   String _city = turkishProvinces.first;
   String _district = '';
   String _experienceLevel = 'MID';
   String _period = 'DAILY';
   String _submissionType = 'ACTUAL';
   final _amountController = TextEditingController();
+  final _teamSizeController = TextEditingController();
+  final _phoneController = TextEditingController();
 
   bool _isSubmitting = false;
   String? _error;
   bool _done = false;
+  bool _hasProfilePhone = true;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isLabor) _loadPhone();
+  }
+
+  Future<void> _loadPhone() async {
+    try {
+      final raw = await context.read<AuthStore>().authorizedGet('/users/me/profile');
+      final phone = (raw as Map<String, dynamic>)['phone'] as String?;
+      if (mounted) setState(() => _hasProfilePhone = phone != null && phone.isNotEmpty);
+    } catch (_) {
+      // Sessizce yoksay — telefon alanı en kötü ihtimalle gereksiz yere gösterilir.
+    }
+  }
 
   @override
   void dispose() {
     _amountController.dispose();
+    _teamSizeController.dispose();
+    _phoneController.dispose();
     super.dispose();
   }
+
+  bool get _needsPhone => widget.isLabor && !_hasProfilePhone;
 
   Future<void> _submit() async {
     setState(() {
@@ -50,15 +75,26 @@ class _SubmitPriceScreenState extends State<SubmitPriceScreen> {
     try {
       final amount = int.tryParse(_amountController.text.trim()) ?? 0;
       if (widget.isLabor) {
-        await context.read<AuthStore>().authorizedPost('/wage-index', body: {
-          'tradeCategory': _tradeCategory,
+        final body = <String, dynamic>{
+          'subjectType': _subjectType,
           'city': _city,
           if (_district.isNotEmpty) 'district': _district,
-          'experienceLevel': _experienceLevel,
           'amount': amount,
           'period': _period,
           'submissionType': _submissionType,
-        });
+          if (_needsPhone) 'phone': _phoneController.text.trim(),
+        };
+        if (_subjectType == 'EQUIPMENT') {
+          body['equipmentType'] = _equipmentType;
+        } else {
+          body['tradeCategory'] = _tradeCategory;
+          if (_subjectType == 'TEAM') {
+            final teamSize = int.tryParse(_teamSizeController.text.trim());
+            if (teamSize != null) body['teamSize'] = teamSize;
+          }
+          if (_subjectType == 'INDIVIDUAL') body['experienceLevel'] = _experienceLevel;
+        }
+        await context.read<AuthStore>().authorizedPost('/wage-index', body: body);
       } else {
         await context.read<AuthStore>().authorizedPost('/material-index', body: {
           'materialType': _materialType,
@@ -70,6 +106,8 @@ class _SubmitPriceScreenState extends State<SubmitPriceScreen> {
       }
       setState(() => _done = true);
       _amountController.clear();
+      _teamSizeController.clear();
+      _phoneController.clear();
     } on ApiException catch (e) {
       setState(() => _error = e.message);
     } catch (_) {
@@ -112,9 +150,23 @@ class _SubmitPriceScreenState extends State<SubmitPriceScreen> {
               style: const TextStyle(color: AppColors.silver400, fontSize: 12),
             ),
           ),
-          if (widget.isLabor)
-            TradeCategoryPicker(value: _tradeCategory, onChanged: (v) => setState(() => _tradeCategory = v))
-          else
+          if (widget.isLabor) ...[
+            AppDropdown(
+              label: t('marketIndex.submit.subjectTypeLabel'),
+              value: _subjectType,
+              options: wageSubjectTypes,
+              onChanged: (v) => setState(() => _subjectType = v),
+            ),
+            if (_subjectType == 'EQUIPMENT')
+              AppDropdown(
+                label: t('marketIndex.submit.equipmentTypeLabel'),
+                value: _equipmentType,
+                options: equipmentTypes,
+                onChanged: (v) => setState(() => _equipmentType = v),
+              )
+            else
+              TradeCategoryPicker(value: _tradeCategory, onChanged: (v) => setState(() => _tradeCategory = v)),
+          ] else
             AppDropdown(
               label: t('marketIndex.submit.materialLabel'),
               value: _materialType,
@@ -132,12 +184,29 @@ class _SubmitPriceScreenState extends State<SubmitPriceScreen> {
             onDistrictChanged: (v) => setState(() => _district = v),
           ),
           if (widget.isLabor) ...[
-            AppDropdown(
-              label: t('marketIndex.submit.experienceLabel'),
-              value: _experienceLevel,
-              options: experienceLevels,
-              onChanged: (v) => setState(() => _experienceLevel = v),
-            ),
+            if (_subjectType == 'INDIVIDUAL')
+              AppDropdown(
+                label: t('marketIndex.submit.experienceLabel'),
+                value: _experienceLevel,
+                options: experienceLevels,
+                onChanged: (v) => setState(() => _experienceLevel = v),
+              ),
+            if (_subjectType == 'TEAM')
+              TextField(
+                controller: _teamSizeController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(labelText: t('marketIndex.submit.teamSizeLabel')),
+              ),
+            if (_needsPhone)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: TextField(
+                  controller: _phoneController,
+                  keyboardType: TextInputType.phone,
+                  decoration: InputDecoration(labelText: t('marketIndex.submit.phoneLabel')),
+                ),
+              ),
+            const SizedBox(height: 12),
             AppDropdown(
               label: t('marketIndex.submit.periodLabel'),
               value: _period,

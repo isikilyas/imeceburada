@@ -746,6 +746,12 @@ const List<Option> priceSubmissionTypes = [
   Option('OFFER', 'Teklif / Beklenti'),
 ];
 
+const List<Option> wageSubjectTypes = [
+  Option('INDIVIDUAL', 'Kişi'),
+  Option('TEAM', 'Ekip'),
+  Option('EQUIPMENT', 'Ekipman'),
+];
+
 const List<Option> expectedRatePeriods = [
   Option('DAILY', 'Yevmiye'),
   Option('HOURLY', 'Saatlik'),
