@@ -7,6 +7,7 @@ import '../../models/job.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_dropdown.dart';
 import '../../widgets/province_district_picker.dart';
+import '../../widgets/star_rating.dart';
 import '../../widgets/verified_badge.dart';
 import '../equipment/equipment_list_screen.dart';
 import '../material_listings/material_listings_screen.dart';
@@ -138,20 +139,30 @@ class _JobsListScreenState extends State<JobsListScreen> {
               margin: const EdgeInsets.only(bottom: 10),
               child: ListTile(
                 title: Text(job.title, style: Theme.of(context).textTheme.titleMedium),
-                subtitle: Row(
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Flexible(
-                      child: Text(
-                        job.companyName,
-                        style: const TextStyle(color: AppColors.silver500),
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            job.companyName,
+                            style: const TextStyle(color: AppColors.silver500),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (job.companyVerified)
+                          const Padding(padding: EdgeInsets.only(left: 4), child: VerifiedBadge()),
+                        Text(
+                          ' · ${job.city}${job.district != null ? ' / ${job.district}' : ''}',
+                          style: const TextStyle(color: AppColors.silver500),
+                        ),
+                      ],
                     ),
-                    if (job.companyVerified) const Padding(padding: EdgeInsets.only(left: 4), child: VerifiedBadge()),
-                    Text(
-                      ' · ${job.city}${job.district != null ? ' / ${job.district}' : ''}',
-                      style: const TextStyle(color: AppColors.silver500),
-                    ),
+                    if (job.averageRating != null) ...[
+                      const SizedBox(height: 2),
+                      StarRating(averageRating: job.averageRating, reviewCount: job.reviewCount),
+                    ],
                   ],
                 ),
                 trailing: const Icon(Icons.chevron_right, color: AppColors.silver500),

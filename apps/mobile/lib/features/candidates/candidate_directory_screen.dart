@@ -9,6 +9,7 @@ import '../../models/candidate_directory.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_dropdown.dart';
 import '../../widgets/province_district_picker.dart';
+import '../../widgets/star_rating.dart';
 import 'candidate_detail_screen.dart';
 
 class CandidateDirectoryScreen extends StatefulWidget {
@@ -145,12 +146,21 @@ class _CandidateDirectoryScreenState extends State<CandidateDirectoryScreen> {
                     ),
                   ],
                 ),
-                subtitle: Text(
-                  t('candidates.directory.itemSubtitle', vars: {
-                    'location': '${c.city}${c.district != null ? ' / ${c.district}' : ''}',
-                    'years': c.experienceYears.toString(),
-                  }),
-                  style: const TextStyle(color: AppColors.silver500),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      t('candidates.directory.itemSubtitle', vars: {
+                        'location': '${c.city}${c.district != null ? ' / ${c.district}' : ''}',
+                        'years': c.experienceYears.toString(),
+                      }),
+                      style: const TextStyle(color: AppColors.silver500),
+                    ),
+                    if (c.averageRating != null) ...[
+                      const SizedBox(height: 2),
+                      StarRating(averageRating: c.averageRating, reviewCount: c.reviewCount),
+                    ],
+                  ],
                 ),
                 trailing: Text(
                   tradeCategories.labelFor(c.primaryTradeCategory ?? ''),
