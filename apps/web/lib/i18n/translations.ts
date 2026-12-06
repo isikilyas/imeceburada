@@ -10,6 +10,7 @@ import { accountPanelDict } from "./dictionaries/account-panel";
 import { messagesDict } from "./dictionaries/messages";
 import { reviewsDict } from "./dictionaries/reviews";
 import { costEstimatorDict } from "./dictionaries/cost-estimator";
+import { portfolioDict } from "./dictionaries/portfolio";
 
 const base = {
   tr: {
@@ -1586,6 +1587,7 @@ function mergeLocale<L extends keyof typeof base>(locale: L) {
     messages: messagesDict[locale],
     reviews: reviewsDict[locale],
     costEstimator: costEstimatorDict[locale],
+    portfolio: portfolioDict[locale],
   };
 }
 

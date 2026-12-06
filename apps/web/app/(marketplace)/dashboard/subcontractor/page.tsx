@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { FormSkeleton } from "@/components/form-skeleton";
 import { ListSkeleton } from "@/components/list-skeleton";
+import { PortfolioSection } from "@/components/portfolio-section";
 
 export default function SubcontractorDashboardPage() {
   const { user, isLoading: authLoading, authFetch } = useAuth();
@@ -23,6 +24,7 @@ export default function SubcontractorDashboardPage() {
     return <p className="text-silver-500">{t("dashboard.subcontractor.roleGuard")}</p>;
 
   return (
+    <div className="space-y-10">
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
       <section>
         <h1 className="mb-6 text-2xl font-semibold text-silver-300">
@@ -70,6 +72,9 @@ export default function SubcontractorDashboardPage() {
           {t("accountPanel.goToAccountLink")}
         </Link>
       </section>
+    </div>
+
+    <PortfolioSection maxItems={5} />
     </div>
   );
 }

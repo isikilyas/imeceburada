@@ -25,6 +25,7 @@ import { AddressesModule } from "./addresses/addresses.module";
 import { MessagesModule } from "./messages/messages.module";
 import { ReviewsModule } from "./reviews/reviews.module";
 import { CostEstimatorModule } from "./cost-estimator/cost-estimator.module";
+import { PortfolioModule } from "./portfolio/portfolio.module";
 
 @Module({
   imports: [
@@ -52,6 +53,7 @@ import { CostEstimatorModule } from "./cost-estimator/cost-estimator.module";
     MessagesModule,
     ReviewsModule,
     CostEstimatorModule,
+    PortfolioModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

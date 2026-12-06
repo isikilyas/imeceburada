@@ -7,9 +7,11 @@ import { apiFetch } from "@/lib/api-client";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { ShareButton } from "@/components/share-button";
 import { WhatsAppContactButton } from "@/components/whatsapp-contact-button";
+import { EmailContactButton } from "@/components/email-contact-button";
 import { FavoriteButton } from "@/components/favorite-button";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { DetailSkeleton } from "@/components/detail-skeleton";
+import { API_ORIGIN } from "@/lib/api-client";
 import { maskPhone } from "@/lib/phone";
 
 export function MaterialListingDetailClient() {
@@ -60,24 +62,44 @@ export function MaterialListingDetailClient() {
         {listing.supplierVerified && <VerifiedBadge />}
         <span>· {listing.city}</span>
       </p>
+      {listing.photoUrls.length > 0 && (
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {listing.photoUrls.map((url) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={url}
+              src={`${API_ORIGIN}${url}`}
+              alt={label}
+              className="aspect-square w-full rounded-lg object-cover"
+            />
+          ))}
+        </div>
+      )}
       <p className="mt-4 text-xl font-medium text-gold-400">
         {listing.price} ₺/{listing.unit}
       </p>
       <p className="mt-6 whitespace-pre-wrap text-silver-300">{listing.description}</p>
-      {listing.supplierPhone ? (
+      {listing.supplierPhone || listing.supplierEmail ? (
         <div className="mt-8 rounded-lg border border-gold-500/40 bg-ink-900 p-4">
           <p className="text-sm text-silver-500">İletişim</p>
-          <p className="mt-1 text-lg font-medium text-gold-400">{maskPhone(listing.supplierPhone)}</p>
-          <div className="mt-3">
-            <WhatsAppContactButton
-              phone={listing.supplierPhone}
-              message={`Merhaba, platformunuzdaki ${label} ilanınızı gördüm. Sipariş için müsait misiniz?`}
-            />
+          {listing.supplierPhone && (
+            <p className="mt-1 text-lg font-medium text-gold-400">{maskPhone(listing.supplierPhone)}</p>
+          )}
+          <div className="mt-3 flex flex-wrap gap-2">
+            {listing.supplierPhone && (
+              <WhatsAppContactButton
+                phone={listing.supplierPhone}
+                message={`Merhaba, platformunuzdaki ${label} ilanınızı gördüm. Sipariş için müsait misiniz?`}
+              />
+            )}
+            {listing.supplierEmail && (
+              <EmailContactButton email={listing.supplierEmail} subject={`${label} ilanı hakkında`} />
+            )}
           </div>
         </div>
       ) : (
         <p className="mt-8 text-sm text-silver-500">
-          Tedarikçi iletişim numarası paylaşmamış — şimdilik site dışından ulaşman gerekebilir.
+          Tedarikçi iletişim bilgisi paylaşmamış — şimdilik site dışından ulaşman gerekebilir.
         </p>
       )}
     </div>

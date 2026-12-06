@@ -21,6 +21,7 @@ export * from "./types/candidate-directory";
 export * from "./types/candidate-profile";
 export * from "./types/company-profile";
 export * from "./types/material-listing";
+export * from "./types/portfolio-item";
 export * from "./types/subcontractor-directory";
 export * from "./types/subcontractor-profile";
 export * from "./types/supplier-profile";

@@ -8,12 +8,12 @@ import {
   Patch,
   Post,
   Query,
-  UploadedFile,
+  UploadedFiles,
   UseGuards,
   UseInterceptors,
 } from "@nestjs/common";
-import { FileInterceptor } from "@nestjs/platform-express";
-import { MaterialListingsService } from "./material-listings.service";
+import { FilesInterceptor } from "@nestjs/platform-express";
+import { MaterialListingsService, MAX_MATERIAL_LISTING_PHOTOS } from "./material-listings.service";
 import { photoUploadOptions, finalizeUploadedImage } from "../common/photo-upload.util";
 import { CreateMaterialListingDto } from "./dto/create-material-listing.dto";
 import { UpdateMaterialListingDto } from "./dto/update-material-listing.dto";
@@ -69,17 +69,26 @@ export class MaterialListingsController {
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles("SUPPLIER")
-  @Post(":id/photo")
-  @UseInterceptors(FileInterceptor("photo", photoUploadOptions("materials")))
-  uploadPhoto(@CurrentUser() user: RequestUser, @Param("id") id: string, @UploadedFile() file: Express.Multer.File) {
-    if (!file) throw new BadRequestException("Dosya bulunamadı");
-    return this.materialListingsService.setPhoto(user, id, finalizeUploadedImage(file));
+  @Post(":id/photos")
+  @UseInterceptors(FilesInterceptor("photos", MAX_MATERIAL_LISTING_PHOTOS, photoUploadOptions("materials")))
+  uploadPhotos(
+    @CurrentUser() user: RequestUser,
+    @Param("id") id: string,
+    @UploadedFiles() files: Express.Multer.File[],
+  ) {
+    if (!files?.length) throw new BadRequestException("Dosya bulunamadı");
+    return this.materialListingsService.addPhotos(
+      user,
+      id,
+      files.map((file) => finalizeUploadedImage(file)),
+    );
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles("SUPPLIER")
-  @Delete(":id/photo")
-  removePhoto(@CurrentUser() user: RequestUser, @Param("id") id: string) {
-    return this.materialListingsService.removePhoto(user, id);
+  @Delete(":id/photos")
+  removePhoto(@CurrentUser() user: RequestUser, @Param("id") id: string, @Body("url") url: string) {
+    if (!url) throw new BadRequestException("Silinecek görsel belirtilmedi");
+    return this.materialListingsService.removePhoto(user, id, url);
   }
 }

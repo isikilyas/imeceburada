@@ -22,6 +22,7 @@ import { ProvinceDistrictSelect } from "@/components/province-district-select";
 import { TradeCategorySelect } from "@/components/trade-category-select";
 import { BetaBanner } from "@/components/beta-banner";
 import { FormSkeleton } from "@/components/form-skeleton";
+import { PortfolioSection } from "@/components/portfolio-section";
 
 export default function CompanyDashboardPage() {
   const { user, isLoading: authLoading, authFetch } = useAuth();
@@ -221,6 +222,8 @@ export default function CompanyDashboardPage() {
         </form>
       </section>
       </div>
+
+      <PortfolioSection maxItems={4} />
     </div>
   );
 }

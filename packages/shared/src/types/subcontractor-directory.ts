@@ -1,3 +1,5 @@
+import { PortfolioItemDto } from "./portfolio-item";
+
 export interface SubcontractorDirectoryEntryDto {
   id: string;
   companyName: string;
@@ -9,6 +11,7 @@ export interface SubcontractorDirectoryEntryDto {
 
 export interface SubcontractorDirectoryDetailDto extends SubcontractorDirectoryEntryDto {
   phone?: string | null;
+  portfolioItems: PortfolioItemDto[];
 }
 
 export interface SubcontractorDirectorySearchQuery {

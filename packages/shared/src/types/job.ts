@@ -1,4 +1,5 @@
 import { EmploymentType, JobStatus, ListingIntent } from "./enums";
+import { PortfolioItemDto } from "./portfolio-item";
 
 export interface JobPostingDto {
   id: string;
@@ -19,6 +20,8 @@ export interface JobPostingDto {
   createdAt: string;
   averageRating?: number | null;
   reviewCount?: number;
+  /** Sadece ilan detayında doldurulur (liste sorgusunda yok). */
+  companyPortfolioItems?: PortfolioItemDto[];
 }
 
 export interface CreateJobInput {

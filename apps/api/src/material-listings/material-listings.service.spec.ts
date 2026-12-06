@@ -11,7 +11,7 @@ describe("MaterialListingsService.toDto", () => {
     city: "Bursa",
     district: null,
     price: 220,
-    photoUrl: null,
+    photoUrls: [],
     description: "Açıklama",
     status: "AVAILABLE",
     createdAt: new Date("2026-01-01T00:00:00Z"),

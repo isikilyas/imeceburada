@@ -136,29 +136,29 @@ enum TaxonomyTermStatus {
 }
 
 model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
-  username     String?  @unique
+  id           String    @id @default(uuid())
+  email        String    @unique
+  username     String?   @unique
   passwordHash String
   role         UserRole
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
   lastLoginAt  DateTime?
 
   /// Şu an sadece ADMIN hesap panelinde kullanılıyor — diğer roller için
   /// unvan/meslek ve telefon bilgisi zaten kendi profil modellerinde ayrıca tutuluyor.
-  title        String?
-  phone        String?
-  photoUrl     String?
+  title    String?
+  phone    String?
+  photoUrl String?
 
   /// Girişte imzalanan JWT'lere gömülür — "tüm cihazlardan çıkış yap"
   /// tetiklendiğinde bir artırılır, bu da daha önce dağıtılmış tüm
   /// access/refresh token'ları (stateless oldukları için tek tek iptal
   /// edilemedikleri halde) geçersiz kılar.
-  tokenVersion Int      @default(0)
+  tokenVersion Int @default(0)
 
-  passwordResetTokenHash    String?
-  passwordResetExpiresAt    DateTime?
+  passwordResetTokenHash String?
+  passwordResetExpiresAt DateTime?
 
   /// Kullanıcının kendi isteğiyle hesabını geçici olarak dondurması —
   /// dolu olduğu sürece giriş dışındaki tüm oturumlu istekler reddedilir ve
@@ -168,9 +168,9 @@ model User {
 
   /// Oturum açıkken e-posta değiştirme akışı — yeni adrese doğrulama kodu
   /// gönderilir, kod onaylanana kadar `email` değişmez.
-  pendingEmail          String?
-  emailChangeCode       String?
-  emailChangeExpiresAt  DateTime?
+  pendingEmail         String?
+  emailChangeCode      String?
+  emailChangeExpiresAt DateTime?
 
   candidateProfile         CandidateProfile?
   companyProfile           CompanyProfile?
@@ -183,7 +183,7 @@ model User {
   siteRequestResponses     SiteRequestResponse[]
   favorites                Favorite[]
   submittedTaxonomyTerms   TaxonomyTerm[]            @relation("SubmittedTaxonomyTerms")
-  reviewedTaxonomyTerms    TaxonomyTerm[]             @relation("ReviewedTaxonomyTerms")
+  reviewedTaxonomyTerms    TaxonomyTerm[]            @relation("ReviewedTaxonomyTerms")
   addresses                Address[]
   sentMessages             Message[]
   authoredReviews          Review[]                  @relation("AuthoredReviews")
@@ -193,53 +193,53 @@ model User {
 }
 
 model CandidateProfile {
-  id                  String   @id @default(uuid())
-  userId              String   @unique
-  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  fullName            String
-  phone               String?
+  id                               String             @id @default(uuid())
+  userId                           String             @unique
+  user                             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName                         String
+  phone                            String?
   /// Telefon numarasının başka kullanıcılara (ilan detayı, dizin) gösterilip
   /// gösterilmeyeceği — varsayılan kapalı, kullanıcı kendi rızasıyla açar.
-  phoneVisible        Boolean  @default(false)
-  phoneVerifiedAt             DateTime?
-  phoneVerificationCode       String?
-  phoneVerificationExpiresAt  DateTime?
-  city                String
-  district            String?
+  phoneVisible                     Boolean            @default(false)
+  phoneVerifiedAt                  DateTime?
+  phoneVerificationCode            String?
+  phoneVerificationExpiresAt       DateTime?
+  city                             String
+  district                         String?
   /// Açık adres — sadece kullanıcının kendi Hesabım panelinde görünür,
   /// hiçbir dizin/ilan yanıtında başka kullanıcılara gösterilmez.
-  address             String?
+  address                          String?
   /// Hakkımda / kısa biyografi.
-  bio                 String?
-  experienceYears     Int      @default(0)
+  bio                              String?
+  experienceYears                  Int                @default(0)
   /// Maaş beklentisi (TL) — Hesabım panelinden girilir, firmaların başvuranın
   /// beklentisini görebilmesi için ilan sayfasında gösterilir.
-  expectedSalaryMin  Int?
-  expectedSalaryMax  Int?
+  expectedSalaryMin                Int?
+  expectedSalaryMax                Int?
   /// expectedSalaryMin'in hangi birime göre olduğu: DAILY/MONTHLY/PER_SQUARE_METER.
-  expectedSalaryPeriod String?
-  skills              String[] @default([])
-  workPreferences     String[] @default([])
-  primaryTradeCategory String?
+  expectedSalaryPeriod             String?
+  skills                           String[]           @default([])
+  workPreferences                  String[]           @default([])
+  primaryTradeCategory             String?
   /// Sadece primaryTradeCategory "HAFRIYAT_OPERATORU" iken anlamlı — uzman olunan hafriyat makineleri.
-  machineSpecialties  String[] @default([])
-  isPublic            Boolean  @default(false)
-  photoUrl            String?
-  photoVisible        Boolean  @default(true)
-  availabilityStatus  AvailabilityStatus @default(AVAILABLE)
+  machineSpecialties               String[]           @default([])
+  isPublic                         Boolean            @default(false)
+  photoUrl                         String?
+  photoVisible                     Boolean            @default(true)
+  availabilityStatus               AvailabilityStatus @default(AVAILABLE)
   /// Sadece availabilityStatus BUSY iken anlamlı — hangi tarihten itibaren müsait olunacağı.
-  availableFrom       DateTime?
+  availableFrom                    DateTime?
   /// Belge ve Yeterlilikler — kullanıcının kendi beyanı, belge yüklemesi/doğrulaması yok.
-  hasProfessionalQualificationCert Boolean @default(false)
-  hasMasterCraftsmanCert           Boolean @default(false)
-  hasOshCert                       Boolean @default(false)
+  hasProfessionalQualificationCert Boolean            @default(false)
+  hasMasterCraftsmanCert           Boolean            @default(false)
+  hasOshCert                       Boolean            @default(false)
   /// Hizmet verilen km yarıçapı — kullanıcının kendi beyanı, arama/eşleştirmede kullanılmaz
   /// (koordinat altyapısı yok, sadece profilde bilgi amaçlı gösterilir).
   serviceRadiusKm                  Int?
   /// Başvuru durumu değiştiğinde e-posta bildirimi alınsın mı — Hesabım > Bildirimler'den yönetilir.
-  notifyByEmail       Boolean  @default(true)
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  notifyByEmail                    Boolean            @default(true)
+  createdAt                        DateTime           @default(now())
+  updatedAt                        DateTime           @updatedAt
 
   applications  Application[]
   conversations Conversation[]
@@ -250,21 +250,21 @@ model CandidateProfile {
 }
 
 model CompanyProfile {
-  id          String   @id @default(uuid())
-  userId      String   @unique
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                   String             @id @default(uuid())
+  userId               String             @unique
+  user                 User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// Firma mı yoksa kendi evini/arsasını yaptıracak bireysel kullanıcı mı — varsayılan COMPANY (geriye dönük uyumluluk).
-  accountType CompanyAccountType @default(COMPANY)
-  companyName String
-  sector      String?
+  accountType          CompanyAccountType @default(COMPANY)
+  companyName          String
+  sector               String?
   /// Verebileceği azami maaş (aylık, TL) — Hesabım panelinden veya kayıt sırasında girilir,
   /// adaylara/taşeronlara karşı şeffaflık için firma profilinde gösterilir.
-  maxSalaryOffer Int?
-  city        String
-  district    String?
+  maxSalaryOffer       Int?
+  city                 String
+  district             String?
   /// Açık adres — sadece kullanıcının kendi Hesabım panelinde görünür.
-  address     String?
-  description String?
+  address              String?
+  description          String?
   authorizedPersonName String?
   taxOffice            String?
   taxNumber            String?
@@ -273,61 +273,6 @@ model CompanyProfile {
   /// Hesabın giriş e-postasından bağımsız, isteğe bağlı firma iletişim e-postası.
   companyEmail         String?
   logoUrl              String?
-
-  phone                       String?
-  /// Telefon numarasının başka kullanıcılara gösterilip gösterilmeyeceği —
-  /// varsayılan kapalı, kullanıcı kendi rızasıyla açar.
-  phoneVisible                Boolean   @default(false)
-  phoneVerifiedAt             DateTime?
-  phoneVerificationCode       String?
-  phoneVerificationExpiresAt  DateTime?
-
-  membershipStatus    MembershipStatus @default(NONE)
-  membershipExpiresAt DateTime?
-  /// Gerçek ödeme durumundan bağımsız hızlı erişim bayrağı — üyelik ACTIVE
-  /// olunca veya Erken Erişim/Beta döneminde true tutulur.
-  isPremium           Boolean          @default(false)
-  /// En son (aktif ya da geçmiş) planın önbelleği — abonelik geçmişi için
-  /// hâlâ MembershipSubscription sorgulanır, bu sadece hızlı gösterim içindir.
-  currentPlan         MembershipPlan?
-  /// İlanına yeni bir başvuru geldiğinde e-posta bildirimi alınsın mı — Hesabım > Bildirimler'den yönetilir.
-  notifyByEmail       Boolean          @default(true)
-  /// Belge ve Yeterlilikler — kullanıcının kendi beyanı, belge yüklemesi/doğrulaması yok.
-  hasActivityCertificate Boolean @default(false)
-
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  jobPostings   JobPosting[]
-  subscriptions MembershipSubscription[]
-  conversations Conversation[]
-
-  @@index([phone])
-  @@map("company_profiles")
-}
-
-/// Tedarikçi hesabı — CANDIDATE/COMPANY'den ayrı, üçüncü bir kayıt rolü.
-/// COMPANY gibi ücretli üyelik alır ama sadece inşaat malzemesi ilanı
-/// (MaterialListing) verebilir, iş ilanı açamaz.
-model SupplierProfile {
-  id          String   @id @default(uuid())
-  userId      String   @unique
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  companyName String
-  city        String
-  district    String?
-  /// Açık adres — sadece kullanıcının kendi Hesabım panelinde görünür.
-  address     String?
-  description String?
-  authorizedPersonName String?
-  taxOffice            String?
-  taxNumber            String?
-  mersisNumber         String?
-  website              String?
-  /// Hesabın giriş e-postasından bağımsız, isteğe bağlı firma iletişim e-postası.
-  companyEmail         String?
-  logoUrl              String?
-  supplyCategories String[]
 
   phone                      String?
   /// Telefon numarasının başka kullanıcılara gösterilip gösterilmeyeceği —
@@ -337,18 +282,74 @@ model SupplierProfile {
   phoneVerificationCode      String?
   phoneVerificationExpiresAt DateTime?
 
-  membershipStatus    MembershipStatus @default(NONE)
-  membershipExpiresAt DateTime?
+  membershipStatus       MembershipStatus @default(NONE)
+  membershipExpiresAt    DateTime?
   /// Gerçek ödeme durumundan bağımsız hızlı erişim bayrağı — üyelik ACTIVE
   /// olunca veya Erken Erişim/Beta döneminde true tutulur.
-  isPremium           Boolean          @default(false)
+  isPremium              Boolean          @default(false)
   /// En son (aktif ya da geçmiş) planın önbelleği — abonelik geçmişi için
   /// hâlâ MembershipSubscription sorgulanır, bu sadece hızlı gösterim içindir.
-  currentPlan         MembershipPlan?
+  currentPlan            MembershipPlan?
+  /// İlanına yeni bir başvuru geldiğinde e-posta bildirimi alınsın mı — Hesabım > Bildirimler'den yönetilir.
+  notifyByEmail          Boolean          @default(true)
   /// Belge ve Yeterlilikler — kullanıcının kendi beyanı, belge yüklemesi/doğrulaması yok.
-  hasActivityCertificate Boolean @default(false)
+  hasActivityCertificate Boolean          @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  jobPostings    JobPosting[]
+  subscriptions  MembershipSubscription[]
+  conversations  Conversation[]
+  portfolioItems PortfolioItem[]
+
+  @@index([phone])
+  @@map("company_profiles")
+}
+
+/// Tedarikçi hesabı — CANDIDATE/COMPANY'den ayrı, üçüncü bir kayıt rolü.
+/// COMPANY gibi ücretli üyelik alır ama sadece inşaat malzemesi ilanı
+/// (MaterialListing) verebilir, iş ilanı açamaz.
+model SupplierProfile {
+  id                   String   @id @default(uuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName          String
+  city                 String
+  district             String?
+  /// Açık adres — sadece kullanıcının kendi Hesabım panelinde görünür.
+  address              String?
+  description          String?
+  authorizedPersonName String?
+  taxOffice            String?
+  taxNumber            String?
+  mersisNumber         String?
+  website              String?
+  /// Hesabın giriş e-postasından bağımsız, isteğe bağlı firma iletişim e-postası.
+  companyEmail         String?
+  logoUrl              String?
+  supplyCategories     String[]
+
+  phone                      String?
+  /// Telefon numarasının başka kullanıcılara gösterilip gösterilmeyeceği —
+  /// varsayılan kapalı, kullanıcı kendi rızasıyla açar.
+  phoneVisible               Boolean   @default(false)
+  phoneVerifiedAt            DateTime?
+  phoneVerificationCode      String?
+  phoneVerificationExpiresAt DateTime?
+
+  membershipStatus       MembershipStatus @default(NONE)
+  membershipExpiresAt    DateTime?
+  /// Gerçek ödeme durumundan bağımsız hızlı erişim bayrağı — üyelik ACTIVE
+  /// olunca veya Erken Erişim/Beta döneminde true tutulur.
+  isPremium              Boolean          @default(false)
+  /// En son (aktif ya da geçmiş) planın önbelleği — abonelik geçmişi için
+  /// hâlâ MembershipSubscription sorgulanır, bu sadece hızlı gösterim içindir.
+  currentPlan            MembershipPlan?
+  /// Belge ve Yeterlilikler — kullanıcının kendi beyanı, belge yüklemesi/doğrulaması yok.
+  hasActivityCertificate Boolean          @default(false)
   /// Hizmet verilen km yarıçapı — kullanıcının kendi beyanı, arama/eşleştirmede kullanılmaz.
-  serviceRadiusKm         Int?
+  serviceRadiusKm        Int?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -365,25 +366,25 @@ model SupplierProfile {
 /// firmaları temsil eder (örn. "kalıpçı taşeron firması"). COMPANY gibi
 /// ücretli üyelik alır, dizin üzerinden diğer şirketler tarafından aranabilir.
 model SubcontractorProfile {
-  id                    String   @id @default(uuid())
-  userId                String   @unique
-  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  companyName           String
-  city                  String
-  district              String?
+  id                   String   @id @default(uuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName          String
+  city                 String
+  district             String?
   /// Açık adres — sadece kullanıcının kendi Hesabım panelinde görünür.
-  address               String?
-  tradeCategories       String[]
-  description           String?
-  authorizedPersonName  String?
-  taxOffice             String?
-  taxNumber             String?
-  mersisNumber          String?
-  website               String?
+  address              String?
+  tradeCategories      String[]
+  description          String?
+  authorizedPersonName String?
+  taxOffice            String?
+  taxNumber            String?
+  mersisNumber         String?
+  website              String?
   /// Hesabın giriş e-postasından bağımsız, isteğe bağlı firma iletişim e-postası.
-  companyEmail          String?
-  logoUrl               String?
-  isPublic              Boolean  @default(true)
+  companyEmail         String?
+  logoUrl              String?
+  isPublic             Boolean  @default(true)
 
   phone                      String?
   /// Telefon numarasının başka kullanıcılara gösterilip gösterilmeyeceği —
@@ -393,27 +394,28 @@ model SubcontractorProfile {
   phoneVerificationCode      String?
   phoneVerificationExpiresAt DateTime?
 
-  membershipStatus    MembershipStatus @default(NONE)
-  membershipExpiresAt DateTime?
+  membershipStatus       MembershipStatus @default(NONE)
+  membershipExpiresAt    DateTime?
   /// Gerçek ödeme durumundan bağımsız hızlı erişim bayrağı — üyelik ACTIVE
   /// olunca veya Erken Erişim/Beta döneminde true tutulur.
-  isPremium           Boolean          @default(false)
+  isPremium              Boolean          @default(false)
   /// En son (aktif ya da geçmiş) planın önbelleği — abonelik geçmişi için
   /// hâlâ MembershipSubscription sorgulanır, bu sadece hızlı gösterim içindir.
-  currentPlan         MembershipPlan?
+  currentPlan            MembershipPlan?
   /// Belge ve Yeterlilikler — kullanıcının kendi beyanı, belge yüklemesi/doğrulaması yok.
-  hasActivityCertificate Boolean @default(false)
+  hasActivityCertificate Boolean          @default(false)
   /// Hizmet verilen km yarıçapı — kullanıcının kendi beyanı, arama/eşleştirmede kullanılmaz.
-  serviceRadiusKm         Int?
+  serviceRadiusKm        Int?
   /// Başvuru durumu değiştiğinde e-posta bildirimi alınsın mı — Hesabım > Bildirimler'den yönetilir.
-  notifyByEmail       Boolean  @default(true)
+  notifyByEmail          Boolean          @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  subscriptions MembershipSubscription[]
-  applications  Application[]
-  conversations Conversation[]
+  subscriptions  MembershipSubscription[]
+  applications   Application[]
+  conversations  Conversation[]
+  portfolioItems PortfolioItem[]
 
   @@index([isPublic, city, district])
   @@index([phone])
@@ -429,7 +431,8 @@ model MaterialListing {
   city         String
   district     String?
   price        Int
-  photoUrl     String?
+  /// En fazla 4 görsel — ilk eleman kapak/liste kartlarında kullanılır.
+  photoUrls    String[]              @default([])
   description  String
   status       MaterialListingStatus @default(AVAILABLE)
   createdAt    DateTime              @default(now())
@@ -437,6 +440,27 @@ model MaterialListing {
 
   @@index([materialType, city, status])
   @@map("material_listings")
+}
+
+/// Firma ya da taşeronun daha önce yaptığı işleri isim + görsellerle
+/// sergilediği referans proje kartı — companyId/subcontractorId'den TAM
+/// OLARAK biri dolu olmalı (uygulama katmanında denetlenir, bkz.
+/// MembershipSubscription'daki aynı desen).
+model PortfolioItem {
+  id              String                @id @default(uuid())
+  companyId       String?
+  company         CompanyProfile?       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  subcontractorId String?
+  subcontractor   SubcontractorProfile? @relation(fields: [subcontractorId], references: [id], onDelete: Cascade)
+  title           String
+  /// En fazla 4 görsel.
+  photoUrls       String[]              @default([])
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  @@index([companyId])
+  @@index([subcontractorId])
+  @@map("portfolio_items")
 }
 
 /// companyId, supplierId veya subcontractorId'den TAM OLARAK biri dolu olmalı
@@ -452,7 +476,7 @@ model MembershipSubscription {
   plan            MembershipPlan
   status          MembershipStatus      @default(PENDING)
 
-  iyzicoPricingPlanReferenceCode String?
+  iyzicoPricingPlanReferenceCode  String?
   iyzicoSubscriptionReferenceCode String?
   checkoutToken                   String?
 
@@ -514,22 +538,22 @@ model JobPosting {
 /// belirlenir (PERSONNEL/TEAM → aday, SUBCONTRACTOR/SUB_SUBCONTRACTOR/
 /// SPECIALIST_FIRM/SERVICE → taşeron firma) — bkz. ApplicationsService.
 model Application {
-  id              String            @id @default(uuid())
+  id              String                @id @default(uuid())
   jobId           String
-  job             JobPosting        @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  job             JobPosting            @relation(fields: [jobId], references: [id], onDelete: Cascade)
   candidateId     String?
-  candidate       CandidateProfile? @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  candidate       CandidateProfile?     @relation(fields: [candidateId], references: [id], onDelete: Cascade)
   subcontractorId String?
   subcontractor   SubcontractorProfile? @relation(fields: [subcontractorId], references: [id], onDelete: Cascade)
-  message     String?
-  status      ApplicationStatus @default(PENDING)
+  message         String?
+  status          ApplicationStatus     @default(PENDING)
   /// Adayın başvuru sırasında belirttiği beklenen ücret (aylık, TL) — isteğe bağlı.
-  expectedWage Int?
+  expectedWage    Int?
   /// Firmanın bu başvuruya özel teklif ettiği ücret (aylık, TL) — isteğe bağlı, ilanın
   /// salaryMin/salaryMax aralığından farklı, adaya özel bir tekliftir.
-  offeredWage  Int?
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
+  offeredWage     Int?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
 
   conversation Conversation?
   reviews      Review[]
@@ -568,19 +592,19 @@ model Review {
 /// alternatif/tamamlayıcı bir iletişim kanalıdır. İlk mesaj gönderildiğinde
 /// gerektiğinde otomatik oluşturulur, ayrı bir "sohbet başlat" adımı yoktur.
 model Conversation {
-  id            String   @id @default(uuid())
-  applicationId String   @unique
-  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  id              String                @id @default(uuid())
+  applicationId   String                @unique
+  application     Application           @relation(fields: [applicationId], references: [id], onDelete: Cascade)
   /// Sorgu kolaylığı için Application üzerinden değil doğrudan tutulur.
   /// Application gibi ikisinden tam olarak biri dolu olmalıdır.
-  candidateId   String?
-  candidate     CandidateProfile? @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  candidateId     String?
+  candidate       CandidateProfile?     @relation(fields: [candidateId], references: [id], onDelete: Cascade)
   subcontractorId String?
   subcontractor   SubcontractorProfile? @relation(fields: [subcontractorId], references: [id], onDelete: Cascade)
-  companyId     String
-  company       CompanyProfile @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  companyId       String
+  company         CompanyProfile        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
 
   messages Message[]
 
@@ -605,9 +629,9 @@ model Message {
 }
 
 model WageSubmission {
-  id              String          @id @default(uuid())
+  id              String              @id @default(uuid())
   /// Varsayılan INDIVIDUAL (tek kişi ücreti) — mevcut tüm eski kayıtlar bu türdendir.
-  subjectType     WageSubjectType @default(INDIVIDUAL)
+  subjectType     WageSubjectType     @default(INDIVIDUAL)
   /// INDIVIDUAL ve TEAM için zorunlu (hangi meslek/branş); EQUIPMENT'ta null,
   /// onun yerine equipmentType kullanılır.
   tradeCategory   String?
@@ -623,7 +647,7 @@ model WageSubmission {
   period          WagePeriod
   submissionType  PriceSubmissionType @default(ACTUAL)
   submittedById   String
-  submittedBy     User            @relation(fields: [submittedById], references: [id], onDelete: Cascade)
+  submittedBy     User                @relation(fields: [submittedById], references: [id], onDelete: Cascade)
   /// Gönderenin telefonu — profilinde kayıtlıysa oradan, yoksa gönderim anında
   /// formda istenir. Piyasayı yanıltacak tekrar girişleri önlemek için
   /// (phone, subjectType, tradeCategory, equipmentType, city, experienceLevel,
@@ -634,7 +658,7 @@ model WageSubmission {
   phone           String
   /// "YYYY-MM" — gönderim anındaki ay, eşsizlik kısıtının ay bazlı çalışması için.
   submissionMonth String
-  createdAt       DateTime        @default(now())
+  createdAt       DateTime            @default(now())
 
   @@unique([phone, subjectType, tradeCategory, equipmentType, city, experienceLevel, submissionMonth], name: "wage_submissions_dedup_key", map: "wage_submissions_dedup_key")
   @@index([tradeCategory, city, createdAt])
@@ -642,21 +666,21 @@ model WageSubmission {
 }
 
 model MaterialPriceSubmission {
-  id            String   @id @default(uuid())
-  materialType  String
-  unit          String
-  city          String
-  district      String?
-  amount        Int
-  submissionType PriceSubmissionType @default(ACTUAL)
-  submittedById String
-  submittedBy   User     @relation(fields: [submittedById], references: [id], onDelete: Cascade)
+  id              String              @id @default(uuid())
+  materialType    String
+  unit            String
+  city            String
+  district        String?
+  amount          Int
+  submissionType  PriceSubmissionType @default(ACTUAL)
+  submittedById   String
+  submittedBy     User                @relation(fields: [submittedById], references: [id], onDelete: Cascade)
   /// Gönderenin kayıt telefonu — piyasayı yanıltacak tekrar girişleri önlemek
   /// için (phone, materialType, city, submissionMonth) eşsiz olmalı.
-  phone         String
+  phone           String
   /// "YYYY-MM" — gönderim anındaki ay, eşsizlik kısıtının ay bazlı çalışması için.
   submissionMonth String
-  createdAt     DateTime @default(now())
+  createdAt       DateTime            @default(now())
 
   @@unique([phone, materialType, city, submissionMonth])
   @@index([materialType, city, createdAt])
@@ -728,23 +752,23 @@ model EquipmentListing {
 }
 
 model SiteRequest {
-  id            String            @id @default(uuid())
-  createdById   String
-  createdBy     User              @relation(fields: [createdById], references: [id], onDelete: Cascade)
-  requestType   SiteRequestType
-  tradeCategory String?
-  equipmentType String?
+  id               String            @id @default(uuid())
+  createdById      String
+  createdBy        User              @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  requestType      SiteRequestType
+  tradeCategory    String?
+  equipmentType    String?
   materialCategory String?
-  title         String
-  description   String
-  city          String
-  district      String?
-  latitude      Float
-  longitude     Float
-  neededCount   Int               @default(1)
-  neededBy      DateTime?
-  status        SiteRequestStatus @default(OPEN)
-  createdAt     DateTime          @default(now())
+  title            String
+  description      String
+  city             String
+  district         String?
+  latitude         Float
+  longitude        Float
+  neededCount      Int               @default(1)
+  neededBy         DateTime?
+  status           SiteRequestStatus @default(OPEN)
+  createdAt        DateTime          @default(now())
 
   responses SiteRequestResponse[]
 
@@ -753,14 +777,14 @@ model SiteRequest {
 }
 
 model SiteRequestResponse {
-  id            String                     @id @default(uuid())
+  id            String                    @id @default(uuid())
   siteRequestId String
-  siteRequest   SiteRequest                @relation(fields: [siteRequestId], references: [id], onDelete: Cascade)
+  siteRequest   SiteRequest               @relation(fields: [siteRequestId], references: [id], onDelete: Cascade)
   responderId   String
-  responder     User                       @relation(fields: [responderId], references: [id], onDelete: Cascade)
+  responder     User                      @relation(fields: [responderId], references: [id], onDelete: Cascade)
   message       String?
-  status        SiteRequestResponseStatus  @default(PENDING)
-  createdAt     DateTime                   @default(now())
+  status        SiteRequestResponseStatus @default(PENDING)
+  createdAt     DateTime                  @default(now())
 
   @@unique([siteRequestId, responderId])
   @@map("site_request_responses")
@@ -780,9 +804,9 @@ model TaxonomyTerm {
   status          TaxonomyTermStatus @default(PENDING)
 
   submittedByUserId String?
-  submittedBy       User?   @relation("SubmittedTaxonomyTerms", fields: [submittedByUserId], references: [id], onDelete: SetNull)
+  submittedBy       User?     @relation("SubmittedTaxonomyTerms", fields: [submittedByUserId], references: [id], onDelete: SetNull)
   reviewedByUserId  String?
-  reviewedBy        User?   @relation("ReviewedTaxonomyTerms", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+  reviewedBy        User?     @relation("ReviewedTaxonomyTerms", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
   reviewedAt        DateTime?
 
   createdAt DateTime @default(now())
@@ -791,4 +815,3 @@ model TaxonomyTerm {
   @@index([type, status])
   @@map("taxonomy_terms")
 }
-

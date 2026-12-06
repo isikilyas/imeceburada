@@ -9,6 +9,7 @@ import { ShareButton } from "@/components/share-button";
 import { WhatsAppContactButton } from "@/components/whatsapp-contact-button";
 import { PhoneCallButton } from "@/components/phone-call-button";
 import { DetailSkeleton } from "@/components/detail-skeleton";
+import { API_ORIGIN } from "@/lib/api-client";
 
 export default function SubcontractorDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -62,6 +63,30 @@ export default function SubcontractorDetailPage() {
 
       {subcontractor.description && (
         <p className="mt-4 text-sm text-silver-400">{subcontractor.description}</p>
+      )}
+
+      {subcontractor.portfolioItems.length > 0 && (
+        <div className="mt-8">
+          <h2 className="mb-3 text-lg font-semibold text-silver-300">{t("portfolio.heading")}</h2>
+          <div className="space-y-4">
+            {subcontractor.portfolioItems.map((item) => (
+              <div key={item.id}>
+                <p className="mb-2 text-sm font-medium text-silver-300">{item.title}</p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {item.photoUrls.map((url) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={url}
+                      src={`${API_ORIGIN}${url}`}
+                      alt={item.title}
+                      className="aspect-square w-full rounded-lg object-cover"
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       )}
     </div>
   );
