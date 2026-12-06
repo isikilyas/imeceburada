@@ -1,7 +1,7 @@
 name: imeceburada
 description: İmece Burada - İnşaat sektörüne özel iş ilanları ve canlı piyasa endeksi
 publish_to: "none"
-version: 1.0.10+14
+version: 1.0.11+15
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
