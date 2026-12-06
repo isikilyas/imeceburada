@@ -1,9 +1,11 @@
 import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { unlink } from "fs/promises";
 import { join } from "path";
+import { EQUIPMENT_TYPES } from "@imeceburada/shared";
 import { PrismaService } from "../prisma/prisma.service";
 import { TaxonomyService } from "../taxonomy/taxonomy.service";
 import { RequestUser } from "../auth/types/request-user";
+import { FUZZY_SEARCH_POOL_SIZE, rankByFuzzyMatch } from "../common/fuzzy-search.util";
 import { CreateEquipmentDto } from "./dto/create-equipment.dto";
 import { UpdateEquipmentDto } from "./dto/update-equipment.dto";
 import { SearchEquipmentDto } from "./dto/search-equipment.dto";
@@ -11,6 +13,9 @@ import { SearchEquipmentDto } from "./dto/search-equipment.dto";
 const ownerInclude = {
   owner: { include: { candidateProfile: true, companyProfile: true } },
 };
+
+/** equipmentType DB'de "MINI_EKSKAVATOR" gibi bir kod olarak tutulur — yakın arama için okunabilir etikete çevrilir. */
+const equipmentTypeLabelByValue = new Map(EQUIPMENT_TYPES.map((t) => [t.value, t.label]));
 
 interface EquipmentWithOwner {
   id: string;
@@ -49,17 +54,20 @@ export class EquipmentService {
   async search(query: SearchEquipmentDto) {
     const page = query.page ?? 1;
     const pageSize = query.pageSize ?? 20;
-    const where = {
+    const baseWhere = {
       status: "AVAILABLE" as const,
       owner: { deactivatedAt: null },
       ...(query.equipmentType ? { equipmentType: query.equipmentType } : {}),
       ...(query.city ? { city: query.city } : {}),
       ...(query.district ? { district: query.district } : {}),
       ...(query.listingType ? { listingType: query.listingType } : {}),
+    };
+    const where = {
+      ...baseWhere,
       ...(query.q ? { description: { contains: query.q, mode: "insensitive" as const } } : {}),
     };
 
-    const [items, total] = await Promise.all([
+    let [items, total] = await Promise.all([
       this.prisma.equipmentListing.findMany({
         where,
         include: ownerInclude,
@@ -69,8 +77,26 @@ export class EquipmentService {
       }),
       this.prisma.equipmentListing.count({ where }),
     ]);
+    let resultPage = page;
 
-    return { items: items.map(this.toDto), total, page, pageSize };
+    if (items.length === 0 && query.q) {
+      const pool = await this.prisma.equipmentListing.findMany({
+        where: baseWhere,
+        include: ownerInclude,
+        orderBy: { createdAt: "desc" },
+        take: FUZZY_SEARCH_POOL_SIZE,
+      });
+      items = rankByFuzzyMatch(
+        query.q,
+        pool,
+        (listing) => `${equipmentTypeLabelByValue.get(listing.equipmentType) ?? listing.equipmentType} ${listing.description}`,
+        pageSize,
+      );
+      total = items.length;
+      resultPage = 1;
+    }
+
+    return { items: items.map(this.toDto), total, page: resultPage, pageSize };
   }
 
   async findOne(id: string) {

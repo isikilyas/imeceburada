@@ -4,12 +4,16 @@ import { join } from "path";
 import { PrismaService } from "../prisma/prisma.service";
 import { TaxonomyService } from "../taxonomy/taxonomy.service";
 import { RequestUser } from "../auth/types/request-user";
+import { FUZZY_SEARCH_POOL_SIZE, rankByFuzzyMatch } from "../common/fuzzy-search.util";
 import { CreateMaterialListingDto } from "./dto/create-material-listing.dto";
 import { UpdateMaterialListingDto } from "./dto/update-material-listing.dto";
 import { SearchMaterialListingsDto } from "./dto/search-material-listings.dto";
-import { getMaterialUnit } from "@imeceburada/shared";
+import { getMaterialUnit, MATERIAL_TYPES } from "@imeceburada/shared";
 
 const supplierInclude = { supplier: true };
+
+/** materialType DB'de "BETON_C30" gibi bir kod olarak tutulur — yakın arama için okunabilir etikete çevrilir. */
+const materialTypeLabelByValue = new Map(MATERIAL_TYPES.map((t) => [t.value, t.label]));
 
 export const MAX_MATERIAL_LISTING_PHOTOS = 4;
 
@@ -50,16 +54,19 @@ export class MaterialListingsService {
   async search(query: SearchMaterialListingsDto) {
     const page = query.page ?? 1;
     const pageSize = query.pageSize ?? 20;
-    const where = {
+    const baseWhere = {
       status: "AVAILABLE" as const,
       supplier: { user: { deactivatedAt: null } },
       ...(query.materialType ? { materialType: query.materialType } : {}),
       ...(query.city ? { city: query.city } : {}),
       ...(query.district ? { district: query.district } : {}),
+    };
+    const where = {
+      ...baseWhere,
       ...(query.q ? { description: { contains: query.q, mode: "insensitive" as const } } : {}),
     };
 
-    const [items, total] = await Promise.all([
+    let [items, total] = await Promise.all([
       this.prisma.materialListing.findMany({
         where,
         include: supplierInclude,
@@ -69,8 +76,26 @@ export class MaterialListingsService {
       }),
       this.prisma.materialListing.count({ where }),
     ]);
+    let resultPage = page;
 
-    return { items: items.map(this.toDto), total, page, pageSize };
+    if (items.length === 0 && query.q) {
+      const pool = await this.prisma.materialListing.findMany({
+        where: baseWhere,
+        include: supplierInclude,
+        orderBy: { createdAt: "desc" },
+        take: FUZZY_SEARCH_POOL_SIZE,
+      });
+      items = rankByFuzzyMatch(
+        query.q,
+        pool,
+        (listing) => `${materialTypeLabelByValue.get(listing.materialType) ?? listing.materialType} ${listing.description}`,
+        pageSize,
+      );
+      total = items.length;
+      resultPage = 1;
+    }
+
+    return { items: items.map(this.toDto), total, page: resultPage, pageSize };
   }
 
   async findOne(id: string) {

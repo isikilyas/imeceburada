@@ -4,6 +4,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { UsersService } from "../users/users.service";
 import { TaxonomyService } from "../taxonomy/taxonomy.service";
 import { RequestUser } from "../auth/types/request-user";
+import { FUZZY_SEARCH_POOL_SIZE, rankByFuzzyMatch } from "../common/fuzzy-search.util";
 import { CreateJobDto } from "./dto/create-job.dto";
 import { UpdateJobDto } from "./dto/update-job.dto";
 import { SearchJobsDto } from "./dto/search-jobs.dto";
@@ -24,7 +25,7 @@ export class JobsService {
     const page = query.page ?? 1;
     const pageSize = query.pageSize ?? 20;
 
-    const where = {
+    const baseWhere = {
       status: "ACTIVE" as const,
       company: { user: { deactivatedAt: null } },
       ...(query.listingType ? { listingType: query.listingType } : {}),
@@ -32,6 +33,9 @@ export class JobsService {
       ...(query.city ? { city: query.city } : {}),
       ...(query.district ? { district: query.district } : {}),
       ...(query.employmentType ? { employmentType: query.employmentType } : {}),
+    };
+    const where = {
+      ...baseWhere,
       ...(query.q
         ? {
             OR: [
@@ -42,7 +46,7 @@ export class JobsService {
         : {}),
     };
 
-    const [items, total] = await Promise.all([
+    let [items, total] = await Promise.all([
       this.prisma.jobPosting.findMany({
         where,
         include: { company: true },
@@ -52,6 +56,19 @@ export class JobsService {
       }),
       this.prisma.jobPosting.count({ where }),
     ]);
+    let resultPage = page;
+
+    if (items.length === 0 && query.q) {
+      const pool = await this.prisma.jobPosting.findMany({
+        where: baseWhere,
+        include: { company: true },
+        orderBy: { createdAt: "desc" },
+        take: FUZZY_SEARCH_POOL_SIZE,
+      });
+      items = rankByFuzzyMatch(query.q, pool, (job) => `${job.title} ${job.description}`, pageSize);
+      total = items.length;
+      resultPage = 1;
+    }
 
     const reviewByUserId = await this.getReviewSummariesByUserId(items.map((i) => i.company.userId));
     return {
@@ -60,7 +77,7 @@ export class JobsService {
         ...(reviewByUserId.get(item.company.userId) ?? { averageRating: null, reviewCount: 0 }),
       })),
       total,
-      page,
+      page: resultPage,
       pageSize,
     };
   }
