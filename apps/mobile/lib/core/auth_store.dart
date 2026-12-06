@@ -223,4 +223,13 @@ class AuthStore extends ChangeNotifier {
       _withRefresh(
         (token) => _api.uploadMultipart(path, fieldName: fieldName, bytes: bytes, filename: filename, accessToken: token),
       );
+
+  Future<dynamic> authorizedUploadMultiple(
+    String path, {
+    required String fieldName,
+    required List<(List<int> bytes, String filename)> files,
+  }) =>
+      _withRefresh(
+        (token) => _api.uploadMultipartFiles(path, fieldName: fieldName, files: files, accessToken: token),
+      );
 }

@@ -9,6 +9,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/account_security_sections.dart';
 import '../../widgets/company_name_warning.dart';
 import '../../widgets/photo_uploader.dart';
+import '../../widgets/portfolio_section.dart';
 import '../../widgets/province_district_picker.dart';
 import '../../widgets/trade_category_picker.dart';
 import '../membership/membership_screen.dart';
@@ -242,6 +243,8 @@ class _SubcontractorDashboardScreenState extends State<SubcontractorDashboardScr
                       onPressed: _isSaving ? null : _save,
                       child: Text(_isSaving ? t('subcontractors.dashboard.saving') : t('subcontractors.dashboard.save')),
                     ),
+                    const Divider(height: 32, color: AppColors.ink800),
+                    const PortfolioSection(maxItems: 5),
                     const SizedBox(height: 16),
                     const ChangePasswordSection(),
                     const SizedBox(height: 16),

@@ -12,6 +12,7 @@ import '../../widgets/app_dropdown.dart';
 import '../../widgets/company_name_warning.dart';
 import '../../widgets/custom_term_field.dart';
 import '../../widgets/material_category_picker.dart';
+import '../../widgets/multi_photo_uploader.dart';
 import '../../widgets/photo_uploader.dart';
 import '../../widgets/province_district_picker.dart';
 import '../membership/membership_screen.dart';
@@ -365,19 +366,43 @@ class _SupplierDashboardScreenState extends State<SupplierDashboardScreen> {
           ..._listings.map(
             (listing) => Card(
               margin: const EdgeInsets.only(bottom: 10),
-              child: ListTile(
-                title: Text(materialTypes.labelFor(listing.materialType)),
-                subtitle: Text(
-                  '${listing.city}${listing.district != null ? ' / ${listing.district}' : ''} · ${listing.price} ₺/${listing.unit} · '
-                  '${listing.status == "AVAILABLE" ? t('materialListings.dashboard.active') : t('materialListings.dashboard.inactive')}',
-                  style: const TextStyle(color: AppColors.silver500),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(materialTypes.labelFor(listing.materialType)),
+                              Text(
+                                '${listing.city}${listing.district != null ? ' / ${listing.district}' : ''} · ${listing.price} ₺/${listing.unit} · '
+                                '${listing.status == "AVAILABLE" ? t('materialListings.dashboard.active') : t('materialListings.dashboard.inactive')}',
+                                style: const TextStyle(color: AppColors.silver500),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (listing.status == 'AVAILABLE')
+                          TextButton(
+                            onPressed: () => _deactivate(listing.id),
+                            child: Text(t('materialListings.dashboard.deactivateButton')),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    MultiPhotoUploader(
+                      photoUrls: listing.photoUrls,
+                      uploadPath: '/material-listings/${listing.id}/photos',
+                      max: 4,
+                      onChanged: (_) => _load(),
+                    ),
+                  ],
                 ),
-                trailing: listing.status == 'AVAILABLE'
-                    ? TextButton(
-                        onPressed: () => _deactivate(listing.id),
-                        child: Text(t('materialListings.dashboard.deactivateButton')),
-                      )
-                    : null,
               ),
             ),
           ),

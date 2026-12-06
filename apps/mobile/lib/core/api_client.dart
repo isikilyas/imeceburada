@@ -50,6 +50,25 @@ class ApiClient {
     return _handle(response);
   }
 
+  /// [files], her biri `(bytes, filename)` çifti olan birden fazla dosyayı
+  /// AYNI form alanı adı (ör. "photos") altında tek istekte yükler.
+  Future<dynamic> uploadMultipartFiles(
+    String path, {
+    required String fieldName,
+    required List<(List<int> bytes, String filename)> files,
+    String? accessToken,
+  }) async {
+    final uri = Uri.parse('$baseUrl$path');
+    final request = http.MultipartRequest('POST', uri);
+    if (accessToken != null) request.headers['Authorization'] = 'Bearer $accessToken';
+    for (final (bytes, filename) in files) {
+      request.files.add(http.MultipartFile.fromBytes(fieldName, bytes, filename: filename));
+    }
+    final streamed = await request.send();
+    final response = await http.Response.fromStream(streamed);
+    return _handle(response);
+  }
+
   Future<dynamic> get(String path,
       {Map<String, String>? query, String? accessToken}) async {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: query);
