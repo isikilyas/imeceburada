@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
+import '../../core/auth_store.dart';
 import '../../core/constants.dart';
 import '../../core/locale_store.dart';
 import '../../core/phone.dart';
 import '../../models/material_listing.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/email_contact_button.dart';
 import '../../widgets/favorite_toggle_button.dart';
 import '../../widgets/whatsapp_contact_button.dart';
 import '../../widgets/share_button.dart';
@@ -92,9 +94,29 @@ class _MaterialListingDetailScreenState extends State<MaterialListingDetailScree
           t('materialListings.price', vars: {'price': listing.price.toString(), 'unit': listing.unit}),
           style: const TextStyle(color: AppColors.gold400, fontSize: 18, fontWeight: FontWeight.w600),
         ),
+        if (listing.photoUrls.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          SizedBox(
+            height: 140,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: listing.photoUrls.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (context, index) => ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.network(
+                  '${context.read<AuthStore>().apiOrigin}${listing.photoUrls[index]}',
+                  width: 140,
+                  height: 140,
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: 16),
         Text(listing.description, style: const TextStyle(color: AppColors.silver300, height: 1.4)),
-        if (listing.supplierPhone != null) ...[
+        if (listing.supplierPhone != null || listing.supplierEmail != null) ...[
           const SizedBox(height: 20),
           Container(
             padding: const EdgeInsets.all(14),
@@ -107,12 +129,26 @@ class _MaterialListingDetailScreenState extends State<MaterialListingDetailScree
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(t('materialListings.detail.contactLabel'), style: const TextStyle(color: AppColors.silver500, fontSize: 12)),
-                const SizedBox(height: 4),
-                Text(maskPhone(listing.supplierPhone!), style: const TextStyle(color: AppColors.gold400, fontSize: 16)),
+                if (listing.supplierPhone != null) ...[
+                  const SizedBox(height: 4),
+                  Text(maskPhone(listing.supplierPhone!), style: const TextStyle(color: AppColors.gold400, fontSize: 16)),
+                ],
                 const SizedBox(height: 10),
-                WhatsAppContactButton(
-                  phone: listing.supplierPhone!,
-                  message: t('materialListings.detail.contactMessage', vars: {'label': label}),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    if (listing.supplierPhone != null)
+                      WhatsAppContactButton(
+                        phone: listing.supplierPhone!,
+                        message: t('materialListings.detail.contactMessage', vars: {'label': label}),
+                      ),
+                    if (listing.supplierEmail != null)
+                      EmailContactButton(
+                        email: listing.supplierEmail!,
+                        subject: '$label ilanı hakkında',
+                      ),
+                  ],
                 ),
               ],
             ),

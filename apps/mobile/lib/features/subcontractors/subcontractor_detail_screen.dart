@@ -102,6 +102,40 @@ class _SubcontractorDetailScreenState extends State<SubcontractorDetailScreen> {
           const SizedBox(height: 16),
           Text(subcontractor.description!, style: const TextStyle(color: AppColors.silver300, height: 1.4)),
         ],
+        if (subcontractor.portfolioItems.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          Text(t('portfolio.heading'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 18)),
+          const SizedBox(height: 12),
+          ...subcontractor.portfolioItems.map(
+            (item) => Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(item.title, style: const TextStyle(color: AppColors.silver300, fontWeight: FontWeight.w500)),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: item.photoUrls
+                        .map(
+                          (url) => ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.network(
+                              '${context.read<AuthStore>().apiOrigin}$url',
+                              width: 90,
+                              height: 90,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
         if (subcontractor.phone != null) ...[
           const SizedBox(height: 20),
           Container(

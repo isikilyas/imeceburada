@@ -1,3 +1,5 @@
+import 'portfolio_item.dart';
+
 class SubcontractorDirectoryEntry {
   final String id;
   final String companyName;
@@ -27,6 +29,7 @@ class SubcontractorDirectoryEntry {
 
 class SubcontractorDirectoryDetail extends SubcontractorDirectoryEntry {
   final String? phone;
+  final List<PortfolioItem> portfolioItems;
 
   const SubcontractorDirectoryDetail({
     required super.id,
@@ -36,6 +39,7 @@ class SubcontractorDirectoryDetail extends SubcontractorDirectoryEntry {
     required super.tradeCategories,
     super.description,
     this.phone,
+    this.portfolioItems = const [],
   });
 
   factory SubcontractorDirectoryDetail.fromJson(Map<String, dynamic> json) => SubcontractorDirectoryDetail(
@@ -46,6 +50,10 @@ class SubcontractorDirectoryDetail extends SubcontractorDirectoryEntry {
         tradeCategories: (json['tradeCategories'] as List?)?.map((e) => e as String).toList() ?? [],
         description: json['description'] as String?,
         phone: json['phone'] as String?,
+        portfolioItems: (json['portfolioItems'] as List?)
+                ?.map((e) => PortfolioItem.fromJson(e as Map<String, dynamic>))
+                .toList() ??
+            const [],
       );
 }
 

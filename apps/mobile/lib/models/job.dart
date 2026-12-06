@@ -1,3 +1,5 @@
+import 'portfolio_item.dart';
+
 class JobPosting {
   final String id;
   final String companyId;
@@ -13,6 +15,7 @@ class JobPosting {
   final String description;
   final String status;
   final String createdAt;
+  final List<PortfolioItem> companyPortfolioItems;
 
   const JobPosting({
     required this.id,
@@ -29,6 +32,7 @@ class JobPosting {
     required this.description,
     required this.status,
     required this.createdAt,
+    this.companyPortfolioItems = const [],
   });
 
   factory JobPosting.fromJson(Map<String, dynamic> json) => JobPosting(
@@ -46,5 +50,9 @@ class JobPosting {
         description: json['description'] as String,
         status: json['status'] as String,
         createdAt: json['createdAt'] as String,
+        companyPortfolioItems: (json['companyPortfolioItems'] as List?)
+                ?.map((e) => PortfolioItem.fromJson(e as Map<String, dynamic>))
+                .toList() ??
+            const [],
       );
 }
