@@ -7,6 +7,7 @@ import '../../core/locale_store.dart';
 import '../../models/candidate_directory.dart';
 import '../../theme/app_theme.dart';
 import '../../core/phone.dart';
+import '../../widgets/phone_call_button.dart';
 import '../../widgets/whatsapp_contact_button.dart';
 
 class CandidateDetailScreen extends StatefulWidget {
@@ -155,12 +156,23 @@ class _CandidateDetailScreenState extends State<CandidateDetailScreen> {
                 const SizedBox(height: 4),
                 Text(maskPhone(candidate.phone!), style: const TextStyle(color: AppColors.gold400, fontSize: 16)),
                 const SizedBox(height: 10),
-                WhatsAppContactButton(
-                  phone: candidate.phone!,
-                  message: t('candidates.detail.contactMessage',
-                      vars: {'trade': tradeCategories.labelFor(candidate.primaryTradeCategory ?? '')}),
-                  disabled: candidate.availabilityStatus != 'AVAILABLE',
-                  disabledLabel: t('candidates.detail.notAvailable'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    PhoneCallButton(
+                      phone: candidate.phone!,
+                      disabled: candidate.availabilityStatus != 'AVAILABLE',
+                      disabledLabel: t('candidates.detail.notAvailable'),
+                    ),
+                    WhatsAppContactButton(
+                      phone: candidate.phone!,
+                      message: t('candidates.detail.contactMessage',
+                          vars: {'trade': tradeCategories.labelFor(candidate.primaryTradeCategory ?? '')}),
+                      disabled: candidate.availabilityStatus != 'AVAILABLE',
+                      disabledLabel: t('candidates.detail.notAvailable'),
+                    ),
+                  ],
                 ),
               ],
             ),

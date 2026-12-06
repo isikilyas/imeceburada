@@ -9,6 +9,7 @@ import '../../theme/app_theme.dart';
 import '../auth/login_screen.dart';
 import '../../widgets/favorite_toggle_button.dart';
 import '../../widgets/share_button.dart';
+import '../../widgets/verified_badge.dart';
 
 class JobDetailScreen extends StatefulWidget {
   final String id;
@@ -133,7 +134,13 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                         const SizedBox(height: 10),
                         Text(job.title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 22)),
                         const SizedBox(height: 4),
-                        Text(job.companyName, style: const TextStyle(color: AppColors.silver500)),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(job.companyName, style: const TextStyle(color: AppColors.silver500)),
+                            if (job.companyVerified) const Padding(padding: EdgeInsets.only(left: 4), child: VerifiedBadge()),
+                          ],
+                        ),
                         const SizedBox(height: 8),
                         Text(
                           '${job.city} · ${employmentTypes.labelFor(job.employmentType)}'

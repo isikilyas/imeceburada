@@ -4,6 +4,7 @@ class JobPosting {
   final String id;
   final String companyId;
   final String companyName;
+  final bool companyVerified;
   final String title;
   final String listingType;
   final String tradeCategory;
@@ -21,6 +22,7 @@ class JobPosting {
     required this.id,
     required this.companyId,
     required this.companyName,
+    this.companyVerified = false,
     required this.title,
     required this.listingType,
     required this.tradeCategory,
@@ -39,6 +41,7 @@ class JobPosting {
         id: json['id'] as String,
         companyId: json['companyId'] as String,
         companyName: json['companyName'] as String,
+        companyVerified: json['companyVerified'] as bool? ?? false,
         title: json['title'] as String,
         listingType: json['listingType'] as String? ?? 'PERSONNEL',
         tradeCategory: json['tradeCategory'] as String,

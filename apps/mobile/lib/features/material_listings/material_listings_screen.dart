@@ -7,6 +7,7 @@ import '../../models/material_listing.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_dropdown.dart';
 import '../../widgets/province_district_picker.dart';
+import '../../widgets/verified_badge.dart';
 import '../search/search_screen.dart';
 import 'material_listing_detail_screen.dart';
 
@@ -124,9 +125,21 @@ class _MaterialListingsScreenState extends State<MaterialListingsScreen> {
                   materialTypes.labelFor(listing.materialType),
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                subtitle: Text(
-                  '${listing.supplierName} · ${listing.city}${listing.district != null ? ' / ${listing.district}' : ''}',
-                  style: const TextStyle(color: AppColors.silver500),
+                subtitle: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        listing.supplierName,
+                        style: const TextStyle(color: AppColors.silver500),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (listing.supplierVerified) const Padding(padding: EdgeInsets.only(left: 4), child: VerifiedBadge()),
+                    Text(
+                      ' · ${listing.city}${listing.district != null ? ' / ${listing.district}' : ''}',
+                      style: const TextStyle(color: AppColors.silver500),
+                    ),
+                  ],
                 ),
                 trailing: Text(
                   t('materialListings.price', vars: {'price': listing.price.toString(), 'unit': listing.unit}),

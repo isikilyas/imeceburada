@@ -4,6 +4,7 @@ class MaterialListing {
   final String supplierName;
   final String? supplierPhone;
   final String? supplierEmail;
+  final bool supplierVerified;
   final String materialType;
   final String unit;
   final String city;
@@ -20,6 +21,7 @@ class MaterialListing {
     required this.supplierName,
     this.supplierPhone,
     this.supplierEmail,
+    this.supplierVerified = false,
     required this.materialType,
     required this.unit,
     required this.city,
@@ -37,6 +39,7 @@ class MaterialListing {
         supplierName: json['supplierName'] as String,
         supplierPhone: json['supplierPhone'] as String?,
         supplierEmail: json['supplierEmail'] as String?,
+        supplierVerified: json['supplierVerified'] as bool? ?? false,
         materialType: json['materialType'] as String,
         unit: json['unit'] as String,
         city: json['city'] as String,

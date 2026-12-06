@@ -7,6 +7,7 @@ import '../../models/job.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_dropdown.dart';
 import '../../widgets/province_district_picker.dart';
+import '../../widgets/verified_badge.dart';
 import '../equipment/equipment_list_screen.dart';
 import '../material_listings/material_listings_screen.dart';
 import '../search/search_screen.dart';
@@ -137,9 +138,21 @@ class _JobsListScreenState extends State<JobsListScreen> {
               margin: const EdgeInsets.only(bottom: 10),
               child: ListTile(
                 title: Text(job.title, style: Theme.of(context).textTheme.titleMedium),
-                subtitle: Text(
-                  '${job.companyName} · ${job.city}${job.district != null ? ' / ${job.district}' : ''}',
-                  style: const TextStyle(color: AppColors.silver500),
+                subtitle: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        job.companyName,
+                        style: const TextStyle(color: AppColors.silver500),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (job.companyVerified) const Padding(padding: EdgeInsets.only(left: 4), child: VerifiedBadge()),
+                    Text(
+                      ' · ${job.city}${job.district != null ? ' / ${job.district}' : ''}',
+                      style: const TextStyle(color: AppColors.silver500),
+                    ),
+                  ],
                 ),
                 trailing: const Icon(Icons.chevron_right, color: AppColors.silver500),
                 onTap: () => Navigator.of(context).push(

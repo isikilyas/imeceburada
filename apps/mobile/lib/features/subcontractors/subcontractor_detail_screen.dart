@@ -7,6 +7,7 @@ import '../../core/locale_store.dart';
 import '../../models/subcontractor.dart';
 import '../../theme/app_theme.dart';
 import '../../core/phone.dart';
+import '../../widgets/phone_call_button.dart';
 import '../../widgets/whatsapp_contact_button.dart';
 import '../../widgets/share_button.dart';
 
@@ -152,10 +153,17 @@ class _SubcontractorDetailScreenState extends State<SubcontractorDetailScreen> {
                 const SizedBox(height: 4),
                 Text(maskPhone(subcontractor.phone!), style: const TextStyle(color: AppColors.gold400, fontSize: 16)),
                 const SizedBox(height: 10),
-                WhatsAppContactButton(
-                  phone: subcontractor.phone!,
-                  message: t('subcontractors.detail.contactMessage',
-                      vars: {'companyName': subcontractor.companyName}),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    PhoneCallButton(phone: subcontractor.phone!),
+                    WhatsAppContactButton(
+                      phone: subcontractor.phone!,
+                      message: t('subcontractors.detail.contactMessage',
+                          vars: {'companyName': subcontractor.companyName}),
+                    ),
+                  ],
                 ),
               ],
             ),
