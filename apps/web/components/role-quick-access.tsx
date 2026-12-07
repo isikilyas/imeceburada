@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
 import { UserRole } from "@imeceburada/shared";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
@@ -33,17 +31,6 @@ const ROLE_LABELS: Record<UserRole, string> = {
 export function RoleQuickAccess() {
   const { user } = useAuth();
   const { t } = useLocale();
-  const router = useRouter();
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [query, setQuery] = useState("");
-
-  function handleSearchSubmit(e: FormEvent) {
-    e.preventDefault();
-    const trimmed = query.trim();
-    if (!trimmed) return;
-    router.push(`/search?q=${encodeURIComponent(trimmed)}`);
-    setSearchOpen(false);
-  }
 
   if (!user) return null;
 
@@ -96,7 +83,7 @@ export function RoleQuickAccess() {
             ? "/dashboard/subcontractor"
             : "/account";
 
-  const searchOptions: QuickLink[] = [
+  const extraLinks: QuickLink[] = [
     {
       href: dashboardHref,
       icon: "edit_note",
@@ -117,9 +104,9 @@ export function RoleQuickAccess() {
     { href: "/site-radar/new", icon: "bolt", label: t("home.quickAccessPostSiteRequest") },
   ];
 
-  // Arama çubuğuyla aynı hedefe giden kartları gösterme — tekrarı önler.
-  const searchHrefs = new Set(searchOptions.map((o) => o.href));
-  const gridLinks = links.filter((l) => !searchHrefs.has(l.href));
+  // Rol kısayollarında zaten olan hedefleri tekrar etme.
+  const linkHrefs = new Set(links.map((l) => l.href));
+  const gridLinks = [...links, ...extraLinks.filter((l) => !linkHrefs.has(l.href))];
 
   return (
     <section className="px-4 sm:px-6">
@@ -129,40 +116,6 @@ export function RoleQuickAccess() {
           {ROLE_LABELS[user.role]} {t("home.membershipTypeSuffix")}
         </div>
         <p className="mb-3 text-lg font-semibold text-silver-200 sm:text-xl">{t("home.quickAccessHeading")}</p>
-        <div className="relative mb-4">
-          <form
-            onSubmit={handleSearchSubmit}
-            className="flex w-full items-center gap-3 rounded-xl border border-ink-700 bg-ink-900 px-4 py-3 transition focus-within:border-gold-500/40 hover:border-gold-500/40"
-          >
-            <Icon name="search" className="text-silver-500" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onFocus={() => setSearchOpen(true)}
-              placeholder={t("home.quickAccessSearchPlaceholder")}
-              className="w-full bg-transparent text-sm text-silver-200 placeholder:text-silver-500 focus:outline-none"
-            />
-          </form>
-          {searchOpen && (
-            <>
-              <div className="fixed inset-0 z-10" onClick={() => setSearchOpen(false)} />
-              <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border border-ink-700 bg-ink-900 shadow-xl">
-                {searchOptions.map((opt) => (
-                  <Link
-                    key={opt.href}
-                    href={opt.href}
-                    onClick={() => setSearchOpen(false)}
-                    className="flex items-center gap-3 px-4 py-3 text-sm text-silver-200 transition hover:bg-ink-800"
-                  >
-                    <Icon name={opt.icon} className="text-gold-400" />
-                    {opt.label}
-                  </Link>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
         {gridLinks.length > 0 && (
           <div className={`grid grid-cols-2 gap-3 ${gridLinks.length >= 3 ? "sm:grid-cols-3" : "sm:grid-cols-1"}`}>
             {gridLinks.map((l) => (
