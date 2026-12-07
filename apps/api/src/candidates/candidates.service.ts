@@ -1,7 +1,11 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { CandidateProfile } from "@prisma/client";
+import { normalizeForMatch, TRADE_CATEGORIES } from "@imeceburada/shared";
 import { PrismaService } from "../prisma/prisma.service";
 import { SearchCandidatesDto } from "./dto/search-candidates.dto";
+import { FUZZY_SEARCH_POOL_SIZE, rankByFuzzyMatch } from "../common/fuzzy-search.util";
+
+const tradeCategoryLabelByValue = new Map(TRADE_CATEGORIES.map((c) => [c.value, c.label]));
 
 @Injectable()
 export class CandidatesService {
@@ -38,17 +42,45 @@ export class CandidatesService {
         }
       : {};
 
-    const where = { ...baseWhere, ...skillFilter };
+    // Genel arama kutusu (q): ad/meslek/yetenek üzerinde serbest metin araması. skillFilter'daki
+    // aynı JS-tarafı yaklaşımla önce birebir içerir eşleşmesine bakılır, diğer filtrelere uyan
+    // hiçbir aday eşleşmezse yazım hatasına dayanıklı yakın eşleşmeye (rankByFuzzyMatch) düşülür.
+    const qTerm = query.q?.trim();
+    const searchableText = (c: CandidateProfile) =>
+      `${c.fullName} ${tradeCategoryLabelByValue.get(c.primaryTradeCategory ?? "") ?? c.primaryTradeCategory ?? ""} ${c.skills.join(" ")}`;
+    let qFallbackItems: CandidateProfile[] | null = null;
+    let qFilter = {};
+    if (qTerm) {
+      const pool = await this.prisma.candidateProfile.findMany({ where: baseWhere, take: FUZZY_SEARCH_POOL_SIZE });
+      const normalizedQ = normalizeForMatch(qTerm);
+      const matchedIds = pool.filter((c) => normalizeForMatch(searchableText(c)).includes(normalizedQ)).map((c) => c.id);
+      if (matchedIds.length > 0) {
+        qFilter = { id: { in: matchedIds } };
+      } else {
+        qFallbackItems = rankByFuzzyMatch(qTerm, pool, searchableText, pageSize);
+      }
+    }
 
-    const [items, total] = await Promise.all([
-      this.prisma.candidateProfile.findMany({
-        where,
-        orderBy: { updatedAt: "desc" },
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-      }),
-      this.prisma.candidateProfile.count({ where }),
-    ]);
+    const where = { ...baseWhere, ...skillFilter, ...qFilter };
+
+    let items: CandidateProfile[];
+    let total: number;
+    let resultPage = page;
+    if (qFallbackItems) {
+      items = qFallbackItems;
+      total = items.length;
+      resultPage = 1;
+    } else {
+      [items, total] = await Promise.all([
+        this.prisma.candidateProfile.findMany({
+          where,
+          orderBy: { updatedAt: "desc" },
+          skip: (page - 1) * pageSize,
+          take: pageSize,
+        }),
+        this.prisma.candidateProfile.count({ where }),
+      ]);
+    }
 
     return {
       items: items.map((c: CandidateProfile) => ({
@@ -65,7 +97,7 @@ export class CandidatesService {
         photoUrl: c.photoVisible ? c.photoUrl : null,
       })),
       total,
-      page,
+      page: resultPage,
       pageSize,
     };
   }

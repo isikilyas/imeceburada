@@ -7,6 +7,7 @@ import { HomeStats } from "@/components/home-stats";
 import { SupplierSpotlight } from "@/components/supplier-spotlight";
 import { AdSlot } from "@/components/ad-slot";
 import { RoleQuickAccess } from "@/components/role-quick-access";
+import { SearchBox } from "@/components/search-box";
 import { Icon } from "@/components/icon";
 import Image from "next/image";
 import { useAuth } from "@/lib/auth-context";
@@ -70,6 +71,10 @@ export default function HomePage() {
           >
             {t("home.heroText")}
           </p>
+
+          <div className="animate-fade-in-up mx-auto mt-6 max-w-lg" style={{ animationDelay: "210ms" }}>
+            <SearchBox size="lg" placeholder={t("home.heroSearchPlaceholder")} />
+          </div>
 
           <div
             className="animate-fade-in-up mt-8 flex flex-wrap justify-center gap-4"
