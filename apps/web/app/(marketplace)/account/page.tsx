@@ -28,6 +28,7 @@ import { CandidatePhotoUploader } from "@/components/candidate-photo-uploader";
 import { CompanyLogoUploader } from "@/components/company-logo-uploader";
 import { AdminPhotoUploader } from "@/components/admin-photo-uploader";
 import { CompanyNameWarning } from "@/components/company-name-warning";
+import { CorporateFieldsPanel } from "@/components/corporate-fields-panel";
 import { VerificationStatusCard } from "@/components/verification-status-card";
 import { DeleteAccountSection } from "@/components/delete-account-section";
 import { DeactivateAccountSection } from "@/components/deactivate-account-section";
@@ -621,46 +622,25 @@ function CompanyAccountPanel() {
           )}
 
           {tab === "corporate" && (
-            <>
-              <Field label={t("accountPanel.corporate.descriptionLabel")}>
-                <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className={inputClass} />
-              </Field>
-              <Field label={t("accountPanel.corporate.authorizedPersonLabel")}>
-                <input
-                  value={authorizedPersonName}
-                  onChange={(e) => setAuthorizedPersonName(e.target.value)}
-                  className={inputClass}
-                />
-              </Field>
-              <Field label={t("accountPanel.corporate.taxOfficeLabel")}>
-                <input value={taxOffice} onChange={(e) => setTaxOffice(e.target.value)} className={inputClass} />
-              </Field>
-              <Field label={t("accountPanel.corporate.taxNumberLabel")}>
-                <input value={taxNumber} onChange={(e) => setTaxNumber(e.target.value)} className={inputClass} />
-              </Field>
-              <Field label={t("accountPanel.corporate.mersisLabel")}>
-                <input value={mersisNumber} onChange={(e) => setMersisNumber(e.target.value)} className={inputClass} />
-              </Field>
-              <Field label={t("accountPanel.corporate.websiteLabel")}>
-                <input value={website} onChange={(e) => setWebsite(e.target.value)} className={inputClass} />
-              </Field>
-              <Field label={t("accountPanel.corporate.companyEmailLabel")}>
-                <input
-                  type="email"
-                  value={companyEmail}
-                  onChange={(e) => setCompanyEmail(e.target.value)}
-                  className={inputClass}
-                />
-              </Field>
-              <label className="flex items-center gap-2 text-sm text-silver-400">
-                <input
-                  type="checkbox"
-                  checked={hasActivityCertificate}
-                  onChange={(e) => setHasActivityCertificate(e.target.checked)}
-                />
-                {t("accountPanel.certs.activityCertificate")}
-              </label>
-            </>
+            <CorporateFieldsPanel
+              descriptionLabel={t("accountPanel.corporate.descriptionLabel")}
+              description={description}
+              onDescriptionChange={setDescription}
+              authorizedPersonName={authorizedPersonName}
+              onAuthorizedPersonNameChange={setAuthorizedPersonName}
+              taxOffice={taxOffice}
+              onTaxOfficeChange={setTaxOffice}
+              taxNumber={taxNumber}
+              onTaxNumberChange={setTaxNumber}
+              mersisNumber={mersisNumber}
+              onMersisNumberChange={setMersisNumber}
+              website={website}
+              onWebsiteChange={setWebsite}
+              companyEmail={companyEmail}
+              onCompanyEmailChange={setCompanyEmail}
+              hasActivityCertificate={hasActivityCertificate}
+              onHasActivityCertificateChange={setHasActivityCertificate}
+            />
           )}
 
           {tab === "privacy" && (
@@ -866,46 +846,25 @@ function SupplierAccountPanel() {
           )}
 
           {tab === "corporate" && (
-            <>
-              <Field label={t("accountPanel.corporate.descriptionLabel")}>
-                <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className={inputClass} />
-              </Field>
-              <Field label={t("accountPanel.corporate.authorizedPersonLabel")}>
-                <input
-                  value={authorizedPersonName}
-                  onChange={(e) => setAuthorizedPersonName(e.target.value)}
-                  className={inputClass}
-                />
-              </Field>
-              <Field label={t("accountPanel.corporate.taxOfficeLabel")}>
-                <input value={taxOffice} onChange={(e) => setTaxOffice(e.target.value)} className={inputClass} />
-              </Field>
-              <Field label={t("accountPanel.corporate.taxNumberLabel")}>
-                <input value={taxNumber} onChange={(e) => setTaxNumber(e.target.value)} className={inputClass} />
-              </Field>
-              <Field label={t("accountPanel.corporate.mersisLabel")}>
-                <input value={mersisNumber} onChange={(e) => setMersisNumber(e.target.value)} className={inputClass} />
-              </Field>
-              <Field label={t("accountPanel.corporate.websiteLabel")}>
-                <input value={website} onChange={(e) => setWebsite(e.target.value)} className={inputClass} />
-              </Field>
-              <Field label={t("accountPanel.corporate.companyEmailLabel")}>
-                <input
-                  type="email"
-                  value={companyEmail}
-                  onChange={(e) => setCompanyEmail(e.target.value)}
-                  className={inputClass}
-                />
-              </Field>
-              <label className="flex items-center gap-2 text-sm text-silver-400">
-                <input
-                  type="checkbox"
-                  checked={hasActivityCertificate}
-                  onChange={(e) => setHasActivityCertificate(e.target.checked)}
-                />
-                {t("accountPanel.certs.activityCertificate")}
-              </label>
-            </>
+            <CorporateFieldsPanel
+              descriptionLabel={t("accountPanel.corporate.descriptionLabel")}
+              description={description}
+              onDescriptionChange={setDescription}
+              authorizedPersonName={authorizedPersonName}
+              onAuthorizedPersonNameChange={setAuthorizedPersonName}
+              taxOffice={taxOffice}
+              onTaxOfficeChange={setTaxOffice}
+              taxNumber={taxNumber}
+              onTaxNumberChange={setTaxNumber}
+              mersisNumber={mersisNumber}
+              onMersisNumberChange={setMersisNumber}
+              website={website}
+              onWebsiteChange={setWebsite}
+              companyEmail={companyEmail}
+              onCompanyEmailChange={setCompanyEmail}
+              hasActivityCertificate={hasActivityCertificate}
+              onHasActivityCertificateChange={setHasActivityCertificate}
+            />
           )}
 
           {tab === "privacy" && (
@@ -1112,52 +1071,26 @@ function SubcontractorAccountPanel() {
           )}
 
           {tab === "corporate" && (
-            <>
-              <Field label={t("dashboard.subcontractor.descriptionLabel")}>
-                <textarea
-                  rows={3}
-                  placeholder={t("dashboard.subcontractor.descriptionPlaceholder")}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className={inputClass}
-                />
-              </Field>
-              <Field label={t("accountPanel.corporate.authorizedPersonLabel")}>
-                <input
-                  value={authorizedPersonName}
-                  onChange={(e) => setAuthorizedPersonName(e.target.value)}
-                  className={inputClass}
-                />
-              </Field>
-              <Field label={t("accountPanel.corporate.taxOfficeLabel")}>
-                <input value={taxOffice} onChange={(e) => setTaxOffice(e.target.value)} className={inputClass} />
-              </Field>
-              <Field label={t("accountPanel.corporate.taxNumberLabel")}>
-                <input value={taxNumber} onChange={(e) => setTaxNumber(e.target.value)} className={inputClass} />
-              </Field>
-              <Field label={t("accountPanel.corporate.mersisLabel")}>
-                <input value={mersisNumber} onChange={(e) => setMersisNumber(e.target.value)} className={inputClass} />
-              </Field>
-              <Field label={t("accountPanel.corporate.websiteLabel")}>
-                <input value={website} onChange={(e) => setWebsite(e.target.value)} className={inputClass} />
-              </Field>
-              <Field label={t("accountPanel.corporate.companyEmailLabel")}>
-                <input
-                  type="email"
-                  value={companyEmail}
-                  onChange={(e) => setCompanyEmail(e.target.value)}
-                  className={inputClass}
-                />
-              </Field>
-              <label className="flex items-center gap-2 text-sm text-silver-400">
-                <input
-                  type="checkbox"
-                  checked={hasActivityCertificate}
-                  onChange={(e) => setHasActivityCertificate(e.target.checked)}
-                />
-                {t("accountPanel.certs.activityCertificate")}
-              </label>
-            </>
+            <CorporateFieldsPanel
+              descriptionLabel={t("dashboard.subcontractor.descriptionLabel")}
+              descriptionPlaceholder={t("dashboard.subcontractor.descriptionPlaceholder")}
+              description={description}
+              onDescriptionChange={setDescription}
+              authorizedPersonName={authorizedPersonName}
+              onAuthorizedPersonNameChange={setAuthorizedPersonName}
+              taxOffice={taxOffice}
+              onTaxOfficeChange={setTaxOffice}
+              taxNumber={taxNumber}
+              onTaxNumberChange={setTaxNumber}
+              mersisNumber={mersisNumber}
+              onMersisNumberChange={setMersisNumber}
+              website={website}
+              onWebsiteChange={setWebsite}
+              companyEmail={companyEmail}
+              onCompanyEmailChange={setCompanyEmail}
+              hasActivityCertificate={hasActivityCertificate}
+              onHasActivityCertificateChange={setHasActivityCertificate}
+            />
           )}
 
           {tab === "privacy" && (
