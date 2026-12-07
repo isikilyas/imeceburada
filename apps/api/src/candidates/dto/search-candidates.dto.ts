@@ -1,11 +1,16 @@
 import { Type } from "class-transformer";
 import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from "class-validator";
-import { EXCAVATION_MACHINE_TYPE_VALUES } from "@imeceburada/shared";
+import { AccountCategory, accountCategoriesForRole, EXCAVATION_MACHINE_TYPE_VALUES } from "@imeceburada/shared";
 
 export class SearchCandidatesDto {
   @IsOptional()
   @IsString()
   tradeCategory?: string;
+
+  /** Usta/Kalfa veya Teknik Kadro — kayıt sırasında seçilen üyelik türüne göre daraltma. */
+  @IsOptional()
+  @IsIn(accountCategoriesForRole("CANDIDATE"))
+  accountCategory?: AccountCategory;
 
   @IsOptional()
   @IsString()

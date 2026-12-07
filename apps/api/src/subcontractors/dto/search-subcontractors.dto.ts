@@ -1,10 +1,16 @@
 import { Type } from "class-transformer";
-import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from "class-validator";
+import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from "class-validator";
+import { AccountCategory, accountCategoriesForRole } from "@imeceburada/shared";
 
 export class SearchSubcontractorsDto {
   @IsOptional()
   @IsString()
   tradeCategory?: string;
+
+  /** Taşeron/Hafriyat-Nakliye/Proje-Mühendislik/İSG-Denetim/Peyzaj — üyelik türüne göre daraltma. */
+  @IsOptional()
+  @IsIn(accountCategoriesForRole("SUBCONTRACTOR"))
+  accountCategory?: AccountCategory;
 
   /** Firma adında serbest metin araması. */
   @IsOptional()

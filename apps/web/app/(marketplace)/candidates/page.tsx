@@ -4,7 +4,13 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { CandidateDirectoryEntryDto, EXCAVATION_MACHINE_TYPES, PaginatedResult, TRADE_CATEGORIES } from "@imeceburada/shared";
+import {
+  ACCOUNT_CATEGORIES,
+  CandidateDirectoryEntryDto,
+  EXCAVATION_MACHINE_TYPES,
+  PaginatedResult,
+  TRADE_CATEGORIES,
+} from "@imeceburada/shared";
 import { apiFetch } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
 import { ProvinceDistrictSelect } from "@/components/province-district-select";
@@ -21,6 +27,7 @@ export default function CandidateDirectoryPage() {
   const { t } = useLocale();
   const router = useRouter();
   const [tradeCategory, setTradeCategory] = useState("");
+  const [accountCategory, setAccountCategory] = useState("");
   const [city, setCity] = useState("");
   const [district, setDistrict] = useState("");
   const [machineSpecialty, setMachineSpecialty] = useState("");
@@ -36,15 +43,18 @@ export default function CandidateDirectoryPage() {
 
   const params = new URLSearchParams();
   if (tradeCategory) params.set("tradeCategory", tradeCategory);
+  if (accountCategory) params.set("accountCategory", accountCategory);
   if (city) params.set("city", city);
   if (district) params.set("district", district);
   if (tradeCategory === "HAFRIYAT_OPERATORU" && machineSpecialty) params.set("machineSpecialty", machineSpecialty);
   if (skill) params.set("skill", skill);
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ["candidates", tradeCategory, city, district, machineSpecialty, skill],
+    queryKey: ["candidates", tradeCategory, accountCategory, city, district, machineSpecialty, skill],
     queryFn: () => apiFetch<PaginatedResult<CandidateDirectoryEntryDto>>(`/candidates?${params.toString()}`),
   });
+
+  const candidateAccountCategories = ACCOUNT_CATEGORIES.filter((c) => c.legacyRole === "CANDIDATE");
 
   if (authLoading) return <ListSkeleton count={4} columns={2} />;
 
@@ -56,6 +66,16 @@ export default function CandidateDirectoryPage() {
       </div>
 
       <div className="mb-6 space-y-3">
+        <Field label={t("pages.accountCategoryFilterLabel")}>
+          <select value={accountCategory} onChange={(e) => setAccountCategory(e.target.value)} className={selectClass}>
+            <option value="">{t("filters.allAccountCategories")}</option>
+            {candidateAccountCategories.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.icon} {c.label}
+              </option>
+            ))}
+          </select>
+        </Field>
         <TradeCategorySelect value={tradeCategory} onChange={setTradeCategory} allowEmpty />
         {tradeCategory === "HAFRIYAT_OPERATORU" && (
           <Field label={t("pages.machineSpecialtyFilterLabel")}>
@@ -140,6 +160,10 @@ export default function CandidateDirectoryPage() {
             </p>
             <p className="mt-2 text-xs text-gold-400">
               {TRADE_CATEGORIES.find((t) => t.value === c.primaryTradeCategory)?.label ?? c.primaryTradeCategory}
+            </p>
+            <p className="mt-1 text-[11px] text-silver-500">
+              {ACCOUNT_CATEGORIES.find((a) => a.value === c.accountCategory)?.icon}{" "}
+              {ACCOUNT_CATEGORIES.find((a) => a.value === c.accountCategory)?.label}
             </p>
             {c.skills.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1.5">

@@ -4,11 +4,12 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { PaginatedResult, SubcontractorDirectoryEntryDto, TRADE_CATEGORIES } from "@imeceburada/shared";
+import { ACCOUNT_CATEGORIES, PaginatedResult, SubcontractorDirectoryEntryDto, TRADE_CATEGORIES } from "@imeceburada/shared";
 import { apiFetch } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
 import { ProvinceDistrictSelect } from "@/components/province-district-select";
 import { TradeCategorySelect } from "@/components/trade-category-select";
+import { Field, selectClass } from "@/components/form";
 import { ListSkeleton } from "@/components/list-skeleton";
 import { LoginModal } from "@/components/login-modal";
 import { useLocale } from "@/lib/i18n/locale-context";
@@ -18,6 +19,7 @@ export default function SubcontractorDirectoryPage() {
   const { t } = useLocale();
   const router = useRouter();
   const [tradeCategory, setTradeCategory] = useState("");
+  const [accountCategory, setAccountCategory] = useState("");
   const [city, setCity] = useState("");
   const [district, setDistrict] = useState("");
   const [pendingSubcontractorId, setPendingSubcontractorId] = useState<string | null>(null);
@@ -25,13 +27,16 @@ export default function SubcontractorDirectoryPage() {
 
   const params = new URLSearchParams();
   if (tradeCategory) params.set("tradeCategory", tradeCategory);
+  if (accountCategory) params.set("accountCategory", accountCategory);
   if (city) params.set("city", city);
   if (district) params.set("district", district);
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ["subcontractors", tradeCategory, city, district],
+    queryKey: ["subcontractors", tradeCategory, accountCategory, city, district],
     queryFn: () => apiFetch<PaginatedResult<SubcontractorDirectoryEntryDto>>(`/subcontractors?${params.toString()}`),
   });
+
+  const subcontractorAccountCategories = ACCOUNT_CATEGORIES.filter((c) => c.legacyRole === "SUBCONTRACTOR");
 
   if (authLoading) return <ListSkeleton count={4} columns={2} />;
 
@@ -41,6 +46,16 @@ export default function SubcontractorDirectoryPage() {
       <p className="mb-6 text-sm text-silver-500">{t("pages.subcontractorsIntro")}</p>
 
       <div className="mb-6 space-y-3">
+        <Field label={t("pages.accountCategoryFilterLabel")}>
+          <select value={accountCategory} onChange={(e) => setAccountCategory(e.target.value)} className={selectClass}>
+            <option value="">{t("filters.allAccountCategories")}</option>
+            {subcontractorAccountCategories.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.icon} {c.label}
+              </option>
+            ))}
+          </select>
+        </Field>
         <TradeCategorySelect value={tradeCategory} onChange={setTradeCategory} allowEmpty />
         <ProvinceDistrictSelect
           city={city}
@@ -85,6 +100,10 @@ export default function SubcontractorDirectoryPage() {
             <p className="text-sm text-silver-500">
               {s.city}
               {s.district ? ` / ${s.district}` : ""}
+            </p>
+            <p className="mt-1 text-[11px] text-silver-500">
+              {ACCOUNT_CATEGORIES.find((a) => a.value === s.accountCategory)?.icon}{" "}
+              {ACCOUNT_CATEGORIES.find((a) => a.value === s.accountCategory)?.label}
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {s.tradeCategories.map((v) => (
