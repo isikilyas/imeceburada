@@ -1,5 +1,6 @@
 import { Transform } from "class-transformer";
-import { IsEmail, IsInt, IsOptional, IsString, Min, MinLength } from "class-validator";
+import { IsEmail, IsIn, IsInt, IsOptional, IsString, Min, MinLength } from "class-validator";
+import { AccountCategory, accountCategoriesForRole } from "@imeceburada/shared";
 
 export class RegisterCandidateDto {
   @Transform(({ value }) => (typeof value === "string" ? value.trim().toLowerCase() : value))
@@ -38,4 +39,13 @@ export class RegisterCandidateDto {
   @IsInt()
   @Min(0)
   expectedSalaryMax?: number;
+
+  /**
+   * Opsiyonel — mobil uygulama henüz bu alanı göndermiyor (Aşama 6'da eklenecek);
+   * boş geçilirse CandidateProfile.accountCategory kolonunun veritabanı
+   * varsayılanı (USTA_KALFA) kullanılır.
+   */
+  @IsOptional()
+  @IsIn(accountCategoriesForRole("CANDIDATE"))
+  accountCategory?: AccountCategory;
 }

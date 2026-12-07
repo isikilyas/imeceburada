@@ -1,5 +1,6 @@
 import { Transform } from "class-transformer";
-import { IsArray, IsEmail, IsOptional, IsString, Length, MinLength } from "class-validator";
+import { IsArray, IsEmail, IsIn, IsOptional, IsString, Length, MinLength } from "class-validator";
+import { AccountCategory, accountCategoriesForRole } from "@imeceburada/shared";
 
 export class RegisterSupplierDto {
   @Transform(({ value }) => (typeof value === "string" ? value.trim().toLowerCase() : value))
@@ -34,4 +35,13 @@ export class RegisterSupplierDto {
   @IsString()
   @MinLength(10)
   phone!: string;
+
+  /**
+   * Opsiyonel — mobil uygulama henüz bu alanı göndermiyor (Aşama 6'da eklenecek);
+   * boş geçilirse SupplierProfile.accountCategory kolonunun veritabanı
+   * varsayılanı (TEDARIKCI) kullanılır.
+   */
+  @IsOptional()
+  @IsIn(accountCategoriesForRole("SUPPLIER"))
+  accountCategory?: AccountCategory;
 }
