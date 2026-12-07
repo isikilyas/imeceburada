@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { SearchBox } from "@/components/search-box";
 import Image from "next/image";
 
 /**
@@ -201,7 +200,6 @@ export function Header() {
             guestLinks
           )}
 
-          <SearchBox className="w-40 2xl:w-56" />
           <LanguageSwitcher />
         </nav>
 
@@ -232,7 +230,6 @@ export function Header() {
           ref={mobileMenuRef}
           className="flex flex-col gap-1 border-t border-ink-800 px-4 pb-4 pt-2 text-base [&>a]:block [&>a]:rounded-md [&>a]:px-3 [&>a]:py-2.5 [&>a]:hover:bg-ink-800 [&>button]:px-3 [&>button]:py-2.5 xl:hidden"
         >
-          <SearchBox className="mb-2 mt-1" onSubmit={() => setMenuOpen(false)} />
           {primaryLinks}
           {mobileAccountLinks}
         </nav>
