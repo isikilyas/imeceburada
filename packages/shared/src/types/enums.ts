@@ -1,5 +1,24 @@
 export type UserRole = "CANDIDATE" | "COMPANY" | "SUPPLIER" | "SUBCONTRACTOR" | "ADMIN";
 
+/**
+ * Kayıt ekranındaki "Üyelik Türünü Seçin" adımının 10 bağımsız üyelik türü.
+ * Her biri tek bir UserRole'e bağlanır (bkz. ACCOUNT_CATEGORIES'teki legacyRole) —
+ * tablo/izin yapısı hâlâ UserRole'e göre işliyor, bu sadece o rolün hangi
+ * alt-türü olduğunu ayırt eder (kayıt alanları, panel metni, taksonomi
+ * varsayılanları ve arama filtreleri için).
+ */
+export type AccountCategory =
+  | "ANA_FIRMA"
+  | "BIREYSEL_IS_VEREN"
+  | "TASERON"
+  | "HAFRIYAT_NAKLIYE"
+  | "PROJE_MUHENDISLIK"
+  | "ISG_DENETIM"
+  | "PEYZAJ"
+  | "USTA_KALFA"
+  | "TEKNIK_KADRO"
+  | "TEDARIKCI";
+
 export type EmploymentType = "FULL_TIME" | "PART_TIME" | "DAILY" | "SALARIED" | "CONTRACT";
 
 export type JobStatus = "ACTIVE" | "CLOSED";
