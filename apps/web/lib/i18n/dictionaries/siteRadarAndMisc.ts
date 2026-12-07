@@ -473,6 +473,8 @@ export const searchDict: Record<Locale, Record<string, any>> = {
     jobsHeading: "İş İlanları ({{count}})",
     equipmentHeading: "Ekipman İlanları ({{count}})",
     materialsHeading: "Malzeme İlanları ({{count}})",
+    candidatesHeading: "Adaylar ({{count}})",
+    subcontractorsHeading: "Taşeronlar ({{count}})",
   },
   en: {
     heading: "Search Results",
@@ -482,6 +484,8 @@ export const searchDict: Record<Locale, Record<string, any>> = {
     jobsHeading: "Job Listings ({{count}})",
     equipmentHeading: "Equipment Listings ({{count}})",
     materialsHeading: "Material Listings ({{count}})",
+    candidatesHeading: "Candidates ({{count}})",
+    subcontractorsHeading: "Subcontractors ({{count}})",
   },
   de: {
     heading: "Suchergebnisse",
@@ -491,6 +495,8 @@ export const searchDict: Record<Locale, Record<string, any>> = {
     jobsHeading: "Stellenanzeigen ({{count}})",
     equipmentHeading: "Geräteanzeigen ({{count}})",
     materialsHeading: "Materialanzeigen ({{count}})",
+    candidatesHeading: "Kandidaten ({{count}})",
+    subcontractorsHeading: "Subunternehmer ({{count}})",
   },
   ru: {
     heading: "Результаты поиска",
@@ -500,6 +506,8 @@ export const searchDict: Record<Locale, Record<string, any>> = {
     jobsHeading: "Вакансии ({{count}})",
     equipmentHeading: "Объявления о технике ({{count}})",
     materialsHeading: "Объявления о материалах ({{count}})",
+    candidatesHeading: "Кандидаты ({{count}})",
+    subcontractorsHeading: "Субподрядчики ({{count}})",
   },
   ar: {
     heading: "نتائج البحث",
@@ -509,6 +517,8 @@ export const searchDict: Record<Locale, Record<string, any>> = {
     jobsHeading: "إعلانات الوظائف ({{count}})",
     equipmentHeading: "إعلانات المعدات ({{count}})",
     materialsHeading: "إعلانات المواد ({{count}})",
+    candidatesHeading: "المرشحون ({{count}})",
+    subcontractorsHeading: "مقاولو الباطن ({{count}})",
   },
   es: {
     heading: "Resultados de búsqueda",
@@ -518,6 +528,8 @@ export const searchDict: Record<Locale, Record<string, any>> = {
     jobsHeading: "Ofertas de empleo ({{count}})",
     equipmentHeading: "Anuncios de equipos ({{count}})",
     materialsHeading: "Anuncios de materiales ({{count}})",
+    candidatesHeading: "Candidatos ({{count}})",
+    subcontractorsHeading: "Subcontratistas ({{count}})",
   },
   fr: {
     heading: "Résultats de recherche",
@@ -527,5 +539,7 @@ export const searchDict: Record<Locale, Record<string, any>> = {
     jobsHeading: "Offres d'emploi ({{count}})",
     equipmentHeading: "Annonces de matériel ({{count}})",
     materialsHeading: "Annonces de matériaux ({{count}})",
+    candidatesHeading: "Candidats ({{count}})",
+    subcontractorsHeading: "Sous-traitants ({{count}})",
   },
 };

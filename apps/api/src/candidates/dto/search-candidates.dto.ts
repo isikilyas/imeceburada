@@ -26,6 +26,12 @@ export class SearchCandidatesDto {
   @MaxLength(60)
   skill?: string;
 
+  /** Genel arama kutusu — ad, meslek ve yetenek alanlarında birlikte arar. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  q?: string;
+
   @IsOptional()
   @Type(() => Number)
   @IsInt()

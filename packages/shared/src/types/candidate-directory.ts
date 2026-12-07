@@ -32,6 +32,8 @@ export interface CandidateDirectorySearchQuery {
   machineSpecialty?: string;
   /** skills alanında (serbest metin) kısmi eşleşme araması — tüm mesleklerde kullanılabilir. */
   skill?: string;
+  /** Genel arama kutusu — ad, meslek ve yetenek alanlarında birlikte arar. */
+  q?: string;
   page?: number;
   pageSize?: number;
 }

@@ -18,6 +18,8 @@ export interface SubcontractorDirectorySearchQuery {
   tradeCategory?: string;
   city?: string;
   district?: string;
+  /** Genel arama kutusu — firma adı, açıklama ve meslek dalında birlikte arar. */
+  q?: string;
   page?: number;
   pageSize?: number;
 }
