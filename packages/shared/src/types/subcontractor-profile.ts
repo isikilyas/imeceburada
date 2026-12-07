@@ -1,5 +1,9 @@
+import { AccountCategory } from "./enums";
+
 export interface SubcontractorProfileDto {
   id: string;
+  /** Kayıt sırasında seçilen üyelik türü — TASERON/HAFRIYAT_NAKLIYE/PROJE_MUHENDISLIK/ISG_DENETIM/PEYZAJ. */
+  accountCategory: AccountCategory;
   companyName: string;
   phone?: string | null;
   phoneVisible: boolean;

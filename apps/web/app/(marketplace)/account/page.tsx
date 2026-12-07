@@ -4,6 +4,8 @@ import { FormEvent, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import {
+  ACCOUNT_CATEGORIES,
+  AccountCategory,
   AvailabilityStatus,
   CandidateProfileDto,
   CompanyProfileDto,
@@ -56,6 +58,12 @@ interface AccountFields {
   title?: string | null;
   phone?: string | null;
   photoUrl?: string | null;
+}
+
+/** Hesabım panelinin üst kartında, genel "Kurumsal/Bireysel" rozetinin yerine gösterilecek üyelik türü etiketi. */
+function accountCategoryBadgeLabel(category: AccountCategory): string | undefined {
+  const match = ACCOUNT_CATEGORIES.find((c) => c.value === category);
+  return match ? `${match.icon} ${match.label}` : undefined;
 }
 
 function ActivityCard({ title, hint, href }: { title: string; hint: string; href: string }) {
@@ -189,6 +197,7 @@ function CandidateAccountPanel() {
         lastLoginAt={profile.lastLoginAt}
         pendingEmail={profile.pendingEmail}
         isCorporate={false}
+        accountTypeLabel={accountCategoryBadgeLabel(profile.accountCategory)}
       />
       <TabNav tabs={tabs} active={tab} onChange={(id) => setTab(id as Tab)} />
 
@@ -559,6 +568,7 @@ function CompanyAccountPanel() {
         lastLoginAt={profile.lastLoginAt}
         pendingEmail={profile.pendingEmail}
         isCorporate
+        accountTypeLabel={accountCategoryBadgeLabel(profile.accountCategory)}
       />
       <TabNav tabs={tabs} active={tab} onChange={(id) => setTab(id as Tab)} />
 
@@ -809,6 +819,7 @@ function SupplierAccountPanel() {
         lastLoginAt={profile.lastLoginAt}
         pendingEmail={profile.pendingEmail}
         isCorporate
+        accountTypeLabel={accountCategoryBadgeLabel(profile.accountCategory)}
       />
       <TabNav tabs={tabs} active={tab} onChange={(id) => setTab(id as Tab)} />
 
@@ -1034,6 +1045,7 @@ function SubcontractorAccountPanel() {
         lastLoginAt={profile.lastLoginAt}
         pendingEmail={profile.pendingEmail}
         isCorporate
+        accountTypeLabel={accountCategoryBadgeLabel(profile.accountCategory)}
       />
       <TabNav tabs={tabs} active={tab} onChange={(id) => setTab(id as Tab)} />
 

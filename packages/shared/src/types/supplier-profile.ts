@@ -1,5 +1,9 @@
+import { AccountCategory } from "./enums";
+
 export interface SupplierProfileDto {
   id: string;
+  /** Kayıt sırasında seçilen üyelik türü — şu an için her zaman TEDARIKCI. */
+  accountCategory: AccountCategory;
   companyName: string;
   phone?: string | null;
   phoneVisible: boolean;
