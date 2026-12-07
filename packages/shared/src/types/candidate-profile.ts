@@ -1,7 +1,9 @@
-import { AvailabilityStatus, ExpectedRatePeriod } from "./enums";
+import { AccountCategory, AvailabilityStatus, ExpectedRatePeriod } from "./enums";
 
 export interface CandidateProfileDto {
   id: string;
+  /** Kayıt sırasında seçilen üyelik türü — USTA_KALFA veya TEKNIK_KADRO. */
+  accountCategory: AccountCategory;
   fullName: string;
   phone?: string | null;
   phoneVisible: boolean;

@@ -1,8 +1,12 @@
+import { AccountCategory } from "./enums";
+
 export type CompanyAccountType = "INDIVIDUAL" | "COMPANY";
 
 export interface CompanyProfileDto {
   id: string;
   accountType: CompanyAccountType;
+  /** Kayıt sırasında seçilen üyelik türü — ANA_FIRMA veya BIREYSEL_IS_VEREN. */
+  accountCategory: AccountCategory;
   companyName: string;
   sector?: string | null;
   maxSalaryOffer?: number | null;
