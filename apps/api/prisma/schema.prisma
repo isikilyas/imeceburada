@@ -23,6 +23,35 @@ enum CompanyAccountType {
   COMPANY
 }
 
+/// Kayıt ekranındaki "Üyelik Türünü Seçin" adımının 10 bağımsız üyelik türü —
+/// her biri kendi kayıt alanlarını/panel metnini/varsayılan meslek alanlarını
+/// belirler. Hangi profil tablosuna (CandidateProfile/CompanyProfile/
+/// SupplierProfile/SubcontractorProfile) ait olduğu aşağıda parantez içinde
+/// belirtilmiştir — tablo/izin yapısı değişmedi, bu sadece o tablonun
+/// alt-türünü ayırt eder.
+enum AccountCategory {
+  /// CompanyProfile — İş Veren / Müteahhit / Ana Firma
+  ANA_FIRMA
+  /// CompanyProfile — Bireysel İş Veren / Tadilat & Mülk Sahibi
+  BIREYSEL_IS_VEREN
+  /// SubcontractorProfile — Taşeron Firmalar (genel)
+  TASERON
+  /// SubcontractorProfile — Hafriyat / Zemin / Nakliye / İş Makinesi & Ekipman
+  HAFRIYAT_NAKLIYE
+  /// SubcontractorProfile — Proje / Mühendislik / Danışmanlık Ofisleri
+  PROJE_MUHENDISLIK
+  /// SubcontractorProfile — İSG / Yapı Denetim / Test & Laboratuvar
+  ISG_DENETIM
+  /// SubcontractorProfile — Peyzaj / Çevre Düzenleme / Dış Mekan
+  PEYZAJ
+  /// CandidateProfile — Usta / Kalfa / Saha Personeli
+  USTA_KALFA
+  /// CandidateProfile — Teknik Kadro (Mimar/Mühendis/Tekniker/Şantiye Şefi)
+  TEKNIK_KADRO
+  /// SupplierProfile — Tedarikçi / Üretici / Nalbur (tek, dallanma yok)
+  TEDARIKCI
+}
+
 enum EmploymentType {
   FULL_TIME
   PART_TIME
@@ -221,6 +250,9 @@ model CandidateProfile {
   skills                           String[]           @default([])
   workPreferences                  String[]           @default([])
   primaryTradeCategory             String?
+  /// Kayıt sırasında seçilen üyelik türü — Usta/Kalfa/Saha Personeli veya Teknik Kadro.
+  /// Geriye dönük satırlar primaryTradeCategory'ye göre tahmini dolduruldu (bkz. migration).
+  accountCategory                  AccountCategory    @default(USTA_KALFA)
   /// Sadece primaryTradeCategory "HAFRIYAT_OPERATORU" iken anlamlı — uzman olunan hafriyat makineleri.
   machineSpecialties               String[]           @default([])
   isPublic                         Boolean            @default(false)
@@ -255,6 +287,9 @@ model CompanyProfile {
   user                 User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// Firma mı yoksa kendi evini/arsasını yaptıracak bireysel kullanıcı mı — varsayılan COMPANY (geriye dönük uyumluluk).
   accountType          CompanyAccountType @default(COMPANY)
+  /// Kayıt sırasında seçilen üyelik türü — İş Veren/Müteahhit/Ana Firma veya
+  /// Bireysel İş Veren/Tadilat. Geriye dönük satırlar accountType'tan türetildi.
+  accountCategory      AccountCategory    @default(ANA_FIRMA)
   companyName          String
   sector               String?
   /// Verebileceği azami maaş (aylık, TL) — Hesabım panelinden veya kayıt sırasında girilir,
@@ -311,9 +346,9 @@ model CompanyProfile {
 /// COMPANY gibi ücretli üyelik alır ama sadece inşaat malzemesi ilanı
 /// (MaterialListing) verebilir, iş ilanı açamaz.
 model SupplierProfile {
-  id                   String   @id @default(uuid())
-  userId               String   @unique
-  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                   String          @id @default(uuid())
+  userId               String          @unique
+  user                 User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   companyName          String
   city                 String
   district             String?
@@ -329,6 +364,8 @@ model SupplierProfile {
   companyEmail         String?
   logoUrl              String?
   supplyCategories     String[]
+  /// Kayıt sırasında seçilen üyelik türü — tek değer, dallanma yok (Tedarikçi/Üretici/Nalbur).
+  accountCategory      AccountCategory @default(TEDARIKCI)
 
   phone                      String?
   /// Telefon numarasının başka kullanıcılara gösterilip gösterilmeyeceği —
@@ -366,9 +403,9 @@ model SupplierProfile {
 /// firmaları temsil eder (örn. "kalıpçı taşeron firması"). COMPANY gibi
 /// ücretli üyelik alır, dizin üzerinden diğer şirketler tarafından aranabilir.
 model SubcontractorProfile {
-  id                   String   @id @default(uuid())
-  userId               String   @unique
-  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                   String          @id @default(uuid())
+  userId               String          @unique
+  user                 User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   companyName          String
   city                 String
   district             String?
@@ -384,7 +421,11 @@ model SubcontractorProfile {
   /// Hesabın giriş e-postasından bağımsız, isteğe bağlı firma iletişim e-postası.
   companyEmail         String?
   logoUrl              String?
-  isPublic             Boolean  @default(true)
+  isPublic             Boolean         @default(true)
+  /// Kayıt sırasında seçilen üyelik türü — Taşeron Firmalar, Hafriyat/Nakliye/
+  /// İş Makinesi, Proje/Mühendislik/Danışmanlık, İSG/Yapı Denetim/Test-Lab veya
+  /// Peyzaj/Çevre. Geriye dönük satırlar tradeCategories'e göre tahmini dolduruldu.
+  accountCategory      AccountCategory @default(TASERON)
 
   phone                      String?
   /// Telefon numarasının başka kullanıcılara gösterilip gösterilmeyeceği —
