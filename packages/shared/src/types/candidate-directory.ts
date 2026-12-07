@@ -1,4 +1,4 @@
-import { AvailabilityStatus, ExpectedRatePeriod } from "./enums";
+import { AccountCategory, AvailabilityStatus, ExpectedRatePeriod } from "./enums";
 
 export interface CandidateDirectoryEntryDto {
   id: string;
@@ -7,6 +7,7 @@ export interface CandidateDirectoryEntryDto {
   district?: string | null;
   experienceYears: number;
   primaryTradeCategory?: string | null;
+  accountCategory: AccountCategory;
   skills: string[];
   workPreferences: string[];
   machineSpecialties: string[];
@@ -26,6 +27,8 @@ export interface CandidateDirectoryDetailDto extends CandidateDirectoryEntryDto 
 
 export interface CandidateDirectorySearchQuery {
   tradeCategory?: string;
+  /** Usta/Kalfa veya Teknik Kadro — kayıt sırasında seçilen üyelik türüne göre daraltma. */
+  accountCategory?: AccountCategory;
   city?: string;
   district?: string;
   /** Sadece tradeCategory "HAFRIYAT_OPERATORU" iken anlamlı bir filtre. */

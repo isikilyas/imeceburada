@@ -18,6 +18,7 @@ export class SubcontractorsService {
       isPublic: true,
       user: { deactivatedAt: null },
       ...(query.tradeCategory ? { tradeCategories: { has: query.tradeCategory } } : {}),
+      ...(query.accountCategory ? { accountCategory: query.accountCategory } : {}),
       ...(query.city ? { city: query.city } : {}),
       ...(query.district ? { district: query.district } : {}),
     };
@@ -75,6 +76,7 @@ export class SubcontractorsService {
         city: s.city,
         district: s.district,
         tradeCategories: s.tradeCategories,
+        accountCategory: s.accountCategory,
         description: s.description,
       })),
       total,
@@ -98,6 +100,7 @@ export class SubcontractorsService {
       city: subcontractor.city,
       district: subcontractor.district,
       tradeCategories: subcontractor.tradeCategories,
+      accountCategory: subcontractor.accountCategory,
       description: subcontractor.description,
       phone: subcontractor.phoneVisible ? subcontractor.phone : null,
       portfolioItems: subcontractor.portfolioItems.map((p) => ({
