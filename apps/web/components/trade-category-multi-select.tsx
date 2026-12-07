@@ -8,11 +8,16 @@ import { useLocale } from "@/lib/i18n/locale-context";
 interface TradeCategoryMultiSelectProps {
   values: string[];
   onChange: (values: string[]) => void;
+  /** Verilirse sadece bu etiketteki Alan'lar gösterilir (üyelik türüne göre daraltma). */
+  allowedFieldLabels?: string[];
 }
 
-export function TradeCategoryMultiSelect({ values, onChange }: TradeCategoryMultiSelectProps) {
+export function TradeCategoryMultiSelect({ values, onChange, allowedFieldLabels }: TradeCategoryMultiSelectProps) {
   const { t } = useLocale();
-  const [pending, setPending] = useState(TRADE_FIELDS[0].branches[0].professions[0].value);
+  const firstField = allowedFieldLabels
+    ? TRADE_FIELDS.find((f) => allowedFieldLabels.includes(f.label)) ?? TRADE_FIELDS[0]
+    : TRADE_FIELDS[0];
+  const [pending, setPending] = useState(firstField.branches[0].professions[0].value);
 
   function handleAdd() {
     if (values.includes(pending)) return;
@@ -46,7 +51,7 @@ export function TradeCategoryMultiSelect({ values, onChange }: TradeCategoryMult
         </div>
       )}
 
-      <TradeCategorySelect value={pending} onChange={setPending} />
+      <TradeCategorySelect value={pending} onChange={setPending} allowedFieldLabels={allowedFieldLabels} />
       <button
         type="button"
         onClick={handleAdd}

@@ -1,4 +1,5 @@
 export * from "./constants/tradeCategories";
+export * from "./constants/accountCategories";
 export * from "./constants/provinces";
 export * from "./constants/districts";
 export * from "./constants/materialTypes";

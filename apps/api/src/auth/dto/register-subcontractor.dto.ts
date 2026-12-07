@@ -1,5 +1,6 @@
 import { Transform } from "class-transformer";
-import { ArrayMinSize, IsArray, IsEmail, IsOptional, IsString, Length, MinLength } from "class-validator";
+import { ArrayMinSize, IsArray, IsEmail, IsIn, IsOptional, IsString, Length, MinLength } from "class-validator";
+import { AccountCategory, accountCategoriesForRole } from "@imeceburada/shared";
 
 export class RegisterSubcontractorDto {
   @Transform(({ value }) => (typeof value === "string" ? value.trim().toLowerCase() : value))
@@ -38,4 +39,13 @@ export class RegisterSubcontractorDto {
   @IsString()
   @MinLength(10)
   phone!: string;
+
+  /**
+   * Opsiyonel — mobil uygulama henüz bu alanı göndermiyor (Aşama 6'da eklenecek);
+   * boş geçilirse SubcontractorProfile.accountCategory kolonunun veritabanı
+   * varsayılanı (TASERON) kullanılır.
+   */
+  @IsOptional()
+  @IsIn(accountCategoriesForRole("SUBCONTRACTOR"))
+  accountCategory?: AccountCategory;
 }

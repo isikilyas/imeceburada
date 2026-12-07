@@ -1,4 +1,4 @@
-import { UserRole } from "./enums";
+import { AccountCategory, UserRole } from "./enums";
 
 export interface AuthUser {
   id: string;
@@ -23,6 +23,8 @@ export interface RegisterCandidateInput {
   district?: string;
   phone: string;
   expectedSalaryMin?: number;
+  /** Üyelik Türünü Seçin adımında seçilen tür — USTA_KALFA veya TEKNIK_KADRO. */
+  accountCategory: AccountCategory;
 }
 
 export interface RegisterCompanyInput {
@@ -34,6 +36,8 @@ export interface RegisterCompanyInput {
   city: string;
   district?: string;
   phone: string;
+  /** Üyelik Türünü Seçin adımında seçilen tür — ANA_FIRMA veya BIREYSEL_IS_VEREN. */
+  accountCategory: AccountCategory;
 }
 
 export interface RegisterSupplierInput {
@@ -44,6 +48,8 @@ export interface RegisterSupplierInput {
   district?: string;
   supplyCategories?: string[];
   phone: string;
+  /** Üyelik Türünü Seçin adımında seçilen tür — şu an için her zaman TEDARIKCI. */
+  accountCategory: AccountCategory;
 }
 
 export interface RegisterSubcontractorInput {
@@ -55,6 +61,8 @@ export interface RegisterSubcontractorInput {
   tradeCategories: string[];
   description?: string;
   phone: string;
+  /** Üyelik Türünü Seçin adımında seçilen tür — TASERON/HAFRIYAT_NAKLIYE/PROJE_MUHENDISLIK/ISG_DENETIM/PEYZAJ. */
+  accountCategory: AccountCategory;
 }
 
 export interface LoginInput {

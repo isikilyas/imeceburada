@@ -10,6 +10,8 @@ interface TradeCategorySelectProps {
   value: string;
   onChange: (value: string) => void;
   allowEmpty?: boolean;
+  /** Verilirse sadece bu etiketteki Alan'lar gösterilir (üyelik türüne göre daraltma). */
+  allowedFieldLabels?: string[];
 }
 
 function findLocation(value: string) {
@@ -33,14 +35,22 @@ function searchProfessions(query: string) {
   return TRADE_CATEGORIES.filter((p) => normalizeTr(p.label).includes(q)).slice(0, 8);
 }
 
-export function TradeCategorySelect({ value, onChange, allowEmpty = false }: TradeCategorySelectProps) {
+export function TradeCategorySelect({
+  value,
+  onChange,
+  allowEmpty = false,
+  allowedFieldLabels,
+}: TradeCategorySelectProps) {
   const { t } = useLocale();
+  const fields = allowedFieldLabels
+    ? TRADE_FIELDS.filter((f) => allowedFieldLabels.includes(f.label))
+    : TRADE_FIELDS;
   const located = findLocation(value);
   const [fieldLabel, setFieldLabel] = useState(
-    located?.fieldLabel ?? (allowEmpty ? "" : TRADE_FIELDS[0].label),
+    located?.fieldLabel ?? (allowEmpty ? "" : fields[0].label),
   );
   const [branchLabel, setBranchLabel] = useState(
-    located?.branchLabel ?? (allowEmpty ? "" : TRADE_FIELDS[0].branches[0].label),
+    located?.branchLabel ?? (allowEmpty ? "" : fields[0].branches[0].label),
   );
   const [showCustom, setShowCustom] = useState(false);
   const [search, setSearch] = useState("");
@@ -60,14 +70,14 @@ export function TradeCategorySelect({ value, onChange, allowEmpty = false }: Tra
     setSearch("");
   }
 
-  const field = TRADE_FIELDS.find((f) => f.label === fieldLabel);
+  const field = fields.find((f) => f.label === fieldLabel);
   const branches = field?.branches ?? [];
   const branch = branches.find((b) => b.label === branchLabel);
   const professions = branch?.professions ?? [];
 
   function handleFieldChange(nextFieldLabel: string) {
     setFieldLabel(nextFieldLabel);
-    const nextField = TRADE_FIELDS.find((f) => f.label === nextFieldLabel);
+    const nextField = fields.find((f) => f.label === nextFieldLabel);
     const nextBranch = nextField?.branches[0];
     if (allowEmpty || !nextBranch) {
       setBranchLabel("");
@@ -128,7 +138,7 @@ export function TradeCategorySelect({ value, onChange, allowEmpty = false }: Tra
       <Field label={t("formComponents.tradeCategory.field")}>
         <select value={fieldLabel} onChange={(e) => handleFieldChange(e.target.value)} className={selectClass}>
           {allowEmpty && <option value="">{t("formComponents.tradeCategory.allFields")}</option>}
-          {TRADE_FIELDS.map((f) => (
+          {fields.map((f) => (
             <option key={f.label} value={f.label}>
               {f.icon} {f.label}
             </option>

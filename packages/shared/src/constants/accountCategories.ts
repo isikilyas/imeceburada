@@ -18,75 +18,80 @@ export const ACCOUNT_CATEGORIES: AccountCategoryOption[] = [
     value: "ANA_FIRMA",
     label: "İş Veren / Müteahhit / Ana Firma",
     description: "Proje yürütüyor, ilan açıp usta/taşeron/tedarikçi arıyorsunuz.",
-    icon: "apartment",
+    icon: "🏢",
     legacyRole: "COMPANY",
   },
   {
     value: "TASERON",
     label: "Taşeron Firmalar",
     description: "Belirli bir işi anahtar teslim üstleniyor, ilanlara başvuruyorsunuz.",
-    icon: "engineering",
+    icon: "🧰",
     legacyRole: "SUBCONTRACTOR",
   },
   {
     value: "USTA_KALFA",
     label: "Usta / Kalfa / Saha Personeli",
     description: "Kendi adınıza iş arıyorsunuz.",
-    icon: "construction",
+    icon: "🔨",
     legacyRole: "CANDIDATE",
   },
   {
     value: "TEDARIKCI",
     label: "Tedarikçi / Üretici / Nalbur",
     description: "İnşaat malzemesi satıyor ya da kiralıyorsunuz.",
-    icon: "inventory_2",
+    icon: "📦",
     legacyRole: "SUPPLIER",
   },
   {
     value: "HAFRIYAT_NAKLIYE",
     label: "Hafriyat / Zemin / Nakliye / İş Makinesi & Ekipman",
     description: "Hafriyat, nakliye veya iş makinesi/operatör hizmeti veriyorsunuz.",
-    icon: "local_shipping",
+    icon: "🚜",
     legacyRole: "SUBCONTRACTOR",
   },
   {
     value: "TEKNIK_KADRO",
     label: "Teknik Kadro (Mimar / Mühendis / Tekniker / Şantiye Şefi)",
     description: "Teknik ofis ya da saha yönetimi pozisyonunda iş arıyorsunuz.",
-    icon: "architecture",
+    icon: "📐",
     legacyRole: "CANDIDATE",
   },
   {
     value: "PROJE_MUHENDISLIK",
     label: "Proje / Mühendislik / Danışmanlık Ofisleri",
     description: "Proje, mühendislik veya danışmanlık hizmeti veriyorsunuz.",
-    icon: "design_services",
+    icon: "🏛️",
     legacyRole: "SUBCONTRACTOR",
   },
   {
     value: "ISG_DENETIM",
     label: "İSG / Yapı Denetim / Test & Laboratuvar",
     description: "İş güvenliği, yapı denetimi veya laboratuvar/test hizmeti veriyorsunuz.",
-    icon: "health_and_safety",
+    icon: "🦺",
     legacyRole: "SUBCONTRACTOR",
   },
   {
     value: "PEYZAJ",
     label: "Peyzaj / Çevre Düzenleme / Dış Mekan",
     description: "Peyzaj, bahçe veya dış mekan düzenleme hizmeti veriyorsunuz.",
-    icon: "park",
+    icon: "🌳",
     legacyRole: "SUBCONTRACTOR",
   },
   {
     value: "BIREYSEL_IS_VEREN",
     label: "Bireysel İş Veren / Tadilat & Mülk Sahibi",
     description: "Kendi evinizde/mülkünüzde küçük bir iş yaptıracaksınız — firma değilsiniz.",
-    icon: "home_repair_service",
+    icon: "🏠",
     legacyRole: "COMPANY",
   },
 ];
 
 export const ACCOUNT_CATEGORY_VALUES = ACCOUNT_CATEGORIES.map((c) => c.value) as [AccountCategory, ...AccountCategory[]];
+
+/** Bir UserRole'ün kayıt ekranında hangi üyelik türü kartlarını gösterebileceği (ör. DTO doğrulaması için). */
+export function accountCategoriesForRole(role: UserRole): AccountCategory[] {
+  return ACCOUNT_CATEGORIES.filter((c) => c.legacyRole === role).map((c) => c.value);
+}
 
 /**
  * Her üyelik türü için kayıt ekranındaki meslek/branş seçiminde hangi

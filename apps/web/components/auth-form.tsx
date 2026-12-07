@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { TURKISH_PROVINCES, UserRole } from "@imeceburada/shared";
+import { ACCOUNT_CATEGORIES, ACCOUNT_CATEGORY_TRADE_FIELDS, AccountCategory, TURKISH_PROVINCES } from "@imeceburada/shared";
 import { useAuth } from "@/lib/auth-context";
 import { ApiError } from "@/lib/api-client";
 import { Field, inputClass, PasswordInput } from "@/components/form";
@@ -12,22 +12,6 @@ import { TradeCategoryMultiSelect } from "@/components/trade-category-multi-sele
 import { MaterialCategoryMultiSelect } from "@/components/material-category-multi-select";
 import { CompanyNameWarning } from "@/components/company-name-warning";
 import { useLocale } from "@/lib/i18n/locale-context";
-
-type RegisterableRole = Extract<UserRole, "CANDIDATE" | "COMPANY" | "SUPPLIER" | "SUBCONTRACTOR">;
-
-const ROLE_LABELS: Record<RegisterableRole, string> = {
-  CANDIDATE: "İş Arayan Olarak",
-  COMPANY: "Firma Olarak",
-  SUBCONTRACTOR: "Taşeron Olarak",
-  SUPPLIER: "Tedarikçi Firma Olarak",
-};
-
-const ROLE_DESCRIPTIONS: Record<RegisterableRole, string> = {
-  CANDIDATE: "Kendi adına iş arıyorsun, firmalar seni bulup iletişime geçsin.",
-  COMPANY: "Projen için personel, ekip veya taşeron arıyorsun.",
-  SUBCONTRACTOR: "Bir işi anahtar teslim üstleniyorsun (ör. kalıp, sıva taşeronluğu).",
-  SUPPLIER: "Malzeme veya ekipman satıyor ya da kiralıyorsun.",
-};
 
 const REMEMBERED_IDENTIFIER_KEY = "imeceburada.rememberedIdentifier";
 
@@ -80,7 +64,10 @@ export function AuthForm({ defaultTab }: AuthFormProps) {
   }
 
   // Kayıt alanları
-  const [role, setRole] = useState<RegisterableRole>("CANDIDATE");
+  const [registerStep, setRegisterStep] = useState<"category" | "details">("category");
+  const [accountCategory, setAccountCategory] = useState<AccountCategory | null>(null);
+  const selectedCategory = ACCOUNT_CATEGORIES.find((c) => c.value === accountCategory) ?? null;
+  const role = selectedCategory?.legacyRole;
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [regPassword, setRegPassword] = useState("");
@@ -97,6 +84,10 @@ export function AuthForm({ defaultTab }: AuthFormProps) {
   async function handleRegisterSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!accountCategory || !role) {
+      setError("Lütfen üyelik türünü seçin");
+      return;
+    }
     if (regPassword !== regPasswordConfirm) {
       setError("Şifreler eşleşmiyor");
       return;
@@ -112,6 +103,7 @@ export function AuthForm({ defaultTab }: AuthFormProps) {
           city,
           district: districtValue,
           phone,
+          accountCategory,
         });
       } else if (role === "COMPANY") {
         await registerCompany({
@@ -122,6 +114,7 @@ export function AuthForm({ defaultTab }: AuthFormProps) {
           district: districtValue,
           sector: sector || undefined,
           phone,
+          accountCategory,
         });
       } else if (role === "SUPPLIER") {
         await registerSupplier({
@@ -132,6 +125,7 @@ export function AuthForm({ defaultTab }: AuthFormProps) {
           district: districtValue,
           supplyCategories: supplyCategories.length > 0 ? supplyCategories : undefined,
           phone,
+          accountCategory,
         });
       } else {
         if (tradeCategories.length === 0) {
@@ -148,6 +142,7 @@ export function AuthForm({ defaultTab }: AuthFormProps) {
           tradeCategories,
           description: description || undefined,
           phone,
+          accountCategory,
         });
       }
       router.push("/");
@@ -233,26 +228,53 @@ export function AuthForm({ defaultTab }: AuthFormProps) {
             </span>
           </div>
         </>
-      ) : (
+      ) : registerStep === "category" ? (
         <>
-          <h1 className="mb-6 text-2xl font-semibold text-silver-300">{t("pages.registerHeading")}</h1>
+          <h1 className="mb-2 text-2xl font-semibold text-silver-300">Üyelik Türünü Seçin</h1>
+          <p className="mb-6 text-xs text-silver-500">
+            Platformda en çok neye benziyorsan onu seç — kayıt formu ve panelin ona göre şekillenecek.
+          </p>
 
-          <div className="mb-6 grid grid-cols-2 gap-2">
-            {(Object.keys(ROLE_LABELS) as RegisterableRole[]).map((r) => (
+          <div className="grid grid-cols-1 gap-2">
+            {ACCOUNT_CATEGORIES.map((c) => (
               <button
-                key={r}
+                key={c.value}
                 type="button"
-                onClick={() => setRole(r)}
-                className={`rounded-md px-2 py-2 text-xs font-medium leading-tight ${
-                  role === r ? "bg-gold-500 text-ink-950" : "border border-ink-700 text-silver-400"
-                }`}
+                onClick={() => {
+                  setAccountCategory(c.value);
+                  setRegisterStep("details");
+                }}
+                className="flex items-start gap-3 rounded-md border border-ink-700 p-3 text-left hover:border-gold-500"
               >
-                {ROLE_LABELS[r]}
+                <span className="text-xl leading-none">{c.icon}</span>
+                <span>
+                  <span className="block text-sm font-medium text-silver-200">{c.label}</span>
+                  <span className="block text-xs text-silver-500">{c.description}</span>
+                </span>
               </button>
             ))}
           </div>
 
-          <p className="-mt-4 mb-6 text-xs text-silver-500">{ROLE_DESCRIPTIONS[role]}</p>
+          <p className="mt-4 text-sm text-silver-500">
+            Zaten hesabın var mı?{" "}
+            <button type="button" onClick={() => switchTab("login")} className="text-gold-400 hover:underline">
+              Giriş yap
+            </button>
+          </p>
+        </>
+      ) : (
+        <>
+          <button
+            type="button"
+            onClick={() => setRegisterStep("category")}
+            className="mb-4 text-xs text-silver-500 hover:text-gold-400"
+          >
+            ‹ Üyelik türünü değiştir
+          </button>
+          <h1 className="mb-1 text-2xl font-semibold text-silver-300">{t("pages.registerHeading")}</h1>
+          <p className="mb-6 text-xs text-silver-500">
+            {selectedCategory?.icon} {selectedCategory?.label}
+          </p>
 
           <form onSubmit={handleRegisterSubmit} className="space-y-4">
             {role === "CANDIDATE" ? (
@@ -268,7 +290,7 @@ export function AuthForm({ defaultTab }: AuthFormProps) {
               </>
             ) : role === "COMPANY" ? (
               <>
-                <Field label="Firma Adı">
+                <Field label={accountCategory === "BIREYSEL_IS_VEREN" ? t("accountPanel.companyAccountType.nameLabelIndividual") : "Firma Adı"}>
                   <input
                     required
                     value={companyName}
@@ -277,9 +299,11 @@ export function AuthForm({ defaultTab }: AuthFormProps) {
                   />
                 </Field>
                 <CompanyNameWarning name={companyName} />
-                <Field label="Sektör (opsiyonel)">
-                  <input value={sector} onChange={(e) => setSector(e.target.value)} className={inputClass} />
-                </Field>
+                {accountCategory !== "BIREYSEL_IS_VEREN" && (
+                  <Field label="Sektör (opsiyonel)">
+                    <input value={sector} onChange={(e) => setSector(e.target.value)} className={inputClass} />
+                  </Field>
+                )}
               </>
             ) : (
               <>
@@ -308,10 +332,14 @@ export function AuthForm({ defaultTab }: AuthFormProps) {
             {role === "SUBCONTRACTOR" && (
               <>
                 <p className="text-xs text-silver-500">
-                  Taşeron Firma üyeliği, hangi branşta taşeronluk yaptığını (örn. kalıp taşeronluğu) diğer firmaların
-                  seni bulabileceği şekilde ilan eder.
+                  {selectedCategory?.label} üyeliği, hangi branşta çalıştığını diğer firmaların seni bulabileceği
+                  şekilde ilan eder.
                 </p>
-                <TradeCategoryMultiSelect values={tradeCategories} onChange={setTradeCategories} />
+                <TradeCategoryMultiSelect
+                  values={tradeCategories}
+                  onChange={setTradeCategories}
+                  allowedFieldLabels={accountCategory ? ACCOUNT_CATEGORY_TRADE_FIELDS[accountCategory] : undefined}
+                />
                 <Field label="Açıklama (opsiyonel)">
                   <textarea
                     rows={2}
