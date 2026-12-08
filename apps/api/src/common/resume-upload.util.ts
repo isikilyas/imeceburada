@@ -4,13 +4,15 @@ import { existsSync, mkdirSync, openSync, readSync, closeSync, renameSync, unlin
 import { join } from "path";
 import { randomUUID } from "crypto";
 
-export const RESUMES_DIR = join(process.cwd(), "resumes");
-
 /**
- * Özgeçmiş dosyaları `uploads/` DIŞINDA, ayrı bir `resumes/` klasörüne yazılır —
- * main.ts'teki useStaticAssets sadece `uploads/`'u servis ettiği için bu klasör
- * doğrudan URL ile asla erişilemez, sadece ownership kontrollü controller üzerinden.
+ * Railway'deki kalıcı disk (volume) servis başına tek klasörle sınırlı ve o da
+ * zaten `uploads/`'a bağlı — bu yüzden özgeçmişler de kalıcı olsun diye
+ * `uploads/resumes/` altında tutuluyor. Bu alt klasör main.ts'te ayrı bir
+ * middleware ile public static serve'den AÇIKÇA engelleniyor (bkz. main.ts),
+ * yani doğrudan URL ile asla erişilemez — sadece ownership kontrollü
+ * `GET /applications/:id/resume` üzerinden.
  */
+export const RESUMES_DIR = join(process.cwd(), "uploads", "resumes");
 export function resumeUploadOptions() {
   return {
     storage: diskStorage({

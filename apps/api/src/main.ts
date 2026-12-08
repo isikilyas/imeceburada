@@ -25,6 +25,14 @@ async function bootstrap() {
     }),
   );
 
+  // Özgeçmişler Railway'in tek-volume kısıtı nedeniyle uploads/resumes altında
+  // tutuluyor (bkz. resume-upload.util.ts) ama HERKESE AÇIK değil — aşağıdaki
+  // useStaticAssets'ten ÖNCE bu alt yolu açıkça engelliyoruz, dosyalara sadece
+  // ownership kontrollü GET /applications/:id/resume üzerinden erişilebilir.
+  app.use("/uploads/resumes", (_req: Request, res: Response) => {
+    res.status(404).end();
+  });
+
   app.useStaticAssets(join(process.cwd(), "uploads"), { prefix: "/uploads" });
 
   // Tüm /api yanıtları kullanıcıya özel olabilir (JWT ile yetkilendirilmiş); tarayıcının

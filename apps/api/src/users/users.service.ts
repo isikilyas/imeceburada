@@ -4,6 +4,7 @@ import { join } from "path";
 import * as bcrypt from "bcrypt";
 import { randomInt } from "crypto";
 import { PrismaService } from "../prisma/prisma.service";
+import { RESUMES_DIR } from "../common/resume-upload.util";
 import { TaxonomyService } from "../taxonomy/taxonomy.service";
 import { RequestUser } from "../auth/types/request-user";
 import { EMAIL_SERVICE, EmailService } from "../email/email.service";
@@ -266,7 +267,7 @@ export class UsersService {
     if (user.role !== "CANDIDATE") throw new BadRequestException("Sadece adaylar özgeçmiş yükleyebilir");
     const existing = await this.prisma.candidateResume.findUnique({ where: { userId: user.id } });
     if (existing) {
-      await unlink(join(process.cwd(), "resumes", existing.storedFilename)).catch(() => undefined);
+      await unlink(join(RESUMES_DIR, existing.storedFilename)).catch(() => undefined);
     }
 
     const data = { fileName: file.originalname, storedFilename, mimeType: "application/pdf", sizeBytes: file.size };
@@ -282,7 +283,7 @@ export class UsersService {
     if (user.role !== "CANDIDATE") throw new BadRequestException("Sadece adaylar özgeçmiş kaldırabilir");
     const existing = await this.prisma.candidateResume.findUnique({ where: { userId: user.id } });
     if (existing) {
-      await unlink(join(process.cwd(), "resumes", existing.storedFilename)).catch(() => undefined);
+      await unlink(join(RESUMES_DIR, existing.storedFilename)).catch(() => undefined);
       await this.prisma.candidateResume.delete({ where: { userId: user.id } });
     }
     return { success: true };

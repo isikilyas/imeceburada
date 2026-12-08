@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Inject, Inj
 import { Prisma } from "@prisma/client";
 import { join } from "path";
 import { ApplicationStatus, CANDIDATE_LISTING_TYPES, ListingIntent } from "@imeceburada/shared";
+import { RESUMES_DIR } from "../common/resume-upload.util";
 import { PrismaService } from "../prisma/prisma.service";
 import { UsersService } from "../users/users.service";
 import { RequestUser } from "../auth/types/request-user";
@@ -103,7 +104,7 @@ export class ApplicationsService {
     const resume = await this.prisma.candidateResume.findUnique({ where: { userId: application.candidate.userId } });
     if (!resume) throw new NotFoundException("Bu aday özgeçmiş yüklememiş");
 
-    return { filePath: join(process.cwd(), "resumes", resume.storedFilename), fileName: resume.fileName };
+    return { filePath: join(RESUMES_DIR, resume.storedFilename), fileName: resume.fileName };
   }
 
   /** findOne ve getResumeFilePath'in paylaştığı erişim kontrolü — sadece başvurunun tarafı ya da ilanı açan firma. */
