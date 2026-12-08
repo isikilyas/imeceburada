@@ -14,6 +14,7 @@ import { ApiError } from "@/lib/api-client";
 import { Field, inputClass, selectClass } from "@/components/form";
 import { IyzicoCheckoutForm } from "@/components/iyzico-checkout-form";
 import { BetaBanner } from "@/components/beta-banner";
+import { MembershipHistoryList } from "@/components/membership-history-list";
 import { useLocale } from "@/lib/i18n/locale-context";
 
 function PhoneVerification({ onVerified }: { onVerified: () => void }) {
@@ -258,6 +259,10 @@ export default function MembershipPage() {
       ) : (
         <CheckoutSection />
       )}
+
+      <div className="mt-8">
+        <MembershipHistoryList />
+      </div>
     </div>
   );
 }

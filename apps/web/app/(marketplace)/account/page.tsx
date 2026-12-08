@@ -32,7 +32,6 @@ import { CompanyLogoUploader } from "@/components/company-logo-uploader";
 import { AdminPhotoUploader } from "@/components/admin-photo-uploader";
 import { CompanyNameWarning } from "@/components/company-name-warning";
 import { CorporateFieldsPanel } from "@/components/corporate-fields-panel";
-import { VerificationStatusCard } from "@/components/verification-status-card";
 import { DeleteAccountSection } from "@/components/delete-account-section";
 import { DeactivateAccountSection } from "@/components/deactivate-account-section";
 import { ChangePasswordForm } from "@/components/change-password-form";
@@ -41,11 +40,10 @@ import { LogoutAllDevicesButton } from "@/components/logout-all-devices-button";
 import { UsernameField } from "@/components/username-field";
 import { AccountInfoCard } from "@/components/account-info-card";
 import { AddressBook } from "@/components/address-book";
-import { MembershipHistoryList } from "@/components/membership-history-list";
 import { TabNav } from "@/components/tab-nav";
 import { FormSkeleton } from "@/components/form-skeleton";
 
-type Tab = "profile" | "corporate" | "addresses" | "privacy" | "notifications" | "security" | "membership" | "activity";
+type Tab = "profile" | "corporate" | "addresses" | "privacy" | "notifications" | "security" | "activity";
 
 const cardClass = "rounded-2xl border border-ink-800 bg-ink-900/60 p-5 sm:p-6";
 
@@ -493,7 +491,6 @@ function CompanyAccountPanel() {
 
   const [accountType, setAccountType] = useState<"INDIVIDUAL" | "COMPANY">("COMPANY");
   const [companyName, setCompanyName] = useState("");
-  const [maxSalaryOffer, setMaxSalaryOffer] = useState("");
   const [city, setCity] = useState(TURKISH_PROVINCES[0]);
   const [district, setDistrict] = useState("");
   const [address, setAddress] = useState("");
@@ -512,7 +509,6 @@ function CompanyAccountPanel() {
     if (!profile) return;
     setAccountType(profile.accountType ?? "COMPANY");
     setCompanyName(profile.companyName);
-    setMaxSalaryOffer(profile.maxSalaryOffer != null ? String(profile.maxSalaryOffer) : "");
     setCity(profile.city);
     setDistrict(profile.district ?? "");
     setAddress(profile.address ?? "");
@@ -533,7 +529,6 @@ function CompanyAccountPanel() {
     await save({
       accountType,
       companyName,
-      maxSalaryOffer: maxSalaryOffer ? Number(maxSalaryOffer) : undefined,
       city,
       district: district || undefined,
       address: address || undefined,
@@ -559,7 +554,6 @@ function CompanyAccountPanel() {
     { id: "privacy", label: t("accountPanel.tabs.privacy") },
     { id: "notifications", label: t("accountPanel.tabs.notifications") },
     { id: "security", label: t("accountPanel.tabs.security") },
-    { id: "membership", label: t("accountPanel.tabs.membership") },
     { id: "activity", label: t("accountPanel.tabs.activity") },
   ];
 
@@ -618,9 +612,6 @@ function CompanyAccountPanel() {
                 <input value={companyName} onChange={(e) => setCompanyName(e.target.value)} className={inputClass} />
               </Field>
               {accountType === "COMPANY" && <CompanyNameWarning name={companyName} />}
-              <Field label={t("dashboard.company.maxSalaryOfferLabel")}>
-                <CurrencyInput value={maxSalaryOffer} onChange={setMaxSalaryOffer} placeholder="50.000" />
-              </Field>
               <ProvinceDistrictSelect
                 city={city}
                 district={district}
@@ -698,17 +689,6 @@ function CompanyAccountPanel() {
           <LogoutAllDevicesButton />
           <DeactivateAccountSection />
           <DeleteAccountSection />
-        </div>
-      )}
-
-      {tab === "membership" && (
-        <div className="space-y-4">
-          <VerificationStatusCard
-            phoneVerified={!!profile.phoneVerifiedAt}
-            membershipStatus={profile.membershipStatus}
-            membershipExpiresAt={profile.membershipExpiresAt}
-          />
-          <MembershipHistoryList />
         </div>
       )}
 
@@ -807,7 +787,6 @@ function SupplierAccountPanel() {
     { id: "addresses", label: t("accountPanel.tabs.addresses") },
     { id: "privacy", label: t("accountPanel.tabs.privacy") },
     { id: "security", label: t("accountPanel.tabs.security") },
-    { id: "membership", label: t("accountPanel.tabs.membership") },
     { id: "activity", label: t("accountPanel.tabs.activity") },
   ];
 
@@ -909,17 +888,6 @@ function SupplierAccountPanel() {
           <LogoutAllDevicesButton />
           <DeactivateAccountSection />
           <DeleteAccountSection />
-        </div>
-      )}
-
-      {tab === "membership" && (
-        <div className="space-y-4">
-          <VerificationStatusCard
-            phoneVerified={!!profile.phoneVerifiedAt}
-            membershipStatus={profile.membershipStatus}
-            membershipExpiresAt={profile.membershipExpiresAt}
-          />
-          <MembershipHistoryList />
         </div>
       )}
 
@@ -1033,7 +1001,6 @@ function SubcontractorAccountPanel() {
     { id: "privacy", label: t("accountPanel.tabs.privacy") },
     { id: "notifications", label: t("accountPanel.tabs.notifications") },
     { id: "security", label: t("accountPanel.tabs.security") },
-    { id: "membership", label: t("accountPanel.tabs.membership") },
     { id: "activity", label: t("accountPanel.tabs.activity") },
   ];
 
@@ -1156,17 +1123,6 @@ function SubcontractorAccountPanel() {
           <LogoutAllDevicesButton />
           <DeactivateAccountSection />
           <DeleteAccountSection />
-        </div>
-      )}
-
-      {tab === "membership" && (
-        <div className="space-y-4">
-          <VerificationStatusCard
-            phoneVerified={!!profile.phoneVerifiedAt}
-            membershipStatus={profile.membershipStatus}
-            membershipExpiresAt={profile.membershipExpiresAt}
-          />
-          <MembershipHistoryList />
         </div>
       )}
 
