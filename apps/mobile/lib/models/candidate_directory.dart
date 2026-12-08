@@ -5,6 +5,7 @@ class CandidateDirectoryEntry {
   final String? district;
   final int experienceYears;
   final String? primaryTradeCategory;
+  final String accountCategory;
   final List<String> skills;
   final List<String> workPreferences;
   final String? phone;
@@ -21,6 +22,7 @@ class CandidateDirectoryEntry {
     this.district,
     required this.experienceYears,
     this.primaryTradeCategory,
+    required this.accountCategory,
     required this.skills,
     required this.workPreferences,
     this.phone,
@@ -38,6 +40,7 @@ class CandidateDirectoryEntry {
         district: json['district'] as String?,
         experienceYears: json['experienceYears'] as int,
         primaryTradeCategory: json['primaryTradeCategory'] as String?,
+        accountCategory: json['accountCategory'] as String,
         skills: (json['skills'] as List?)?.map((e) => e as String).toList() ?? [],
         workPreferences: (json['workPreferences'] as List?)?.map((e) => e as String).toList() ?? [],
         phone: json['phone'] as String?,

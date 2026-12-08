@@ -6,6 +6,7 @@ class SubcontractorDirectoryEntry {
   final String city;
   final String? district;
   final List<String> tradeCategories;
+  final String accountCategory;
   final String? description;
 
   const SubcontractorDirectoryEntry({
@@ -14,6 +15,7 @@ class SubcontractorDirectoryEntry {
     required this.city,
     this.district,
     required this.tradeCategories,
+    required this.accountCategory,
     this.description,
   });
 
@@ -23,6 +25,7 @@ class SubcontractorDirectoryEntry {
         city: json['city'] as String,
         district: json['district'] as String?,
         tradeCategories: (json['tradeCategories'] as List?)?.map((e) => e as String).toList() ?? [],
+        accountCategory: json['accountCategory'] as String,
         description: json['description'] as String?,
       );
 }
@@ -37,6 +40,7 @@ class SubcontractorDirectoryDetail extends SubcontractorDirectoryEntry {
     required super.city,
     super.district,
     required super.tradeCategories,
+    required super.accountCategory,
     super.description,
     this.phone,
     this.portfolioItems = const [],
@@ -48,6 +52,7 @@ class SubcontractorDirectoryDetail extends SubcontractorDirectoryEntry {
         city: json['city'] as String,
         district: json['district'] as String?,
         tradeCategories: (json['tradeCategories'] as List?)?.map((e) => e as String).toList() ?? [],
+        accountCategory: json['accountCategory'] as String,
         description: json['description'] as String?,
         phone: json['phone'] as String?,
         portfolioItems: (json['portfolioItems'] as List?)
