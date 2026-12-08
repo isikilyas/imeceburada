@@ -11,17 +11,15 @@ import '../../widgets/password_field.dart';
 import '../../widgets/province_district_picker.dart';
 import '../../widgets/trade_category_picker.dart';
 
-enum _Role { candidate, company, supplier, subcontractor }
+class RegisterScreen extends StatefulWidget {
+  const RegisterScreen({super.key});
 
-const _roleLabelKeys = {
-  _Role.candidate: 'auth.roleCandidate',
-  _Role.company: 'auth.roleCompany',
-  _Role.supplier: 'auth.roleSupplier',
-  _Role.subcontractor: 'auth.roleSubcontractor',
-};
+  @override
+  State<RegisterScreen> createState() => _RegisterScreenState();
+}
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  _Role _role = _Role.candidate;
+  AccountCategoryOption? _category;
   String _city = turkishProvinces.first;
   String _district = '';
   List<String> _supplyCategories = [];
@@ -37,15 +35,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _isSubmitting = false;
   String? _error;
 
-  void _switchRole(_Role role) {
+  void _selectCategory(AccountCategoryOption category) {
     setState(() {
-      _role = role;
+      _category = category;
+      _error = null;
+    });
+  }
+
+  void _changeCategory() {
+    setState(() {
+      _category = null;
       _error = null;
     });
   }
 
   Future<void> _submit() async {
-    if (_role == _Role.subcontractor && _subcontractorTradeCategories.isEmpty) {
+    final category = _category;
+    if (category == null) return;
+    if (category.legacyRole == 'SUBCONTRACTOR' && _subcontractorTradeCategories.isEmpty) {
       setState(() => _error = context.read<LocaleStore>().t('auth.subcontractorCategoryRequired'));
       return;
     }
@@ -61,8 +68,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       final auth = context.read<AuthStore>();
       final email = _emailController.text.trim();
       final phone = _phoneController.text.trim();
-      switch (_role) {
-        case _Role.candidate:
+      switch (category.legacyRole) {
+        case 'CANDIDATE':
           await auth.registerCandidate(
             email: email,
             password: _passwordController.text,
@@ -70,9 +77,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
             city: _city,
             district: _district,
             phone: phone,
+            accountCategory: category.value,
           );
           break;
-        case _Role.company:
+        case 'COMPANY':
           await auth.registerCompany(
             email: email,
             password: _passwordController.text,
@@ -80,9 +88,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
             city: _city,
             district: _district,
             phone: phone,
+            accountCategory: category.value,
           );
           break;
-        case _Role.supplier:
+        case 'SUPPLIER':
           await auth.registerSupplier(
             email: email,
             password: _passwordController.text,
@@ -91,9 +100,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
             district: _district,
             supplyCategories: _supplyCategories,
             phone: phone,
+            accountCategory: category.value,
           );
           break;
-        case _Role.subcontractor:
+        case 'SUBCONTRACTOR':
           await auth.registerSubcontractor(
             email: email,
             password: _passwordController.text,
@@ -103,6 +113,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             tradeCategories: _subcontractorTradeCategories,
             description: _descriptionController.text.trim(),
             phone: phone,
+            accountCategory: category.value,
           );
           break;
       }
@@ -119,147 +130,169 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final t = context.watch<LocaleStore>().t;
+    final category = _category;
     return Scaffold(
       appBar: AppBar(title: Text(t('auth.registerTitle'))),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 8,
-            mainAxisSpacing: 8,
-            childAspectRatio: 2.6,
-            children: _Role.values
-                .map((role) => _RoleButton(
-                      label: t(_roleLabelKeys[role]!),
-                      selected: _role == role,
-                      onTap: () => _switchRole(role),
-                    ))
-                .toList(),
-          ),
-          const SizedBox(height: 16),
-          if (_role == _Role.candidate) ...[
-            TextField(
-              controller: _nameController,
-              decoration: InputDecoration(labelText: t('auth.fullNameLabel')),
-            ),
-          ] else ...[
-            TextField(
-              controller: _nameController,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(labelText: t('auth.companyNameLabel')),
-            ),
-            CompanyNameWarning(name: _nameController.text),
-          ],
-          const SizedBox(height: 12),
-          if (_role == _Role.supplier) ...[
-            Text(
-              t('auth.supplierInfoText'),
-              style: const TextStyle(color: AppColors.silver500, fontSize: 12),
-            ),
-            const SizedBox(height: 8),
-            MaterialCategoryMultiPicker(
-              values: _supplyCategories,
-              onChanged: (v) => setState(() => _supplyCategories = v),
-            ),
-          ],
-          if (_role == _Role.subcontractor) ...[
-            Text(
-              t('auth.subcontractorInfoText'),
-              style: const TextStyle(color: AppColors.silver500, fontSize: 12),
-            ),
-            const SizedBox(height: 8),
-            TradeCategoryMultiPicker(
-              values: _subcontractorTradeCategories,
-              onChanged: (v) => setState(() => _subcontractorTradeCategories = v),
-            ),
-            TextField(
-              controller: _descriptionController,
-              maxLines: 2,
-              decoration: InputDecoration(labelText: t('auth.descriptionOptionalLabel')),
-            ),
-            const SizedBox(height: 12),
-          ],
-          ProvinceDistrictPicker(
-            city: _city,
-            district: _district,
-            onCityChanged: (v) => setState(() => _city = v),
-            onDistrictChanged: (v) => setState(() => _district = v),
-          ),
-          const SizedBox(height: 12),
+      body: category == null ? _buildCategoryStep(t) : _buildDetailsStep(t, category),
+    );
+  }
+
+  Widget _buildCategoryStep(String Function(String, {Map<String, String>? vars}) t) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(t('auth.selectCategoryHeading'), style: Theme.of(context).textTheme.headlineSmall),
+        const SizedBox(height: 4),
+        Text(t('auth.selectCategoryHint'), style: const TextStyle(color: AppColors.silver500, fontSize: 12)),
+        const SizedBox(height: 16),
+        ...accountCategories.map((c) => _CategoryCard(category: c, onTap: () => _selectCategory(c))),
+      ],
+    );
+  }
+
+  Widget _buildDetailsStep(String Function(String, {Map<String, String>? vars}) t, AccountCategoryOption category) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        TextButton(
+          onPressed: _changeCategory,
+          style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: Alignment.centerLeft),
+          child: Text(t('auth.changeCategoryButton'), style: const TextStyle(color: AppColors.silver500, fontSize: 12)),
+        ),
+        const SizedBox(height: 4),
+        Text('${category.icon} ${category.label}', style: const TextStyle(color: AppColors.silver500, fontSize: 12)),
+        const SizedBox(height: 16),
+        if (category.legacyRole == 'CANDIDATE') ...[
           TextField(
-            controller: _emailController,
-            keyboardType: TextInputType.emailAddress,
-            decoration: InputDecoration(labelText: t('auth.emailLabel')),
+            controller: _nameController,
+            decoration: InputDecoration(labelText: t('auth.fullNameLabel')),
           ),
-          const SizedBox(height: 12),
+        ] else ...[
           TextField(
-            controller: _phoneController,
-            keyboardType: TextInputType.phone,
-            decoration: InputDecoration(labelText: t('auth.phoneLabel')),
+            controller: _nameController,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: category.value == 'BIREYSEL_IS_VEREN' ? t('company.dashboard.nameLabelIndividual') : t('auth.companyNameLabel'),
+            ),
           ),
-          const SizedBox(height: 4),
+          CompanyNameWarning(name: _nameController.text),
+        ],
+        const SizedBox(height: 12),
+        if (category.legacyRole == 'SUPPLIER') ...[
           Text(
-            t('auth.phoneMarketIntegrityHint'),
+            t('auth.supplierInfoText'),
             style: const TextStyle(color: AppColors.silver500, fontSize: 12),
           ),
-          const SizedBox(height: 12),
-          PasswordField(controller: _passwordController, labelText: t('auth.passwordMinLabel')),
-          const SizedBox(height: 12),
-          PasswordField(controller: _passwordConfirmController, labelText: t('auth.passwordConfirmLabel')),
-          if (_error != null) ...[
-            const SizedBox(height: 12),
-            Text(_error!, style: const TextStyle(color: AppColors.red400)),
-          ],
-          const SizedBox(height: 20),
-          ElevatedButton(
-            onPressed: _isSubmitting ? null : _submit,
-            child: Text(_isSubmitting ? t('auth.registerSubmitting') : t('auth.registerButton')),
+          const SizedBox(height: 8),
+          MaterialCategoryMultiPicker(
+            values: _supplyCategories,
+            onChanged: (v) => setState(() => _supplyCategories = v),
           ),
         ],
-      ),
+        if (category.legacyRole == 'SUBCONTRACTOR') ...[
+          Text(
+            t('auth.subcontractorInfoText'),
+            style: const TextStyle(color: AppColors.silver500, fontSize: 12),
+          ),
+          const SizedBox(height: 8),
+          TradeCategoryMultiPicker(
+            key: ValueKey(category.value),
+            values: _subcontractorTradeCategories,
+            allowedFieldLabels: accountCategoryTradeFields[category.value],
+            onChanged: (v) => setState(() => _subcontractorTradeCategories = v),
+          ),
+          TextField(
+            controller: _descriptionController,
+            maxLines: 2,
+            decoration: InputDecoration(labelText: t('auth.descriptionOptionalLabel')),
+          ),
+          const SizedBox(height: 12),
+        ],
+        ProvinceDistrictPicker(
+          city: _city,
+          district: _district,
+          onCityChanged: (v) => setState(() => _city = v),
+          onDistrictChanged: (v) => setState(() => _district = v),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _emailController,
+          keyboardType: TextInputType.emailAddress,
+          decoration: InputDecoration(labelText: t('auth.emailLabel')),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _phoneController,
+          keyboardType: TextInputType.phone,
+          decoration: InputDecoration(labelText: t('auth.phoneLabel')),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          t('auth.phoneMarketIntegrityHint'),
+          style: const TextStyle(color: AppColors.silver500, fontSize: 12),
+        ),
+        const SizedBox(height: 12),
+        PasswordField(controller: _passwordController, labelText: t('auth.passwordMinLabel')),
+        const SizedBox(height: 12),
+        PasswordField(controller: _passwordConfirmController, labelText: t('auth.passwordConfirmLabel')),
+        if (_error != null) ...[
+          const SizedBox(height: 12),
+          Text(_error!, style: const TextStyle(color: AppColors.red400)),
+        ],
+        const SizedBox(height: 20),
+        ElevatedButton(
+          onPressed: _isSubmitting ? null : _submit,
+          child: Text(_isSubmitting ? t('auth.registerSubmitting') : t('auth.registerButton')),
+        ),
+      ],
     );
   }
 }
 
-class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({super.key});
-
-  @override
-  State<RegisterScreen> createState() => _RegisterScreenState();
-}
-
-class _RoleButton extends StatelessWidget {
-  final String label;
-  final bool selected;
+class _CategoryCard extends StatelessWidget {
+  final AccountCategoryOption category;
   final VoidCallback onTap;
 
-  const _RoleButton({required this.label, required this.selected, required this.onTap});
+  const _CategoryCard({required this.category, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.gold500 : AppColors.ink900,
-      borderRadius: BorderRadius.circular(8),
-      child: InkWell(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: AppColors.ink900,
         borderRadius: BorderRadius.circular(8),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: selected ? AppColors.gold500 : AppColors.ink700),
-          ),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: selected ? AppColors.ink950 : AppColors.silver400,
-              fontWeight: FontWeight.w600,
-              fontSize: 12,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.ink700),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(category.icon, style: const TextStyle(fontSize: 20)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        category.label,
+                        style: const TextStyle(color: AppColors.silver300, fontWeight: FontWeight.w600, fontSize: 14),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        category.description,
+                        style: const TextStyle(color: AppColors.silver500, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ),

@@ -39,7 +39,12 @@ class TradeCategoryPicker extends StatefulWidget {
   final String value;
   final ValueChanged<String> onChanged;
 
-  const TradeCategoryPicker({super.key, required this.value, required this.onChanged});
+  /// Verilirse sadece bu etiketteki Alan'lar gösterilir (üyelik türüne göre
+  /// daraltma) — web'deki allowedFieldLabels ile aynı. Serbest metin arama/
+  /// "Diğer" alanı bundan etkilenmez.
+  final List<String>? allowedFieldLabels;
+
+  const TradeCategoryPicker({super.key, required this.value, required this.onChanged, this.allowedFieldLabels});
 
   @override
   State<TradeCategoryPicker> createState() => _TradeCategoryPickerState();
@@ -52,11 +57,27 @@ class _TradeCategoryPickerState extends State<TradeCategoryPicker> {
   final TextEditingController _searchController = TextEditingController();
   String _search = '';
 
+  List<TradeField> get _scopedFields => widget.allowedFieldLabels == null
+      ? tradeFields
+      : tradeFields.where((f) => widget.allowedFieldLabels!.contains(f.label)).toList();
+
+  /// Daraltılmış liste + (varsa) o an seçili olan Alan — değer daraltma dışından
+  /// gelmiş olsa bile (arama/"Diğer" ile) dropdown'un seçili value'suz kalıp
+  /// Flutter'ın "DropdownButton value olmalı" hatasını fırlatmasını önler.
+  List<TradeField> get _fields {
+    final base = _scopedFields;
+    if (base.any((f) => f.label == _fieldLabel)) return base;
+    final current = tradeFields.firstWhere((f) => f.label == _fieldLabel, orElse: () => tradeFields.first);
+    return [...base, current];
+  }
+
   @override
   void initState() {
     super.initState();
-    _fieldLabel = _fieldOf(widget.value)?.label ?? tradeFields.first.label;
-    _branchLabel = _branchOf(widget.value)?.label ?? tradeFields.first.branches.first.label;
+    final locatedField = _fieldOf(widget.value)?.label;
+    final locatedBranch = _branchOf(widget.value)?.label;
+    _fieldLabel = locatedField ?? _scopedFields.first.label;
+    _branchLabel = locatedBranch ?? _scopedFields.first.branches.first.label;
   }
 
   @override
@@ -94,7 +115,7 @@ class _TradeCategoryPickerState extends State<TradeCategoryPicker> {
     }
   }
 
-  TradeField get _field => tradeFields.firstWhere((f) => f.label == _fieldLabel, orElse: () => tradeFields.first);
+  TradeField get _field => _fields.firstWhere((f) => f.label == _fieldLabel, orElse: () => _fields.first);
 
   @override
   Widget build(BuildContext context) {
@@ -154,9 +175,9 @@ class _TradeCategoryPickerState extends State<TradeCategoryPicker> {
         AppDropdown(
           label: t('widgets.tradeCategory.fieldLabel'),
           value: field.label,
-          options: tradeFields.map((f) => Option(f.label, '${f.icon} ${f.label}')).toList(),
+          options: _fields.map((f) => Option(f.label, '${f.icon} ${f.label}')).toList(),
           onChanged: (v) {
-            final nextField = tradeFields.firstWhere((f) => f.label == v);
+            final nextField = _fields.firstWhere((f) => f.label == v);
             final nextBranch = nextField.branches.first;
             setState(() {
               _fieldLabel = v;
@@ -212,14 +233,27 @@ class TradeCategoryMultiPicker extends StatefulWidget {
   final List<String> values;
   final ValueChanged<List<String>> onChanged;
 
-  const TradeCategoryMultiPicker({super.key, required this.values, required this.onChanged});
+  /// Verilirse sadece bu etiketteki Alan'lar gösterilir — bkz. TradeCategoryPicker.
+  final List<String>? allowedFieldLabels;
+
+  const TradeCategoryMultiPicker({super.key, required this.values, required this.onChanged, this.allowedFieldLabels});
 
   @override
   State<TradeCategoryMultiPicker> createState() => _TradeCategoryMultiPickerState();
 }
 
 class _TradeCategoryMultiPickerState extends State<TradeCategoryMultiPicker> {
-  String _pending = tradeFields.first.branches.first.professions.first.value;
+  late String _pending;
+
+  @override
+  void initState() {
+    super.initState();
+    final scoped = widget.allowedFieldLabels == null
+        ? tradeFields
+        : tradeFields.where((f) => widget.allowedFieldLabels!.contains(f.label)).toList();
+    final fields = scoped.isEmpty ? tradeFields : scoped;
+    _pending = fields.first.branches.first.professions.first.value;
+  }
 
   void _add() {
     if (widget.values.contains(_pending)) return;
@@ -253,7 +287,11 @@ class _TradeCategoryMultiPickerState extends State<TradeCategoryMultiPicker> {
               }).toList(),
             ),
           ),
-        TradeCategoryPicker(value: _pending, onChanged: (v) => setState(() => _pending = v)),
+        TradeCategoryPicker(
+          value: _pending,
+          allowedFieldLabels: widget.allowedFieldLabels,
+          onChanged: (v) => setState(() => _pending = v),
+        ),
         SizedBox(
           width: double.infinity,
           child: OutlinedButton(onPressed: _add, child: Text(t('widgets.tradeCategory.addButton'))),
