@@ -21,6 +21,7 @@ class SubcontractorDirectoryScreen extends StatefulWidget {
 class _SubcontractorDirectoryScreenState extends State<SubcontractorDirectoryScreen> {
   final _api = ApiClient();
   String _tradeCategory = '';
+  String _accountCategory = '';
   String _city = '';
   String _district = '';
   String _q = '';
@@ -55,6 +56,7 @@ class _SubcontractorDirectoryScreenState extends State<SubcontractorDirectoryScr
     try {
       final raw = await _api.get('/subcontractors', query: {
         if (_tradeCategory.isNotEmpty) 'tradeCategory': _tradeCategory,
+        if (_accountCategory.isNotEmpty) 'accountCategory': _accountCategory,
         if (_city.isNotEmpty) 'city': _city,
         if (_district.isNotEmpty) 'district': _district,
         if (_q.trim().isNotEmpty) 'q': _q.trim(),
@@ -78,6 +80,8 @@ class _SubcontractorDirectoryScreenState extends State<SubcontractorDirectoryScr
     final t = context.watch<LocaleStore>().t;
     final userRole = context.watch<AuthStore>().user?.role;
     final allTrades = Option('', t('subcontractors.directory.allTrades'));
+    final allAccountCategories = Option('', t('subcontractors.directory.allAccountCategories'));
+    final subcontractorAccountCategories = accountCategoriesForRole('SUBCONTRACTOR');
     return Scaffold(
       appBar: AppBar(title: Text(t('subcontractors.directory.title'))),
       body: ListView(
@@ -105,6 +109,18 @@ class _SubcontractorDirectoryScreenState extends State<SubcontractorDirectoryScr
             options: [allTrades, ...tradeCategories],
             onChanged: (v) {
               setState(() => _tradeCategory = v);
+              _load();
+            },
+          ),
+          AppDropdown(
+            label: t('subcontractors.directory.accountCategoryLabel'),
+            value: _accountCategory,
+            options: [
+              allAccountCategories,
+              ...subcontractorAccountCategories.map((c) => Option(c.value, '${c.icon} ${c.label}')),
+            ],
+            onChanged: (v) {
+              setState(() => _accountCategory = v);
               _load();
             },
           ),
@@ -145,9 +161,19 @@ class _SubcontractorDirectoryScreenState extends State<SubcontractorDirectoryScr
               margin: const EdgeInsets.only(bottom: 10),
               child: ListTile(
                 title: Text(s.companyName, style: Theme.of(context).textTheme.titleMedium),
-                subtitle: Text(
-                  '${s.city}${s.district != null ? ' / ${s.district}' : ''}',
-                  style: const TextStyle(color: AppColors.silver500),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${s.city}${s.district != null ? ' / ${s.district}' : ''}',
+                      style: const TextStyle(color: AppColors.silver500),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      accountCategoryLabel(s.accountCategory),
+                      style: const TextStyle(color: AppColors.silver500, fontSize: 11),
+                    ),
+                  ],
                 ),
                 trailing: Text(
                   s.tradeCategories.isNotEmpty ? tradeCategories.labelFor(s.tradeCategories.first) : '',

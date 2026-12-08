@@ -40,6 +40,8 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.directory.searchPlaceholder': 'Firma adı yazın...',
     'subcontractors.directory.tradeLabel': 'Meslek',
     'subcontractors.directory.allTrades': 'Tüm Meslekler',
+    'subcontractors.directory.accountCategoryLabel': 'Üyelik Türü',
+    'subcontractors.directory.allAccountCategories': 'Tüm Üyelik Türleri',
     'subcontractors.directory.noResults': 'Sonuç bulunamadı.',
     'subcontractors.directory.companyOnlyNotice':
         'Taşeron detaylarını görüntülemek sadece firma hesapları için geçerlidir.',
@@ -85,6 +87,8 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.directory.searchPlaceholder': 'Type a company name...',
     'subcontractors.directory.tradeLabel': 'Profession',
     'subcontractors.directory.allTrades': 'All Professions',
+    'subcontractors.directory.accountCategoryLabel': 'Membership Type',
+    'subcontractors.directory.allAccountCategories': 'All Membership Types',
     'subcontractors.directory.noResults': 'No results found.',
     'subcontractors.directory.companyOnlyNotice':
         'Viewing subcontractor details is only available to company accounts.',
@@ -131,6 +135,8 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.directory.searchPlaceholder': 'Firmenname eingeben...',
     'subcontractors.directory.tradeLabel': 'Beruf',
     'subcontractors.directory.allTrades': 'Alle Berufe',
+    'subcontractors.directory.accountCategoryLabel': 'Mitgliedschaftstyp',
+    'subcontractors.directory.allAccountCategories': 'Alle Mitgliedschaftstypen',
     'subcontractors.directory.noResults': 'Keine Ergebnisse gefunden.',
     'subcontractors.directory.companyOnlyNotice':
         'Das Ansehen von Subunternehmer-Details ist nur für Unternehmenskonten möglich.',
@@ -177,6 +183,8 @@ const Map<String, Map<String, String>> subcontractorsDict = {
         'Введите название компании...',
     'subcontractors.directory.tradeLabel': 'Профессия',
     'subcontractors.directory.allTrades': 'Все профессии',
+    'subcontractors.directory.accountCategoryLabel': 'Тип членства',
+    'subcontractors.directory.allAccountCategories': 'Все типы членства',
     'subcontractors.directory.noResults': 'Результатов не найдено.',
     'subcontractors.directory.companyOnlyNotice':
         'Просмотр данных субподрядчика доступен только для аккаунтов компаний.',
@@ -222,6 +230,8 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.directory.searchPlaceholder': 'اكتب اسم الشركة...',
     'subcontractors.directory.tradeLabel': 'المهنة',
     'subcontractors.directory.allTrades': 'جميع المهن',
+    'subcontractors.directory.accountCategoryLabel': 'نوع العضوية',
+    'subcontractors.directory.allAccountCategories': 'جميع أنواع العضوية',
     'subcontractors.directory.noResults': 'لم يتم العثور على نتائج.',
     'subcontractors.directory.companyOnlyNotice':
         'عرض تفاصيل المقاول من الباطن متاح فقط لحسابات الشركات.',
@@ -268,6 +278,8 @@ const Map<String, Map<String, String>> subcontractorsDict = {
         'Escriba el nombre de la empresa...',
     'subcontractors.directory.tradeLabel': 'Oficio',
     'subcontractors.directory.allTrades': 'Todos los Oficios',
+    'subcontractors.directory.accountCategoryLabel': 'Tipo de Membresía',
+    'subcontractors.directory.allAccountCategories': 'Todos los Tipos de Membresía',
     'subcontractors.directory.noResults': 'No se encontraron resultados.',
     'subcontractors.directory.companyOnlyNotice':
         'Ver los detalles del subcontratista solo está disponible para cuentas de empresa.',
@@ -314,6 +326,8 @@ const Map<String, Map<String, String>> subcontractorsDict = {
         "Saisissez un nom d'entreprise...",
     'subcontractors.directory.tradeLabel': 'Métier',
     'subcontractors.directory.allTrades': 'Tous les Métiers',
+    'subcontractors.directory.accountCategoryLabel': "Type d'Adhésion",
+    'subcontractors.directory.allAccountCategories': "Tous les Types d'Adhésion",
     'subcontractors.directory.noResults': 'Aucun résultat trouvé.',
     'subcontractors.directory.companyOnlyNotice':
         "La consultation des détails du sous-traitant est réservée aux comptes d'entreprise.",

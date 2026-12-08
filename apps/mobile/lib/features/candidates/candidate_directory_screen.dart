@@ -22,6 +22,7 @@ class CandidateDirectoryScreen extends StatefulWidget {
 class _CandidateDirectoryScreenState extends State<CandidateDirectoryScreen> {
   final _api = ApiClient();
   String _tradeCategory = '';
+  String _accountCategory = '';
   String _city = '';
   String _district = '';
   String _skill = '';
@@ -56,6 +57,7 @@ class _CandidateDirectoryScreenState extends State<CandidateDirectoryScreen> {
     try {
       final raw = await _api.get('/candidates', query: {
         if (_tradeCategory.isNotEmpty) 'tradeCategory': _tradeCategory,
+        if (_accountCategory.isNotEmpty) 'accountCategory': _accountCategory,
         if (_city.isNotEmpty) 'city': _city,
         if (_district.isNotEmpty) 'district': _district,
         if (_skill.trim().isNotEmpty) 'skill': _skill.trim(),
@@ -78,6 +80,8 @@ class _CandidateDirectoryScreenState extends State<CandidateDirectoryScreen> {
     final t = context.watch<LocaleStore>().t;
     final userRole = context.watch<AuthStore>().user?.role;
     final allTrades = Option('', t('candidates.directory.allTrades'));
+    final allAccountCategories = Option('', t('candidates.directory.allAccountCategories'));
+    final candidateAccountCategories = accountCategoriesForRole('CANDIDATE');
     return Scaffold(
       appBar: AppBar(title: Text(t('candidates.directory.title'))),
       body: ListView(
@@ -98,6 +102,18 @@ class _CandidateDirectoryScreenState extends State<CandidateDirectoryScreen> {
             options: [allTrades, ...tradeCategories],
             onChanged: (v) {
               setState(() => _tradeCategory = v);
+              _load();
+            },
+          ),
+          AppDropdown(
+            label: t('candidates.directory.accountCategoryLabel'),
+            value: _accountCategory,
+            options: [
+              allAccountCategories,
+              ...candidateAccountCategories.map((c) => Option(c.value, '${c.icon} ${c.label}')),
+            ],
+            onChanged: (v) {
+              setState(() => _accountCategory = v);
               _load();
             },
           ),
@@ -160,6 +176,11 @@ class _CandidateDirectoryScreenState extends State<CandidateDirectoryScreen> {
                       const SizedBox(height: 2),
                       StarRating(averageRating: c.averageRating, reviewCount: c.reviewCount),
                     ],
+                    const SizedBox(height: 2),
+                    Text(
+                      accountCategoryLabel(c.accountCategory),
+                      style: const TextStyle(color: AppColors.silver500, fontSize: 11),
+                    ),
                   ],
                 ),
                 trailing: Text(
