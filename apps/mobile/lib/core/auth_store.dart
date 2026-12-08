@@ -213,6 +213,9 @@ class AuthStore extends ChangeNotifier {
   Future<dynamic> authorizedGet(String path, {Map<String, String>? query}) =>
       _withRefresh((token) => _api.get(path, query: query, accessToken: token));
 
+  Future<List<int>> authorizedGetBytes(String path) async =>
+      (await _withRefresh((token) => _api.getBytes(path, accessToken: token))) as List<int>;
+
   Future<dynamic> authorizedPost(String path, {Map<String, dynamic>? body}) =>
       _withRefresh((token) => _api.post(path, body: body, accessToken: token));
 

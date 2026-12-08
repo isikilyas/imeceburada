@@ -21,6 +21,8 @@ class CandidateProfile {
   final bool hasMasterCraftsmanCert;
   final bool hasOshCert;
   final int? serviceRadiusKm;
+  final String? resumeFileName;
+  final String? resumeUploadedAt;
 
   const CandidateProfile({
     required this.id,
@@ -45,6 +47,8 @@ class CandidateProfile {
     this.hasMasterCraftsmanCert = false,
     this.hasOshCert = false,
     this.serviceRadiusKm,
+    this.resumeFileName,
+    this.resumeUploadedAt,
   });
 
   factory CandidateProfile.fromJson(Map<String, dynamic> json) => CandidateProfile(
@@ -70,5 +74,7 @@ class CandidateProfile {
         hasMasterCraftsmanCert: json['hasMasterCraftsmanCert'] as bool? ?? false,
         hasOshCert: json['hasOshCert'] as bool? ?? false,
         serviceRadiusKm: json['serviceRadiusKm'] as int?,
+        resumeFileName: json['resumeFileName'] as String?,
+        resumeUploadedAt: json['resumeUploadedAt'] as String?,
       );
 }

@@ -12,6 +12,7 @@ class JobApplication {
   final String status; // PENDING | REVIEWED | ACCEPTED | REJECTED
   final int? expectedWage;
   final int? offeredWage;
+  final bool hasResume;
   final String createdAt;
 
   const JobApplication({
@@ -24,6 +25,7 @@ class JobApplication {
     required this.status,
     this.expectedWage,
     this.offeredWage,
+    this.hasResume = false,
     required this.createdAt,
   });
 
@@ -37,6 +39,7 @@ class JobApplication {
         status: json['status'] as String,
         expectedWage: json['expectedWage'] as int?,
         offeredWage: json['offeredWage'] as int?,
+        hasResume: json['hasResume'] as bool? ?? false,
         createdAt: json['createdAt'] as String,
       );
 }

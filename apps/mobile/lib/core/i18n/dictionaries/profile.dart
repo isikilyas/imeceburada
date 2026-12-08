@@ -67,6 +67,7 @@ const Map<String, Map<String, String>> profileDict = {
     'profile.candidateProfile.certOsh': 'İSG Sertifikası',
     'profile.candidateProfile.certsHint':
         'Bu bilgiler kendi beyanınızdır, belge yükleme veya doğrulama gerekmez.',
+    'profile.candidateProfile.resumeHeading': 'Özgeçmiş (CV)',
     'profile.candidateProfile.notifyByEmailLabel':
         'Başvuru durumu değiştiğinde e-posta gönder',
     'profile.candidateProfile.notifyByEmailHint':
@@ -184,6 +185,7 @@ const Map<String, Map<String, String>> profileDict = {
         'Occupational Health & Safety Certificate',
     'profile.candidateProfile.certsHint':
         'This is your own declaration — no document upload or verification required.',
+    'profile.candidateProfile.resumeHeading': 'Resume (CV)',
     'profile.candidateProfile.notifyByEmailLabel':
         'Email me when my application status changes',
     'profile.candidateProfile.notifyByEmailHint':
@@ -301,6 +303,7 @@ const Map<String, Map<String, String>> profileDict = {
     'profile.candidateProfile.certOsh': 'Arbeitsschutzzertifikat',
     'profile.candidateProfile.certsHint':
         'Dies ist Ihre eigene Angabe — kein Dokumenten-Upload oder Verifizierung erforderlich.',
+    'profile.candidateProfile.resumeHeading': 'Lebenslauf (CV)',
     'profile.candidateProfile.notifyByEmailLabel':
         'Per E-Mail benachrichtigen, wenn sich mein Bewerbungsstatus ändert',
     'profile.candidateProfile.notifyByEmailHint':
@@ -421,6 +424,7 @@ const Map<String, Map<String, String>> profileDict = {
     'profile.candidateProfile.certOsh': 'Сертификат по охране труда',
     'profile.candidateProfile.certsHint':
         'Это ваше собственное заявление — загрузка или проверка документов не требуется.',
+    'profile.candidateProfile.resumeHeading': 'Резюме (CV)',
     'profile.candidateProfile.notifyByEmailLabel':
         'Уведомлять по эл. почте об изменении статуса заявки',
     'profile.candidateProfile.notifyByEmailHint':
@@ -535,6 +539,7 @@ const Map<String, Map<String, String>> profileDict = {
     'profile.candidateProfile.certOsh': 'شهادة الصحة والسلامة المهنية',
     'profile.candidateProfile.certsHint':
         'هذا إقرار شخصي منك — لا حاجة لرفع مستندات أو التحقق منها.',
+    'profile.candidateProfile.resumeHeading': 'السيرة الذاتية (CV)',
     'profile.candidateProfile.notifyByEmailLabel':
         'أرسل بريدًا إلكترونيًا عند تغيّر حالة طلبي',
     'profile.candidateProfile.notifyByEmailHint':
@@ -654,6 +659,7 @@ const Map<String, Map<String, String>> profileDict = {
         'Certificado de Seguridad y Salud Laboral',
     'profile.candidateProfile.certsHint':
         'Esta es tu propia declaración — no requiere subir ni verificar documentos.',
+    'profile.candidateProfile.resumeHeading': 'Currículum (CV)',
     'profile.candidateProfile.notifyByEmailLabel':
         'Enviarme un correo cuando cambie el estado de mi postulación',
     'profile.candidateProfile.notifyByEmailHint':
@@ -774,6 +780,7 @@ const Map<String, Map<String, String>> profileDict = {
         'Certificat de Santé et Sécurité au Travail',
     'profile.candidateProfile.certsHint':
         "Il s'agit de votre propre déclaration — aucun téléversement ni vérification de document requis.",
+    'profile.candidateProfile.resumeHeading': 'CV',
     'profile.candidateProfile.notifyByEmailLabel':
         "M'envoyer un e-mail quand le statut de ma candidature change",
     'profile.candidateProfile.notifyByEmailHint':

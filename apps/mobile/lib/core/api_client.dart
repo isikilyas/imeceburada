@@ -82,6 +82,22 @@ class ApiClient {
     return _handle(response);
   }
 
+  /// JSON parse etmeden ikili (binary) gövde döner — PDF özgeçmiş indirme gibi
+  /// durumlar için; web'deki apiFetchBlob ile aynı amaç.
+  Future<List<int>> getBytes(String path, {String? accessToken}) async {
+    final uri = Uri.parse('$baseUrl$path');
+    final response = await http.get(
+      uri,
+      headers: {
+        if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+      },
+    );
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return response.bodyBytes;
+    }
+    throw ApiException(response.statusCode, 'Bir hata oluştu');
+  }
+
   Future<dynamic> post(String path,
       {Map<String, dynamic>? body, String? accessToken}) async {
     final uri = Uri.parse('$baseUrl$path');
