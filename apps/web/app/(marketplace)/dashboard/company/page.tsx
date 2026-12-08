@@ -94,46 +94,7 @@ export default function CompanyDashboardPage() {
       </section>
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-silver-300">{t("common.myListings")}</h2>
-          <Link href="/membership" className="text-sm text-gold-400 hover:underline">
-            {t("dashboard.company.membershipStatusLink")}
-          </Link>
-        </div>
-        <div className="space-y-3">
-          {jobs?.length === 0 && <p className="text-silver-500">{t("dashboard.company.noJobs")}</p>}
-          {jobs?.map((job) => (
-            <div key={job.id} className="rounded-lg border border-ink-800 bg-ink-900 p-4">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="font-medium text-silver-200">{job.title}</p>
-                  <p className="text-xs text-silver-500">
-                    {job.city}
-                    {job.district ? ` / ${job.district}` : ""} ·{" "}
-                    {job.status === "ACTIVE" ? t("dashboard.company.statusActive") : t("dashboard.company.statusClosed")}
-                  </p>
-                  <p className="mt-1 text-xs text-gold-400">
-                    {LISTING_INTENTS.find((l) => l.value === job.listingType)?.label ?? job.listingType}
-                  </p>
-                </div>
-                <div className="flex gap-2 text-sm">
-                  <Link href={`/dashboard/company/jobs/${job.id}`} className="text-gold-400 hover:underline">
-                    {t("dashboard.company.applicationsLink")}
-                  </Link>
-                  {job.status === "ACTIVE" && (
-                    <button onClick={() => handleClose(job.id)} className="text-silver-500 hover:text-red-400">
-                      {t("dashboard.company.closeButton")}
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section>
+      <section id="yeni-ilan">
         <h2 className="mb-4 text-xl font-semibold text-silver-300">{t("dashboard.company.newJobHeading")}</h2>
         <form onSubmit={handleCreate} className="space-y-4">
           <Field label={t("dashboard.company.listingTypeLabel")}>
@@ -220,6 +181,45 @@ export default function CompanyDashboardPage() {
             {isSubmitting ? t("dashboard.form.creating") : t("dashboard.form.publish")}
           </button>
         </form>
+      </section>
+
+      <section>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-xl font-semibold text-silver-300">{t("common.myListings")}</h2>
+          <Link href="/membership" className="text-sm text-gold-400 hover:underline">
+            {t("dashboard.company.membershipStatusLink")}
+          </Link>
+        </div>
+        <div className="space-y-3">
+          {jobs?.length === 0 && <p className="text-silver-500">{t("dashboard.company.noJobs")}</p>}
+          {jobs?.map((job) => (
+            <div key={job.id} className="rounded-lg border border-ink-800 bg-ink-900 p-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="font-medium text-silver-200">{job.title}</p>
+                  <p className="text-xs text-silver-500">
+                    {job.city}
+                    {job.district ? ` / ${job.district}` : ""} ·{" "}
+                    {job.status === "ACTIVE" ? t("dashboard.company.statusActive") : t("dashboard.company.statusClosed")}
+                  </p>
+                  <p className="mt-1 text-xs text-gold-400">
+                    {LISTING_INTENTS.find((l) => l.value === job.listingType)?.label ?? job.listingType}
+                  </p>
+                </div>
+                <div className="flex gap-2 text-sm">
+                  <Link href={`/dashboard/company/jobs/${job.id}`} className="text-gold-400 hover:underline">
+                    {t("dashboard.company.applicationsLink")}
+                  </Link>
+                  {job.status === "ACTIVE" && (
+                    <button onClick={() => handleClose(job.id)} className="text-silver-500 hover:text-red-400">
+                      {t("dashboard.company.closeButton")}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
       </div>
 
