@@ -29,8 +29,6 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
   String _accountCategory = accountCategories.first.value;
   String? _logoUrl;
   final _companyNameController = TextEditingController();
-  final _sectorController = TextEditingController();
-  final _maxSalaryOfferController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _authorizedPersonController = TextEditingController();
   final _taxOfficeController = TextEditingController();
@@ -57,8 +55,6 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
   @override
   void dispose() {
     _companyNameController.dispose();
-    _sectorController.dispose();
-    _maxSalaryOfferController.dispose();
     _descriptionController.dispose();
     _authorizedPersonController.dispose();
     _taxOfficeController.dispose();
@@ -82,8 +78,6 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
         _accountCategory = profile.accountCategory;
         _logoUrl = profile.logoUrl;
         _companyNameController.text = profile.companyName;
-        _sectorController.text = profile.sector ?? '';
-        _maxSalaryOfferController.text = profile.maxSalaryOffer?.toString() ?? '';
         _city = profile.city;
         _district = profile.district ?? '';
         _descriptionController.text = profile.description ?? '';
@@ -121,9 +115,6 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
       await context.read<AuthStore>().authorizedPatch('/users/me/profile/company', body: {
         'accountType': _accountType,
         'companyName': _companyNameController.text.trim(),
-        'sector': _sectorController.text.trim(),
-        if (_maxSalaryOfferController.text.trim().isNotEmpty)
-          'maxSalaryOffer': int.tryParse(_maxSalaryOfferController.text.trim()),
         'city': _city,
         if (_district.isNotEmpty) 'district': _district,
         'description': _descriptionController.text.trim(),
@@ -209,17 +200,6 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
                       ),
                     ),
                     if (_accountType == 'COMPANY') CompanyNameWarning(name: _companyNameController.text),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _sectorController,
-                      decoration: InputDecoration(labelText: t('company.dashboard.sectorLabel')),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _maxSalaryOfferController,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(labelText: t('company.dashboard.maxSalaryOfferLabel')),
-                    ),
                     const SizedBox(height: 12),
                     ProvinceDistrictPicker(
                       city: _city,
