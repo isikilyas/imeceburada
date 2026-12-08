@@ -12,7 +12,7 @@ import {
   RegisterSupplierInput,
   RegisterSubcontractorInput,
 } from "@imeceburada/shared";
-import { apiFetch, ApiError } from "./api-client";
+import { apiFetch, apiFetchBlob, ApiError } from "./api-client";
 
 const STORAGE_KEY = "imeceburada.auth";
 
@@ -42,6 +42,7 @@ interface AuthContextValue {
   registerSubcontractor: (input: RegisterSubcontractorInput) => Promise<void>;
   logout: () => void;
   authFetch: <T>(path: string, options?: RequestInit) => Promise<T>;
+  authFetchBlob: (path: string) => Promise<Blob>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -191,6 +192,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [state, persist, logout],
   );
 
+  const authFetchBlob = useCallback(
+    async (path: string): Promise<Blob> => {
+      if (!state) throw new ApiError(401, "Oturum açmanız gerekiyor");
+      try {
+        return await apiFetchBlob(path, { accessToken: state.accessToken });
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 401) {
+          try {
+            const refreshed = await apiFetch<AuthTokens>("/auth/refresh", {
+              method: "POST",
+              body: JSON.stringify({ refreshToken: state.refreshToken }),
+            });
+            const next: StoredAuth = { ...state, ...refreshed };
+            persist(next);
+            return await apiFetchBlob(path, { accessToken: refreshed.accessToken });
+          } catch {
+            logout();
+            if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+              window.location.href = "/login";
+            }
+            throw new ApiError(401, "Oturumunuzun süresi doldu, lütfen tekrar giriş yapın");
+          }
+        }
+        throw err;
+      }
+    },
+    [state, persist, logout],
+  );
+
   return (
     <AuthContext.Provider
       value={{
@@ -203,6 +233,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         registerSubcontractor,
         logout,
         authFetch,
+        authFetchBlob,
       }}
     >
       {children}

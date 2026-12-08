@@ -26,6 +26,7 @@ apps/api/prisma/dev.db
 
 # user-uploaded files (local disk storage)
 apps/api/uploads/
+apps/api/resumes/
 
 # logs
 *.log

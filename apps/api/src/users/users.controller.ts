@@ -17,6 +17,7 @@ import { RequestEmailChangeDto } from "./dto/request-email-change.dto";
 import { ConfirmEmailChangeDto } from "./dto/confirm-email-change.dto";
 import { UpdateUsernameDto } from "./dto/update-username.dto";
 import { photoUploadOptions, finalizeUploadedImage } from "../common/photo-upload.util";
+import { resumeUploadOptions, finalizeUploadedResume } from "../common/resume-upload.util";
 
 @UseGuards(JwtAuthGuard)
 @Controller("users/me")
@@ -63,6 +64,19 @@ export class UsersController {
   @Delete("candidate-photo")
   removeCandidatePhoto(@CurrentUser() user: RequestUser) {
     return this.usersService.removeCandidatePhoto(user);
+  }
+
+  @Post("candidate-resume")
+  @UseInterceptors(FileInterceptor("resume", resumeUploadOptions()))
+  uploadCandidateResume(@CurrentUser() user: RequestUser, @UploadedFile() file: Express.Multer.File) {
+    if (!file) throw new BadRequestException("Dosya bulunamadı");
+    const storedFilename = finalizeUploadedResume(file);
+    return this.usersService.setCandidateResume(user, file, storedFilename);
+  }
+
+  @Delete("candidate-resume")
+  removeCandidateResume(@CurrentUser() user: RequestUser) {
+    return this.usersService.removeCandidateResume(user);
   }
 
   @Post("company-logo")

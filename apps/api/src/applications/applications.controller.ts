@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Param, Patch, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, Patch, Post, Res, UseGuards } from "@nestjs/common";
+import type { Response } from "express";
 import { ApplicationsService } from "./applications.service";
 import { CreateApplicationDto } from "./dto/create-application.dto";
 import { UpdateApplicationStatusDto } from "./dto/update-application-status.dto";
@@ -35,6 +36,13 @@ export class ApplicationsController {
   @Get(":id")
   findOne(@CurrentUser() user: RequestUser, @Param("id") id: string) {
     return this.applicationsService.findOne(user, id);
+  }
+
+  /** Başvurulan adayın yüklediği özgeçmişi indirir — sadece o başvurunun tarafı ya da ilanı açan firma. */
+  @Get(":id/resume")
+  async downloadResume(@CurrentUser() user: RequestUser, @Param("id") id: string, @Res() res: Response) {
+    const { filePath, fileName } = await this.applicationsService.getResumeFilePath(user, id);
+    res.download(filePath, fileName);
   }
 
   @Roles("COMPANY")
