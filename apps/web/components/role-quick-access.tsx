@@ -85,8 +85,13 @@ export function RoleQuickAccess() {
 
   const extraLinks: QuickLink[] = [
     {
-      href: dashboardHref,
-      icon: "edit_note",
+      // Firma hesabında bu kart "Panelim" kartıyla aynı adrese (dashboardHref)
+      // gidince aşağıdaki dedup mantığı tarafından sessizce elenip hiç
+      // görünmüyordu — ilanı daima #yeni-ilan çapasına yönlendirerek ayrı
+      // bir hedef veriyoruz, böylece ikisi de görünür ve tıklanınca doğrudan
+      // "Yeni İlan Aç" formuna iniyor.
+      href: user.role === "COMPANY" ? `${dashboardHref}#yeni-ilan` : dashboardHref,
+      icon: user.role === "COMPANY" ? "post_add" : "edit_note",
       label: user.role === "CANDIDATE" ? t("dashboard.candidate.applicationsHeading") : t("home.quickAccessSearchCreateListing"),
     },
     ...(user.role === "CANDIDATE"
