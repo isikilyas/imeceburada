@@ -2,6 +2,7 @@ class SupplierProfile {
   final String id;
   final String? logoUrl;
   final String companyName;
+  final String accountCategory;
   final String? phone;
   final bool phoneVisible;
   final String city;
@@ -22,6 +23,7 @@ class SupplierProfile {
     required this.id,
     this.logoUrl,
     required this.companyName,
+    required this.accountCategory,
     this.phone,
     this.phoneVisible = false,
     required this.city,
@@ -43,6 +45,7 @@ class SupplierProfile {
         id: json['id'] as String,
         logoUrl: json['logoUrl'] as String?,
         companyName: json['companyName'] as String,
+        accountCategory: json['accountCategory'] as String,
         phone: json['phone'] as String?,
         phoneVisible: json['phoneVisible'] as bool? ?? false,
         city: json['city'] as String,

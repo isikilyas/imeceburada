@@ -6,6 +6,7 @@ import '../../core/constants.dart';
 import '../../core/locale_store.dart';
 import '../../models/company.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/account_category_badge.dart';
 import '../../widgets/account_security_sections.dart';
 import '../../widgets/company_name_warning.dart';
 import '../../widgets/photo_uploader.dart';
@@ -25,6 +26,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
   String? _loadError;
 
   String _accountType = 'COMPANY';
+  String _accountCategory = accountCategories.first.value;
   String? _logoUrl;
   final _companyNameController = TextEditingController();
   final _sectorController = TextEditingController();
@@ -77,6 +79,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
       final profile = CompanyProfile.fromJson(raw as Map<String, dynamic>);
       setState(() {
         _accountType = profile.accountType;
+        _accountCategory = profile.accountCategory;
         _logoUrl = profile.logoUrl;
         _companyNameController.text = profile.companyName;
         _sectorController.text = profile.sector ?? '';
@@ -166,6 +169,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
+                    AccountCategoryBadge(category: _accountCategory),
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Text(

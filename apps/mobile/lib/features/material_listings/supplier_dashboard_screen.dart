@@ -7,6 +7,7 @@ import '../../core/locale_store.dart';
 import '../../models/material_listing.dart';
 import '../../models/supplier_profile.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/account_category_badge.dart';
 import '../../widgets/account_security_sections.dart';
 import '../../widgets/app_dropdown.dart';
 import '../../widgets/company_name_warning.dart';
@@ -39,6 +40,7 @@ class _SupplierDashboardScreenState extends State<SupplierDashboardScreen> {
 
   bool _isProfileLoading = true;
   String? _logoUrl;
+  String _accountCategory = accountCategories.first.value;
   final _companyNameController = TextEditingController();
   final _serviceRadiusController = TextEditingController();
   final _profileDescriptionController = TextEditingController();
@@ -87,6 +89,7 @@ class _SupplierDashboardScreenState extends State<SupplierDashboardScreen> {
       final profile = SupplierProfile.fromJson(raw as Map<String, dynamic>);
       setState(() {
         _logoUrl = profile.logoUrl;
+        _accountCategory = profile.accountCategory;
         _companyNameController.text = profile.companyName;
         _profileCity = profile.city;
         _profileDistrict = profile.district ?? '';
@@ -233,6 +236,7 @@ class _SupplierDashboardScreenState extends State<SupplierDashboardScreen> {
           if (_isProfileLoading)
             const Center(child: CircularProgressIndicator(color: AppColors.gold500))
           else ...[
+            AccountCategoryBadge(category: _accountCategory),
             PhotoUploader(
               photoUrl: _logoUrl,
               uploadPath: '/users/me/company-logo',

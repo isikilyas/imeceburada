@@ -61,6 +61,7 @@ class SubcontractorProfile {
   final String id;
   final String? logoUrl;
   final String companyName;
+  final String accountCategory;
   final String? phone;
   final String city;
   final String? district;
@@ -76,6 +77,7 @@ class SubcontractorProfile {
     required this.id,
     this.logoUrl,
     required this.companyName,
+    required this.accountCategory,
     this.phone,
     required this.city,
     this.district,
@@ -92,6 +94,7 @@ class SubcontractorProfile {
         id: json['id'] as String,
         logoUrl: json['logoUrl'] as String?,
         companyName: json['companyName'] as String,
+        accountCategory: json['accountCategory'] as String,
         phone: json['phone'] as String?,
         city: json['city'] as String,
         district: json['district'] as String?,

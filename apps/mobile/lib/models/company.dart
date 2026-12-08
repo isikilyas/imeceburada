@@ -3,6 +3,7 @@ class CompanyProfile {
   final String accountType;
   final String? logoUrl;
   final String companyName;
+  final String accountCategory;
   final String? sector;
   final int? maxSalaryOffer;
   final String city;
@@ -24,6 +25,7 @@ class CompanyProfile {
     this.accountType = 'COMPANY',
     this.logoUrl,
     required this.companyName,
+    required this.accountCategory,
     this.sector,
     this.maxSalaryOffer,
     required this.city,
@@ -46,6 +48,7 @@ class CompanyProfile {
         accountType: json['accountType'] as String? ?? 'COMPANY',
         logoUrl: json['logoUrl'] as String?,
         companyName: json['companyName'] as String,
+        accountCategory: json['accountCategory'] as String,
         sector: json['sector'] as String?,
         maxSalaryOffer: json['maxSalaryOffer'] as int?,
         city: json['city'] as String,
