@@ -493,7 +493,6 @@ function CompanyAccountPanel() {
 
   const [accountType, setAccountType] = useState<"INDIVIDUAL" | "COMPANY">("COMPANY");
   const [companyName, setCompanyName] = useState("");
-  const [sector, setSector] = useState("");
   const [maxSalaryOffer, setMaxSalaryOffer] = useState("");
   const [city, setCity] = useState(TURKISH_PROVINCES[0]);
   const [district, setDistrict] = useState("");
@@ -513,7 +512,6 @@ function CompanyAccountPanel() {
     if (!profile) return;
     setAccountType(profile.accountType ?? "COMPANY");
     setCompanyName(profile.companyName);
-    setSector(profile.sector ?? "");
     setMaxSalaryOffer(profile.maxSalaryOffer != null ? String(profile.maxSalaryOffer) : "");
     setCity(profile.city);
     setDistrict(profile.district ?? "");
@@ -535,7 +533,6 @@ function CompanyAccountPanel() {
     await save({
       accountType,
       companyName,
-      sector: sector || undefined,
       maxSalaryOffer: maxSalaryOffer ? Number(maxSalaryOffer) : undefined,
       city,
       district: district || undefined,
@@ -621,9 +618,6 @@ function CompanyAccountPanel() {
                 <input value={companyName} onChange={(e) => setCompanyName(e.target.value)} className={inputClass} />
               </Field>
               {accountType === "COMPANY" && <CompanyNameWarning name={companyName} />}
-              <Field label={t("dashboard.company.sectorLabel")}>
-                <input value={sector} onChange={(e) => setSector(e.target.value)} className={inputClass} />
-              </Field>
               <Field label={t("dashboard.company.maxSalaryOfferLabel")}>
                 <CurrencyInput value={maxSalaryOffer} onChange={setMaxSalaryOffer} placeholder="50.000" />
               </Field>

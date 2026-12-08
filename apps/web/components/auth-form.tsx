@@ -76,7 +76,6 @@ export function AuthForm({ defaultTab }: AuthFormProps) {
   const [district, setDistrict] = useState("");
   const [fullName, setFullName] = useState("");
   const [companyName, setCompanyName] = useState("");
-  const [sector, setSector] = useState("");
   const [tradeCategories, setTradeCategories] = useState<string[]>([]);
   const [supplyCategories, setSupplyCategories] = useState<string[]>([]);
   const [description, setDescription] = useState("");
@@ -112,7 +111,6 @@ export function AuthForm({ defaultTab }: AuthFormProps) {
           companyName,
           city,
           district: districtValue,
-          sector: sector || undefined,
           phone,
           accountCategory,
         });
@@ -299,11 +297,6 @@ export function AuthForm({ defaultTab }: AuthFormProps) {
                   />
                 </Field>
                 <CompanyNameWarning name={companyName} />
-                {accountCategory !== "BIREYSEL_IS_VEREN" && (
-                  <Field label="Sektör (opsiyonel)">
-                    <input value={sector} onChange={(e) => setSector(e.target.value)} className={inputClass} />
-                  </Field>
-                )}
               </>
             ) : (
               <>
