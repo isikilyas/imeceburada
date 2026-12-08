@@ -1,4 +1,6 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
@@ -83,6 +85,18 @@ class _JobApplicationsScreenState extends State<JobApplicationsScreen> {
     await _updateStatus(app.id, app.status, offeredWage: wage);
   }
 
+  Future<void> _viewResume(JobApplication app) async {
+    try {
+      final bytes = await context.read<AuthStore>().authorizedGetBytes('/applications/${app.id}/resume');
+      await Printing.layoutPdf(onLayout: (_) async => Uint8List.fromList(bytes));
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.read<LocaleStore>().t('jobs.applicants.resumeOpenFailed'))));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.watch<LocaleStore>().t;
@@ -146,6 +160,11 @@ class _JobApplicationsScreenState extends State<JobApplicationsScreen> {
                                   spacing: 8,
                                   runSpacing: 8,
                                   children: [
+                                    if (app.hasResume)
+                                      OutlinedButton(
+                                        onPressed: () => _viewResume(app),
+                                        child: Text(t('jobs.applicants.viewResumeButton')),
+                                      ),
                                     OutlinedButton(
                                       onPressed: updating ? null : () => _updateStatus(app.id, 'REVIEWED'),
                                       child: Text(t('jobs.applicants.markReviewedButton')),

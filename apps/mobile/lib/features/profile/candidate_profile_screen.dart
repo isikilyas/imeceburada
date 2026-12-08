@@ -12,6 +12,7 @@ import '../../widgets/account_category_badge.dart';
 import '../../widgets/account_security_sections.dart';
 import '../../widgets/photo_uploader.dart';
 import '../../widgets/province_district_picker.dart';
+import '../../widgets/resume_uploader.dart';
 import '../../widgets/trade_category_picker.dart';
 
 class CandidateProfileScreen extends StatefulWidget {
@@ -43,6 +44,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
   bool _hasProfessionalQualificationCert = false;
   bool _hasMasterCraftsmanCert = false;
   bool _hasOshCert = false;
+  String? _resumeFileName;
   final _serviceRadiusController = TextEditingController();
 
   bool _isSaving = false;
@@ -91,6 +93,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
         _hasProfessionalQualificationCert = profile.hasProfessionalQualificationCert;
         _hasMasterCraftsmanCert = profile.hasMasterCraftsmanCert;
         _hasOshCert = profile.hasOshCert;
+        _resumeFileName = profile.resumeFileName;
         _serviceRadiusController.text = profile.serviceRadiusKm?.toString() ?? '';
       });
     } on ApiException catch (e) {
@@ -317,6 +320,13 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
                       style: const TextStyle(color: AppColors.silver500, fontSize: 12),
                     ),
                     const SizedBox(height: 14),
+                    Text(t('profile.candidateProfile.resumeHeading'),
+                        style: const TextStyle(color: AppColors.silver300, fontSize: 14)),
+                    const SizedBox(height: 8),
+                    ResumeUploader(
+                      fileName: _resumeFileName,
+                      onChanged: (name) => setState(() => _resumeFileName = name),
+                    ),
                     CheckboxListTile(
                       value: _isPublic,
                       onChanged: (v) => setState(() => _isPublic = v ?? false),
