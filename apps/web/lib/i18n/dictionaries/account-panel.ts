@@ -2,7 +2,7 @@ import type { Locale } from "../translations";
 
 export const accountPanelDict: Record<Locale, Record<string, any>> = {
   tr: {
-    title: "Hesabım",
+    title: "Profil Ayarları",
     accountType: "Hesap Türü",
     accountTypeIndividual: "Bireysel",
     accountTypeAdmin: "Yönetici",
@@ -119,7 +119,7 @@ export const accountPanelDict: Record<Locale, Record<string, any>> = {
       favoritesHint: "Kaydettiğin ilanlara buradan ulaş.",
       goLink: "Görüntüle →",
     },
-    goToAccountLink: "Profilini, gizlilik ve güvenlik ayarlarını düzenlemek için Hesabım'a git →",
+    goToAccountLink: "Profilini, gizlilik ve güvenlik ayarlarını düzenlemek için Profil Ayarları'na git →",
     addresses: {
       hint: "Ev, iş, firma veya fatura adresi gibi birden fazla adres ekleyebilir, birini varsayılan olarak işaretleyebilirsin.",
       empty: "Henüz kayıtlı adresin yok.",
@@ -148,7 +148,7 @@ export const accountPanelDict: Record<Locale, Record<string, any>> = {
     },
   },
   en: {
-    title: "My Account",
+    title: "Profile Settings",
     accountType: "Account Type",
     accountTypeIndividual: "Individual",
     accountTypeAdmin: "Administrator",
@@ -265,7 +265,7 @@ export const accountPanelDict: Record<Locale, Record<string, any>> = {
       favoritesHint: "Access the listings you've saved.",
       goLink: "View →",
     },
-    goToAccountLink: "Go to My Account to edit your profile, privacy, and security settings →",
+    goToAccountLink: "Go to Profile Settings to edit your profile, privacy, and security settings →",
     addresses: {
       hint: "Add multiple addresses — home, work, company, billing — and mark one as your default.",
       empty: "You don't have any saved addresses yet.",
@@ -294,7 +294,7 @@ export const accountPanelDict: Record<Locale, Record<string, any>> = {
     },
   },
   de: {
-    title: "Mein Konto",
+    title: "Profileinstellungen",
     accountType: "Kontotyp",
     accountTypeIndividual: "Privat",
     accountTypeAdmin: "Administrator",
@@ -411,7 +411,7 @@ export const accountPanelDict: Record<Locale, Record<string, any>> = {
       favoritesHint: "Greife auf deine gespeicherten Anzeigen zu.",
       goLink: "Ansehen →",
     },
-    goToAccountLink: "Gehe zu Mein Konto, um Profil-, Datenschutz- und Sicherheitseinstellungen zu bearbeiten →",
+    goToAccountLink: "Gehe zu Profileinstellungen, um Profil-, Datenschutz- und Sicherheitseinstellungen zu bearbeiten →",
     addresses: {
       hint: "Füge mehrere Adressen hinzu — privat, geschäftlich, Firma, Rechnung — und markiere eine als Standard.",
       empty: "Du hast noch keine gespeicherten Adressen.",
@@ -440,7 +440,7 @@ export const accountPanelDict: Record<Locale, Record<string, any>> = {
     },
   },
   ru: {
-    title: "Мой аккаунт",
+    title: "Настройки профиля",
     accountType: "Тип аккаунта",
     accountTypeIndividual: "Физическое лицо",
     accountTypeAdmin: "Администратор",
@@ -557,7 +557,7 @@ export const accountPanelDict: Record<Locale, Record<string, any>> = {
       favoritesHint: "Доступ к сохранённым объявлениям.",
       goLink: "Смотреть →",
     },
-    goToAccountLink: "Перейдите в «Мой аккаунт», чтобы изменить профиль, конфиденциальность и настройки безопасности →",
+    goToAccountLink: "Перейдите в «Настройки профиля», чтобы изменить профиль, конфиденциальность и настройки безопасности →",
     addresses: {
       hint: "Добавьте несколько адресов — домашний, рабочий, компании, для счетов — и отметьте один как основной.",
       empty: "У вас пока нет сохранённых адресов.",
@@ -586,7 +586,7 @@ export const accountPanelDict: Record<Locale, Record<string, any>> = {
     },
   },
   ar: {
-    title: "حسابي",
+    title: "إعدادات الملف الشخصي",
     accountType: "نوع الحساب",
     accountTypeIndividual: "فردي",
     accountTypeAdmin: "مسؤول",
@@ -703,7 +703,7 @@ export const accountPanelDict: Record<Locale, Record<string, any>> = {
       favoritesHint: "الوصول إلى الإعلانات التي حفظتها.",
       goLink: "عرض ←",
     },
-    goToAccountLink: "اذهب إلى حسابي لتعديل ملفك الشخصي وإعدادات الخصوصية والأمان ←",
+    goToAccountLink: "اذهب إلى إعدادات الملف الشخصي لتعديل ملفك الشخصي وإعدادات الخصوصية والأمان ←",
     addresses: {
       hint: "أضف عدة عناوين — المنزل، العمل، الشركة، الفوترة — وحدّد أحدها كعنوان افتراضي.",
       empty: "لا توجد عناوين محفوظة بعد.",
@@ -732,7 +732,7 @@ export const accountPanelDict: Record<Locale, Record<string, any>> = {
     },
   },
   es: {
-    title: "Mi Cuenta",
+    title: "Configuración del Perfil",
     accountType: "Tipo de Cuenta",
     accountTypeIndividual: "Individual",
     accountTypeAdmin: "Administrador",
@@ -849,7 +849,7 @@ export const accountPanelDict: Record<Locale, Record<string, any>> = {
       favoritesHint: "Accede a los anuncios que has guardado.",
       goLink: "Ver →",
     },
-    goToAccountLink: "Ve a Mi Cuenta para editar tu perfil, privacidad y configuración de seguridad →",
+    goToAccountLink: "Ve a Configuración del Perfil para editar tu perfil, privacidad y configuración de seguridad →",
     addresses: {
       hint: "Agrega varias direcciones — casa, trabajo, empresa, facturación — y marca una como predeterminada.",
       empty: "Aún no tienes direcciones guardadas.",
@@ -878,7 +878,7 @@ export const accountPanelDict: Record<Locale, Record<string, any>> = {
     },
   },
   fr: {
-    title: "Mon Compte",
+    title: "Paramètres du Profil",
     accountType: "Type de Compte",
     accountTypeIndividual: "Particulier",
     accountTypeAdmin: "Administrateur",
@@ -995,7 +995,7 @@ export const accountPanelDict: Record<Locale, Record<string, any>> = {
       favoritesHint: "Accède aux annonces que tu as enregistrées.",
       goLink: "Voir →",
     },
-    goToAccountLink: "Va dans Mon Compte pour modifier ton profil, ta confidentialité et tes paramètres de sécurité →",
+    goToAccountLink: "Va dans Paramètres du Profil pour modifier ton profil, ta confidentialité et tes paramètres de sécurité →",
     addresses: {
       hint: "Ajoute plusieurs adresses — domicile, travail, entreprise, facturation — et marque-en une comme adresse par défaut.",
       empty: "Tu n'as pas encore d'adresses enregistrées.",
