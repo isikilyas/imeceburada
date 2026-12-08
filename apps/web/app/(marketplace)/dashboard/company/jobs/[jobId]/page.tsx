@@ -11,7 +11,7 @@ import { ListSkeleton } from "@/components/list-skeleton";
 
 export default function JobApplicationsPage() {
   const { jobId } = useParams<{ jobId: string }>();
-  const { authFetch } = useAuth();
+  const { authFetch, authFetchBlob } = useAuth();
   const { t } = useLocale();
   const queryClient = useQueryClient();
   const [offerDrafts, setOfferDrafts] = useState<Record<string, string>>({});
@@ -40,6 +40,11 @@ export default function JobApplicationsPage() {
     await updateStatus(app.id, app.status, Number(draft));
   }
 
+  async function viewResume(app: ApplicationDto) {
+    const blob = await authFetchBlob(`/applications/${app.id}/resume`);
+    window.open(URL.createObjectURL(blob), "_blank");
+  }
+
   return (
     <div>
       <h1 className="mb-6 text-2xl font-semibold text-silver-300">{t("dashboard.companyJobDetail.heading")}</h1>
@@ -63,6 +68,14 @@ export default function JobApplicationsPage() {
                 )}
               </div>
               <div className="flex flex-wrap gap-2 text-sm">
+                {app.hasResume && (
+                  <button
+                    onClick={() => viewResume(app)}
+                    className="rounded-md border border-ink-700 px-3 py-1 text-gold-400 hover:border-gold-500"
+                  >
+                    {t("dashboard.companyJobDetail.viewResumeButton")}
+                  </button>
+                )}
                 <Link
                   href={`/messages/${app.id}`}
                   className="rounded-md border border-ink-700 px-3 py-1 text-gold-400 hover:border-gold-500"

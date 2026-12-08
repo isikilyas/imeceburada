@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
+import { join } from "path";
 import { ApplicationStatus, CANDIDATE_LISTING_TYPES, ListingIntent } from "@imeceburada/shared";
 import { PrismaService } from "../prisma/prisma.service";
 import { UsersService } from "../users/users.service";
@@ -82,14 +83,43 @@ export class ApplicationsService {
       include: { job: true, candidate: true, subcontractor: true },
     });
     if (!application) throw new NotFoundException("Başvuru bulunamadı");
+    await this.assertApplicationAccess(user, application);
+    const hasResume = application.candidate
+      ? Boolean(await this.prisma.candidateResume.findUnique({ where: { userId: application.candidate.userId } }))
+      : false;
+    return this.toDto(application, hasResume);
+  }
 
+  /** İlanın sahibi firma, başvuran adayın yüklediği özgeçmişi indirebilir. */
+  async getResumeFilePath(user: RequestUser, id: string): Promise<{ filePath: string; fileName: string }> {
+    const application = await this.prisma.application.findUnique({
+      where: { id },
+      include: { job: true, candidate: true, subcontractor: true },
+    });
+    if (!application) throw new NotFoundException("Başvuru bulunamadı");
+    await this.assertApplicationAccess(user, application);
+
+    if (!application.candidate) throw new NotFoundException("Bu başvuru türü için özgeçmiş bulunmuyor");
+    const resume = await this.prisma.candidateResume.findUnique({ where: { userId: application.candidate.userId } });
+    if (!resume) throw new NotFoundException("Bu aday özgeçmiş yüklememiş");
+
+    return { filePath: join(process.cwd(), "resumes", resume.storedFilename), fileName: resume.fileName };
+  }
+
+  /** findOne ve getResumeFilePath'in paylaştığı erişim kontrolü — sadece başvurunun tarafı ya da ilanı açan firma. */
+  private async assertApplicationAccess(
+    user: RequestUser,
+    application: {
+      job: { companyId: string };
+      candidate: { userId: string } | null;
+      subcontractor: { userId: string } | null;
+    },
+  ): Promise<void> {
     const isApplicant =
       application.candidate?.userId === user.id || application.subcontractor?.userId === user.id;
     const isCompany =
       user.role === "COMPANY" && application.job.companyId === (await this.usersService.getCompanyProfileIdForUser(user.id));
     if (!isApplicant && !isCompany) throw new ForbiddenException("Bu başvuruya erişemezsiniz");
-
-    return this.toDto(application);
   }
 
   async findMine(user: RequestUser) {
@@ -116,7 +146,15 @@ export class ApplicationsService {
       include: { job: true, candidate: true, subcontractor: true },
       orderBy: { createdAt: "desc" },
     });
-    return applications.map((a) => this.toDto(a));
+    const resumeUserIds = await this.candidateUserIdsWithResume(applications);
+    return applications.map((a) => this.toDto(a, a.candidate ? resumeUserIds.has(a.candidate.userId) : false));
+  }
+
+  private async candidateUserIdsWithResume(applications: { candidate: { userId: string } | null }[]): Promise<Set<string>> {
+    const userIds = applications.map((a) => a.candidate?.userId).filter((id): id is string => Boolean(id));
+    if (userIds.length === 0) return new Set();
+    const resumes = await this.prisma.candidateResume.findMany({ where: { userId: { in: userIds } }, select: { userId: true } });
+    return new Set(resumes.map((r) => r.userId));
   }
 
   async updateStatus(user: RequestUser, id: string, dto: UpdateApplicationStatusDto) {
@@ -161,7 +199,7 @@ export class ApplicationsService {
     job: { title: string };
     candidate: { fullName: string } | null;
     subcontractor: { companyName: string } | null;
-  }) => ({
+  }, hasResume = false) => ({
     id: application.id,
     jobId: application.jobId,
     jobTitle: application.job.title,
@@ -171,6 +209,7 @@ export class ApplicationsService {
     status: application.status,
     expectedWage: application.expectedWage,
     offeredWage: application.offeredWage,
+    hasResume,
     createdAt: application.createdAt.toISOString(),
   });
 }

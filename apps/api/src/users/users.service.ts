@@ -42,7 +42,14 @@ export class UsersService {
     if (user.role === "CANDIDATE") {
       const profile = await this.prisma.candidateProfile.findUnique({ where: { userId: user.id } });
       if (!profile) throw new NotFoundException("Aday profili bulunamadı");
-      return { role: "CANDIDATE", ...account, ...profile };
+      const resume = await this.prisma.candidateResume.findUnique({ where: { userId: user.id } });
+      return {
+        role: "CANDIDATE",
+        ...account,
+        ...profile,
+        resumeFileName: resume?.fileName ?? null,
+        resumeUploadedAt: resume?.uploadedAt ?? null,
+      };
     }
     if (user.role === "COMPANY") {
       const profile = await this.prisma.companyProfile.findUnique({ where: { userId: user.id } });
@@ -253,6 +260,32 @@ export class UsersService {
       await unlink(join(process.cwd(), profile.photoUrl)).catch(() => undefined);
     }
     return this.prisma.candidateProfile.update({ where: { userId: user.id }, data: { photoUrl: null } });
+  }
+
+  async setCandidateResume(user: RequestUser, file: Express.Multer.File, storedFilename: string) {
+    if (user.role !== "CANDIDATE") throw new BadRequestException("Sadece adaylar özgeçmiş yükleyebilir");
+    const existing = await this.prisma.candidateResume.findUnique({ where: { userId: user.id } });
+    if (existing) {
+      await unlink(join(process.cwd(), "resumes", existing.storedFilename)).catch(() => undefined);
+    }
+
+    const data = { fileName: file.originalname, storedFilename, mimeType: "application/pdf", sizeBytes: file.size };
+    const resume = await this.prisma.candidateResume.upsert({
+      where: { userId: user.id },
+      create: { userId: user.id, ...data },
+      update: data,
+    });
+    return { resumeFileName: resume.fileName, resumeUploadedAt: resume.uploadedAt };
+  }
+
+  async removeCandidateResume(user: RequestUser): Promise<{ success: true }> {
+    if (user.role !== "CANDIDATE") throw new BadRequestException("Sadece adaylar özgeçmiş kaldırabilir");
+    const existing = await this.prisma.candidateResume.findUnique({ where: { userId: user.id } });
+    if (existing) {
+      await unlink(join(process.cwd(), "resumes", existing.storedFilename)).catch(() => undefined);
+      await this.prisma.candidateResume.delete({ where: { userId: user.id } });
+    }
+    return { success: true };
   }
 
   private async findCorporateLogoUrl(user: RequestUser): Promise<string | null> {

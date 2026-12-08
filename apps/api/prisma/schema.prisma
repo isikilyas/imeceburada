@@ -202,6 +202,7 @@ model User {
   emailChangeExpiresAt DateTime?
 
   candidateProfile         CandidateProfile?
+  candidateResume          CandidateResume?
   companyProfile           CompanyProfile?
   supplierProfile          SupplierProfile?
   subcontractorProfile     SubcontractorProfile?
@@ -279,6 +280,24 @@ model CandidateProfile {
   @@index([isPublic, primaryTradeCategory, city, district])
   @@index([phone])
   @@map("candidate_profiles")
+}
+
+/// Opsiyonel PDF özgeçmiş — CandidateProfile'a değil User'a bağlı
+/// (EquipmentListing.ownerId/SiteRequest.createdById emsaliyle tutarlı, rol-agnostik
+/// bir ilişki). Yeniden yükleme eskisinin yerine geçer, sürüm geçmişi tutulmaz.
+model CandidateResume {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Kullanıcının yüklediği dosyanın orijinal adı — sadece görüntülemede kullanılır.
+  fileName       String
+  /// Diskte randomUUID() ile üretilen gerçek dosya adı — bkz. resume-upload.util.ts.
+  storedFilename String
+  mimeType       String
+  sizeBytes      Int
+  uploadedAt     DateTime @default(now())
+
+  @@map("candidate_resumes")
 }
 
 model CompanyProfile {

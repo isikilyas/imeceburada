@@ -72,6 +72,7 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
     companyJobDetail: {
       heading: "Başvurular",
       noApplications: "Bu ilana henüz başvuru yok.",
+      viewResumeButton: "Özgeçmişi Görüntüle",
       markReviewedButton: "İncelendi",
       acceptButton: "Kabul Et",
       rejectButton: "Reddet",
@@ -193,6 +194,7 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
     companyJobDetail: {
       heading: "Applications",
       noApplications: "No applications for this listing yet.",
+      viewResumeButton: "View Resume",
       markReviewedButton: "Mark Reviewed",
       acceptButton: "Accept",
       rejectButton: "Reject",
@@ -314,6 +316,7 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
     companyJobDetail: {
       heading: "Bewerbungen",
       noApplications: "Für diese Anzeige liegen noch keine Bewerbungen vor.",
+      viewResumeButton: "Lebenslauf anzeigen",
       markReviewedButton: "Als geprüft markieren",
       acceptButton: "Annehmen",
       rejectButton: "Ablehnen",
@@ -435,6 +438,7 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
     companyJobDetail: {
       heading: "Заявки",
       noApplications: "По этой вакансии пока нет заявок.",
+      viewResumeButton: "Посмотреть резюме",
       markReviewedButton: "Отметить как рассмотрено",
       acceptButton: "Принять",
       rejectButton: "Отклонить",
@@ -556,6 +560,7 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
     companyJobDetail: {
       heading: "الطلبات",
       noApplications: "لا توجد طلبات لهذا الإعلان بعد.",
+      viewResumeButton: "عرض السيرة الذاتية",
       markReviewedButton: "وضع علامة تمت المراجعة",
       acceptButton: "قبول",
       rejectButton: "رفض",
@@ -677,6 +682,7 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
     companyJobDetail: {
       heading: "Postulaciones",
       noApplications: "Aún no hay postulaciones para este anuncio.",
+      viewResumeButton: "Ver Currículum",
       markReviewedButton: "Marcar como revisado",
       acceptButton: "Aceptar",
       rejectButton: "Rechazar",
@@ -798,6 +804,7 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
     companyJobDetail: {
       heading: "Candidatures",
       noApplications: "Aucune candidature pour cette annonce pour le moment.",
+      viewResumeButton: "Voir le CV",
       markReviewedButton: "Marquer comme examinée",
       acceptButton: "Accepter",
       rejectButton: "Refuser",

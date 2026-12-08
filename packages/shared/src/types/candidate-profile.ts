@@ -30,6 +30,9 @@ export interface CandidateProfileDto {
   hasMasterCraftsmanCert: boolean;
   hasOshCert: boolean;
   serviceRadiusKm?: number | null;
+  /** Opsiyonel PDF özgeçmiş — yüklenmemişse null. */
+  resumeFileName?: string | null;
+  resumeUploadedAt?: string | null;
 }
 
 export interface UpdateCandidateProfileInput {

@@ -15,6 +15,8 @@ export interface ApplicationDto {
   expectedWage?: number | null;
   /** Firmanın bu başvuruya özel teklif ettiği ücret (aylık, TL). */
   offeredWage?: number | null;
+  /** applicantType "CANDIDATE" ve adayın PDF özgeçmiş yüklemişse true — sadece ilanı açan firma indirebilir. */
+  hasResume: boolean;
   createdAt: string;
 }
 

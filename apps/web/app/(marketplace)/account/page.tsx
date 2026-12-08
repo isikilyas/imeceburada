@@ -27,6 +27,7 @@ import { TradeCategorySelect } from "@/components/trade-category-select";
 import { TradeCategoryMultiSelect } from "@/components/trade-category-multi-select";
 import { MaterialCategoryMultiSelect } from "@/components/material-category-multi-select";
 import { CandidatePhotoUploader } from "@/components/candidate-photo-uploader";
+import { ResumeUploader } from "@/components/resume-uploader";
 import { CompanyLogoUploader } from "@/components/company-logo-uploader";
 import { AdminPhotoUploader } from "@/components/admin-photo-uploader";
 import { CompanyNameWarning } from "@/components/company-name-warning";
@@ -390,6 +391,11 @@ function CandidateAccountPanel() {
                   </label>
                 </div>
                 <p className="mt-1.5 text-xs text-silver-500">{t("accountPanel.certs.hint")}</p>
+              </div>
+
+              <div>
+                <p className="mb-2 text-sm text-silver-300">{t("accountPanel.resume.heading")}</p>
+                <ResumeUploader fileName={profile.resumeFileName} />
               </div>
             </>
           )}

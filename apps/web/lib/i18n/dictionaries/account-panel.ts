@@ -36,6 +36,9 @@ export const accountPanelDict: Record<Locale, Record<string, any>> = {
       activityCertificate: "Kurumsal Faaliyet Belgesi",
       hint: "Bu bilgiler kendi beyanınızdır, belge yükleme veya doğrulama gerekmez.",
     },
+    resume: {
+      heading: "Özgeçmiş (CV)",
+    },
     tabs: {
       profile: "Profilim",
       corporate: "Kurumsal Bilgiler",
@@ -178,6 +181,9 @@ export const accountPanelDict: Record<Locale, Record<string, any>> = {
       osh: "Occupational Health & Safety Certificate",
       activityCertificate: "Corporate Activity Certificate",
       hint: "This is your own declaration — no document upload or verification required.",
+    },
+    resume: {
+      heading: "Resume (CV)",
     },
     tabs: {
       profile: "My Profile",
@@ -322,6 +328,9 @@ export const accountPanelDict: Record<Locale, Record<string, any>> = {
       activityCertificate: "Unternehmenstätigkeitsnachweis",
       hint: "Dies ist Ihre eigene Angabe — kein Dokumenten-Upload oder Verifizierung erforderlich.",
     },
+    resume: {
+      heading: "Lebenslauf (CV)",
+    },
     tabs: {
       profile: "Mein Profil",
       corporate: "Unternehmensdaten",
@@ -464,6 +473,9 @@ export const accountPanelDict: Record<Locale, Record<string, any>> = {
       osh: "Сертификат по охране труда",
       activityCertificate: "Свидетельство о деятельности компании",
       hint: "Это ваше собственное заявление — загрузка или проверка документов не требуется.",
+    },
+    resume: {
+      heading: "Резюме (CV)",
     },
     tabs: {
       profile: "Мой профиль",
@@ -608,6 +620,9 @@ export const accountPanelDict: Record<Locale, Record<string, any>> = {
       activityCertificate: "شهادة نشاط الشركة",
       hint: "هذا إقرار شخصي منك — لا حاجة لرفع مستندات أو التحقق منها.",
     },
+    resume: {
+      heading: "السيرة الذاتية (CV)",
+    },
     tabs: {
       profile: "ملفي الشخصي",
       corporate: "بيانات الشركة",
@@ -751,6 +766,9 @@ export const accountPanelDict: Record<Locale, Record<string, any>> = {
       activityCertificate: "Certificado de Actividad Empresarial",
       hint: "Esta es tu propia declaración — no requiere subir ni verificar documentos.",
     },
+    resume: {
+      heading: "Currículum (CV)",
+    },
     tabs: {
       profile: "Mi Perfil",
       corporate: "Datos de la Empresa",
@@ -893,6 +911,9 @@ export const accountPanelDict: Record<Locale, Record<string, any>> = {
       osh: "Certificat de Santé et Sécurité au Travail",
       activityCertificate: "Certificat d'Activité de l'Entreprise",
       hint: "Il s'agit de votre propre déclaration — aucun téléversement ni vérification de document requis.",
+    },
+    resume: {
+      heading: "CV",
     },
     tabs: {
       profile: "Mon Profil",

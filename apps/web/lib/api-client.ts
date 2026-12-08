@@ -39,3 +39,22 @@ export async function apiFetch<T>(
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
 }
+
+/** Yetkilendirilmiş ikili dosya indirme (örn. özgeçmiş PDF'i) — JSON'a parse etmez. */
+export async function apiFetchBlob(path: string, options: RequestInit & { accessToken?: string } = {}): Promise<Blob> {
+  const { accessToken, headers, ...rest } = options;
+  const res = await fetch(`${API_URL}${path}`, {
+    ...rest,
+    cache: "no-store",
+    headers: {
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      ...headers,
+    },
+  });
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}) as { message?: string });
+    throw new ApiError(res.status, body.message ?? "Bir hata oluştu");
+  }
+  return res.blob();
+}
