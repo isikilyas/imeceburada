@@ -617,6 +617,143 @@ final List<Option> tradeCategories = [
     for (final branch in field.branches) ...branch.professions,
 ];
 
+class AccountCategoryOption {
+  final String value;
+  final String label;
+  final String description;
+  final String icon;
+
+  /// Hangi mevcut hesap türüne (tablo/izin yapısına) bağlandığı — CANDIDATE/COMPANY/SUPPLIER/SUBCONTRACTOR.
+  final String legacyRole;
+  const AccountCategoryOption(this.value, this.label, this.description, this.icon, this.legacyRole);
+}
+
+/// Kayıt ekranındaki "Üyelik Türünü Seçin" adımının 10 kartı — web'deki
+/// packages/shared/src/constants/accountCategories.ts ACCOUNT_CATEGORIES ile
+/// aynı (sıra, etiket, açıklama, emoji, legacyRole).
+const List<AccountCategoryOption> accountCategories = [
+  AccountCategoryOption(
+    'ANA_FIRMA',
+    'İş Veren / Müteahhit / Ana Firma',
+    'Proje yürütüyor, ilan açıp usta/taşeron/tedarikçi arıyorsunuz.',
+    '🏢',
+    'COMPANY',
+  ),
+  AccountCategoryOption(
+    'TASERON',
+    'Taşeron Firmalar',
+    'Belirli bir işi anahtar teslim üstleniyor, ilanlara başvuruyorsunuz.',
+    '🧰',
+    'SUBCONTRACTOR',
+  ),
+  AccountCategoryOption(
+    'USTA_KALFA',
+    'Usta / Kalfa / Saha Personeli',
+    'Kendi adınıza iş arıyorsunuz.',
+    '🔨',
+    'CANDIDATE',
+  ),
+  AccountCategoryOption(
+    'TEDARIKCI',
+    'Tedarikçi / Üretici / Nalbur',
+    'İnşaat malzemesi satıyor ya da kiralıyorsunuz.',
+    '📦',
+    'SUPPLIER',
+  ),
+  AccountCategoryOption(
+    'HAFRIYAT_NAKLIYE',
+    'Hafriyat / Zemin / Nakliye / İş Makinesi & Ekipman',
+    'Hafriyat, nakliye veya iş makinesi/operatör hizmeti veriyorsunuz.',
+    '🚜',
+    'SUBCONTRACTOR',
+  ),
+  AccountCategoryOption(
+    'TEKNIK_KADRO',
+    'Teknik Kadro (Mimar / Mühendis / Tekniker / Şantiye Şefi)',
+    'Teknik ofis ya da saha yönetimi pozisyonunda iş arıyorsunuz.',
+    '📐',
+    'CANDIDATE',
+  ),
+  AccountCategoryOption(
+    'PROJE_MUHENDISLIK',
+    'Proje / Mühendislik / Danışmanlık Ofisleri',
+    'Proje, mühendislik veya danışmanlık hizmeti veriyorsunuz.',
+    '🏛️',
+    'SUBCONTRACTOR',
+  ),
+  AccountCategoryOption(
+    'ISG_DENETIM',
+    'İSG / Yapı Denetim / Test & Laboratuvar',
+    'İş güvenliği, yapı denetimi veya laboratuvar/test hizmeti veriyorsunuz.',
+    '🦺',
+    'SUBCONTRACTOR',
+  ),
+  AccountCategoryOption(
+    'PEYZAJ',
+    'Peyzaj / Çevre Düzenleme / Dış Mekan',
+    'Peyzaj, bahçe veya dış mekan düzenleme hizmeti veriyorsunuz.',
+    '🌳',
+    'SUBCONTRACTOR',
+  ),
+  AccountCategoryOption(
+    'BIREYSEL_IS_VEREN',
+    'Bireysel İş Veren / Tadilat & Mülk Sahibi',
+    'Kendi evinizde/mülkünüzde küçük bir iş yaptıracaksınız — firma değilsiniz.',
+    '🏠',
+    'COMPANY',
+  ),
+];
+
+/// Bir legacyRole'ün kayıt ekranında hangi üyelik türü kartlarını gösterebileceği.
+List<AccountCategoryOption> accountCategoriesForRole(String legacyRole) =>
+    accountCategories.where((c) => c.legacyRole == legacyRole).toList();
+
+String accountCategoryLabel(String value) {
+  for (final c in accountCategories) {
+    if (c.value == value) return '${c.icon} ${c.label}';
+  }
+  return value;
+}
+
+/// Her üyelik türü için kayıt/profil ekranındaki meslek/branş seçiminde hangi
+/// tradeFields "Alan"larının gösterileceği — web'deki ACCOUNT_CATEGORY_TRADE_FIELDS
+/// ile aynı. Boş liste = bu kategori kendi mesleğini seçmez (İş Veren/Bireysel İş
+/// Veren/Tedarikçi).
+const Map<String, List<String>> accountCategoryTradeFields = {
+  'ANA_FIRMA': [],
+  'BIREYSEL_IS_VEREN': [],
+  'TEDARIKCI': [],
+  'TASERON': [
+    'Kaba Yapı',
+    'İnce Yapı',
+    'Dış Cephe',
+    'Mekanik Tesisat',
+    'Elektrik',
+    'Doğrama ve Montaj',
+    'Metal ve Çelik İşleri',
+    'Ahşap ve Marangozluk',
+    'İzolasyon ve Yalıtım',
+    'Özel Sistemler',
+  ],
+  'HAFRIYAT_NAKLIYE': ['Hafriyat ve Altyapı', 'İş Makineleri ve Operatörler', 'Nakliye ve Lojistik'],
+  'PROJE_MUHENDISLIK': ['İdari, Mali ve Proje Yönetimi', 'Teknik ve Şantiye Personeli', 'Harita ve Ölçüm'],
+  'ISG_DENETIM': ['İş Sağlığı, Güvenliği ve Kalite', 'Yapı Denetim'],
+  'PEYZAJ': ['Peyzaj ve Çevre Düzenleme'],
+  'USTA_KALFA': [
+    'Kaba Yapı',
+    'İnce Yapı',
+    'Dış Cephe',
+    'Mekanik Tesisat',
+    'Elektrik',
+    'Doğrama ve Montaj',
+    'Metal ve Çelik İşleri',
+    'Ahşap ve Marangozluk',
+    'İzolasyon ve Yalıtım',
+    'Yardımcı Personel',
+  ],
+  'TEKNIK_KADRO': ['Teknik ve Şantiye Personeli', 'Harita ve Ölçüm'],
+};
+
 class MaterialCategory {
   final String icon;
   final String label;
