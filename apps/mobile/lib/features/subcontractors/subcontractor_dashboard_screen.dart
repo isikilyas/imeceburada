@@ -6,6 +6,7 @@ import '../../core/constants.dart';
 import '../../core/locale_store.dart';
 import '../../models/subcontractor.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/account_category_badge.dart';
 import '../../widgets/account_security_sections.dart';
 import '../../widgets/company_name_warning.dart';
 import '../../widgets/photo_uploader.dart';
@@ -26,6 +27,7 @@ class _SubcontractorDashboardScreenState extends State<SubcontractorDashboardScr
   String? _loadError;
 
   String? _logoUrl;
+  String _accountCategory = accountCategories.first.value;
   final _companyNameController = TextEditingController();
   final _descriptionController = TextEditingController();
   String _city = turkishProvinces.first;
@@ -64,6 +66,7 @@ class _SubcontractorDashboardScreenState extends State<SubcontractorDashboardScr
       final profile = SubcontractorProfile.fromJson(raw as Map<String, dynamic>);
       setState(() {
         _logoUrl = profile.logoUrl;
+        _accountCategory = profile.accountCategory;
         _companyNameController.text = profile.companyName;
         _city = profile.city;
         _district = profile.district ?? '';
@@ -138,6 +141,7 @@ class _SubcontractorDashboardScreenState extends State<SubcontractorDashboardScr
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
+                    AccountCategoryBadge(category: _accountCategory),
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Text(

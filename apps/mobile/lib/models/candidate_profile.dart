@@ -9,6 +9,7 @@ class CandidateProfile {
   final List<String> skills;
   final List<String> workPreferences;
   final String? primaryTradeCategory;
+  final String accountCategory;
   final bool isPublic;
   final bool phoneVisible;
   final String availabilityStatus;
@@ -32,6 +33,7 @@ class CandidateProfile {
     required this.skills,
     required this.workPreferences,
     this.primaryTradeCategory,
+    required this.accountCategory,
     required this.isPublic,
     this.phoneVisible = false,
     this.availabilityStatus = 'AVAILABLE',
@@ -56,6 +58,7 @@ class CandidateProfile {
         skills: (json['skills'] as List?)?.map((e) => e as String).toList() ?? [],
         workPreferences: (json['workPreferences'] as List?)?.map((e) => e as String).toList() ?? [],
         primaryTradeCategory: json['primaryTradeCategory'] as String?,
+        accountCategory: json['accountCategory'] as String,
         isPublic: json['isPublic'] as bool? ?? false,
         phoneVisible: json['phoneVisible'] as bool? ?? false,
         availabilityStatus: json['availabilityStatus'] as String? ?? 'AVAILABLE',

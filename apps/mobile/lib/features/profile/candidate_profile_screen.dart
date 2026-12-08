@@ -8,6 +8,7 @@ import '../../models/candidate_profile.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_dropdown.dart';
 import '../../widgets/multi_checkbox_list.dart';
+import '../../widgets/account_category_badge.dart';
 import '../../widgets/account_security_sections.dart';
 import '../../widgets/photo_uploader.dart';
 import '../../widgets/province_district_picker.dart';
@@ -25,6 +26,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
   String? _loadError;
 
   String? _photoUrl;
+  String _accountCategory = accountCategories.first.value;
   String _tradeCategory = tradeFields.first.branches.first.professions.first.value;
   String _city = turkishProvinces.first;
   String _district = '';
@@ -72,6 +74,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
       final profile = CandidateProfile.fromJson(raw as Map<String, dynamic>);
       setState(() {
         _photoUrl = profile.photoUrl;
+        _accountCategory = profile.accountCategory;
         _tradeCategory = profile.primaryTradeCategory ?? _tradeCategory;
         _city = profile.city;
         _district = profile.district ?? '';
@@ -154,6 +157,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
+                    AccountCategoryBadge(category: _accountCategory),
                     PhotoUploader(
                       photoUrl: _photoUrl,
                       uploadPath: '/users/me/candidate-photo',
