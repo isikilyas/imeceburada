@@ -33,19 +33,18 @@ export default function CompanyDashboardPage() {
   return (
     <div className="space-y-10">
       <BetaBanner />
-      <ProfileLinkCard headingKey="dashboard.company.profileHeading" as="h1" />
+      <ProfileLinkCard
+        headingKey="dashboard.company.profileHeading"
+        as="h1"
+        membershipStatusLabelKey="dashboard.company.membershipStatusLink"
+      />
 
       <section>
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-xl font-semibold text-silver-300">{t("common.myListings")}</h2>
-          <div className="flex items-center gap-4 text-sm">
-            <Link href="/dashboard/company/new" className="font-medium text-gold-400 hover:underline">
-              + {t("dashboard.company.newJobHeading")}
-            </Link>
-            <Link href="/membership" className="text-gold-400 hover:underline">
-              {t("dashboard.company.membershipStatusLink")}
-            </Link>
-          </div>
+          <Link href="/dashboard/company/new" className="text-sm font-medium text-gold-400 hover:underline">
+            + {t("dashboard.company.newJobHeading")}
+          </Link>
         </div>
         <div className="space-y-3">
           {jobs?.length === 0 && <p className="text-silver-500">{t("dashboard.company.noJobs")}</p>}
