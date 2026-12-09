@@ -7,6 +7,8 @@ import { ACCOUNT_CATEGORIES, ACCOUNT_CATEGORY_TRADE_FIELDS, AccountCategory, TUR
 import { useAuth } from "@/lib/auth-context";
 import { ApiError } from "@/lib/api-client";
 import { Field, inputClass, PasswordInput } from "@/components/form";
+import { FormError } from "@/components/form-error";
+import { SubmitButton } from "@/components/submit-button";
 import { ProvinceDistrictSelect } from "@/components/province-district-select";
 import { TradeCategoryMultiSelect } from "@/components/trade-category-multi-select";
 import { MaterialCategoryMultiSelect } from "@/components/material-category-multi-select";
@@ -204,14 +206,8 @@ export function AuthForm({ defaultTab }: AuthFormProps) {
               Oturumumu Açık Tut kapalıysa, tarayıcıyı kapattığında oturumun otomatik olarak sona erer.
             </p>
 
-            {error && <p className="text-sm text-red-400">{error}</p>}
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full rounded-md bg-gold-500 py-2.5 font-medium text-ink-950 hover:bg-gold-400 disabled:opacity-60"
-            >
-              {isSubmitting ? "Giriş yapılıyor..." : "Giriş Yap"}
-            </button>
+            <FormError error={error} />
+            <SubmitButton isSubmitting={isSubmitting} idleLabel="Giriş Yap" busyLabel="Giriş yapılıyor..." />
           </form>
 
           <div className="mt-4 flex items-center justify-between text-sm text-silver-500">
@@ -387,14 +383,8 @@ export function AuthForm({ defaultTab }: AuthFormProps) {
               />
             </Field>
 
-            {error && <p className="text-sm text-red-400">{error}</p>}
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full rounded-md bg-gold-500 py-2.5 font-medium text-ink-950 hover:bg-gold-400 disabled:opacity-60"
-            >
-              {isSubmitting ? "Kayıt oluşturuluyor..." : "Kayıt Ol"}
-            </button>
+            <FormError error={error} />
+            <SubmitButton isSubmitting={isSubmitting} idleLabel="Kayıt Ol" busyLabel="Kayıt oluşturuluyor..." />
           </form>
 
           <p className="mt-4 text-sm text-silver-500">

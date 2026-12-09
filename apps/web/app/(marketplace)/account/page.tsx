@@ -22,6 +22,8 @@ import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { useProfileSave } from "@/lib/use-profile-save";
 import { CurrencyInput, Field, inputClass, selectClass } from "@/components/form";
+import { FormError } from "@/components/form-error";
+import { SubmitButton } from "@/components/submit-button";
 import { ProvinceDistrictSelect } from "@/components/province-district-select";
 import { TradeCategorySelect } from "@/components/trade-category-select";
 import { TradeCategoryMultiSelect } from "@/components/trade-category-multi-select";
@@ -434,15 +436,14 @@ function CandidateAccountPanel() {
             </>
           )}
 
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          <FormError error={error} />
           {status === "saved" && <p className="text-sm text-green-400">{t("dashboard.form.saved")}</p>}
-          <button
-            type="submit"
-            disabled={status === "saving"}
-            className="w-full rounded-md bg-gold-500 py-2.5 font-medium text-ink-950 hover:bg-gold-400 disabled:opacity-60 sm:w-auto sm:px-8"
-          >
-            {status === "saving" ? t("dashboard.form.saving") : t("dashboard.form.save")}
-          </button>
+          <SubmitButton
+            isSubmitting={status === "saving"}
+            idleLabel={t("dashboard.form.save")}
+            busyLabel={t("dashboard.form.saving")}
+            className="sm:w-auto sm:px-8"
+          />
         </form>
       )}
 
@@ -668,15 +669,14 @@ function CompanyAccountPanel() {
             </>
           )}
 
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          <FormError error={error} />
           {status === "saved" && <p className="text-sm text-green-400">{t("dashboard.form.saved")}</p>}
-          <button
-            type="submit"
-            disabled={status === "saving"}
-            className="w-full rounded-md bg-gold-500 py-2.5 font-medium text-ink-950 hover:bg-gold-400 disabled:opacity-60 sm:w-auto sm:px-8"
-          >
-            {status === "saving" ? t("dashboard.form.saving") : t("dashboard.form.save")}
-          </button>
+          <SubmitButton
+            isSubmitting={status === "saving"}
+            idleLabel={t("dashboard.form.save")}
+            busyLabel={t("dashboard.form.saving")}
+            className="sm:w-auto sm:px-8"
+          />
         </form>
       )}
 
@@ -867,15 +867,14 @@ function SupplierAccountPanel() {
             </>
           )}
 
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          <FormError error={error} />
           {status === "saved" && <p className="text-sm text-green-400">{t("dashboard.form.saved")}</p>}
-          <button
-            type="submit"
-            disabled={status === "saving"}
-            className="w-full rounded-md bg-gold-500 py-2.5 font-medium text-ink-950 hover:bg-gold-400 disabled:opacity-60 sm:w-auto sm:px-8"
-          >
-            {status === "saving" ? t("dashboard.form.saving") : t("dashboard.form.save")}
-          </button>
+          <SubmitButton
+            isSubmitting={status === "saving"}
+            idleLabel={t("dashboard.form.save")}
+            busyLabel={t("dashboard.form.saving")}
+            className="sm:w-auto sm:px-8"
+          />
         </form>
       )}
 
@@ -1102,15 +1101,14 @@ function SubcontractorAccountPanel() {
             </>
           )}
 
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          <FormError error={error} />
           {status === "saved" && <p className="text-sm text-green-400">{t("dashboard.form.saved")}</p>}
-          <button
-            type="submit"
-            disabled={status === "saving"}
-            className="w-full rounded-md bg-gold-500 py-2.5 font-medium text-ink-950 hover:bg-gold-400 disabled:opacity-60 sm:w-auto sm:px-8"
-          >
-            {status === "saving" ? t("dashboard.form.saving") : t("dashboard.form.save")}
-          </button>
+          <SubmitButton
+            isSubmitting={status === "saving"}
+            idleLabel={t("dashboard.form.save")}
+            busyLabel={t("dashboard.form.saving")}
+            className="sm:w-auto sm:px-8"
+          />
         </form>
       )}
 
@@ -1186,15 +1184,14 @@ function AdminAccountPanel() {
             className={inputClass}
           />
         </Field>
-        {error && <p className="text-sm text-red-400">{error}</p>}
+        <FormError error={error} />
         {status === "saved" && <p className="text-sm text-green-400">{t("dashboard.form.saved")}</p>}
-        <button
-          type="submit"
-          disabled={status === "saving"}
-          className="w-full rounded-md bg-gold-500 py-2.5 font-medium text-ink-950 hover:bg-gold-400 disabled:opacity-60 sm:w-auto sm:px-8"
-        >
-          {status === "saving" ? t("dashboard.form.saving") : t("dashboard.form.save")}
-        </button>
+        <SubmitButton
+          isSubmitting={status === "saving"}
+          idleLabel={t("dashboard.form.save")}
+          busyLabel={t("dashboard.form.saving")}
+          className="sm:w-auto sm:px-8"
+        />
       </form>
       <div className="space-y-4">
         <ChangePasswordForm />

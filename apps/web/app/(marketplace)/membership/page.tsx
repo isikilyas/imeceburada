@@ -12,6 +12,8 @@ import {
 import { useAuth } from "@/lib/auth-context";
 import { ApiError } from "@/lib/api-client";
 import { Field, inputClass, selectClass } from "@/components/form";
+import { FormError } from "@/components/form-error";
+import { SubmitButton } from "@/components/submit-button";
 import { IyzicoCheckoutForm } from "@/components/iyzico-checkout-form";
 import { BetaBanner } from "@/components/beta-banner";
 import { MembershipHistoryList } from "@/components/membership-history-list";
@@ -71,14 +73,13 @@ function PhoneVerification({ onVerified }: { onVerified: () => void }) {
               className={inputClass}
             />
           </Field>
-          {error && <p className="text-sm text-red-400">{error}</p>}
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="rounded-md bg-gold-500 px-4 py-2 font-medium text-ink-950 hover:bg-gold-400 disabled:opacity-60"
-          >
-            {isSubmitting ? "Gönderiliyor..." : "Kod Gönder"}
-          </button>
+          <FormError error={error} />
+          <SubmitButton
+            isSubmitting={isSubmitting}
+            idleLabel="Kod Gönder"
+            busyLabel="Gönderiliyor..."
+            className="w-auto px-4 py-2"
+          />
         </form>
       ) : (
         <form onSubmit={verifyCode} className="space-y-3">
@@ -91,14 +92,13 @@ function PhoneVerification({ onVerified }: { onVerified: () => void }) {
               className={inputClass}
             />
           </Field>
-          {error && <p className="text-sm text-red-400">{error}</p>}
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="rounded-md bg-gold-500 px-4 py-2 font-medium text-ink-950 hover:bg-gold-400 disabled:opacity-60"
-          >
-            {isSubmitting ? "Doğrulanıyor..." : "Doğrula"}
-          </button>
+          <FormError error={error} />
+          <SubmitButton
+            isSubmitting={isSubmitting}
+            idleLabel="Doğrula"
+            busyLabel="Doğrulanıyor..."
+            className="w-auto px-4 py-2"
+          />
         </form>
       )}
     </div>
@@ -195,14 +195,8 @@ function CheckoutSection() {
             className={inputClass}
           />
         </Field>
-        {error && <p className="text-sm text-red-400">{error}</p>}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full rounded-md bg-gold-500 py-2.5 font-medium text-ink-950 hover:bg-gold-400 disabled:opacity-60"
-        >
-          {isSubmitting ? "Yönlendiriliyor..." : "Ödemeye Geç"}
-        </button>
+        <FormError error={error} />
+        <SubmitButton isSubmitting={isSubmitting} idleLabel="Ödemeye Geç" busyLabel="Yönlendiriliyor..." />
       </form>
     </div>
   );

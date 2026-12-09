@@ -6,7 +6,8 @@ import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { ApiError } from "@/lib/api-client";
 import { Field, inputClass, selectClass } from "@/components/form";
-import { FormSkeleton } from "@/components/form-skeleton";
+import { FormError } from "@/components/form-error";
+import { useRoleGuard } from "@/lib/use-role-guard";
 
 const DEBOUNCE_MS = 500;
 
@@ -30,7 +31,7 @@ const COMMERCIAL_TYPE_LABEL_KEYS: Record<CommercialType, string> = {
 };
 
 export default function CostEstimatorPage() {
-  const { user, isLoading: authLoading, authFetch } = useAuth();
+  const { authFetch } = useAuth();
   const { t } = useLocale();
 
   const [city, setCity] = useState(TURKISH_PROVINCES[0]);
@@ -122,8 +123,8 @@ export default function CostEstimatorPage() {
     poolArea,
   ]);
 
-  if (authLoading) return <FormSkeleton rows={5} />;
-  if (user?.role !== "COMPANY") return <p className="text-silver-500">{t("costEstimator.roleGuard")}</p>;
+  const guard = useRoleGuard("COMPANY", t("costEstimator.roleGuard"));
+  if (guard) return guard;
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -230,7 +231,7 @@ export default function CostEstimatorPage() {
         <AreaRow label={t("costEstimator.poolAreaLabel")} value={poolArea} onChange={setPoolArea} cost={result?.poolCost} />
 
         {isCalculating && <p className="text-xs text-silver-500">{t("costEstimator.calculatingNote")}</p>}
-        {error && <p className="text-sm text-red-400">{error}</p>}
+        <FormError error={error} />
       </div>
 
       {result && (

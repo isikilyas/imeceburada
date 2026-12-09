@@ -16,6 +16,8 @@ import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { ApiError } from "@/lib/api-client";
 import { Field, inputClass } from "@/components/form";
+import { FormError } from "@/components/form-error";
+import { SubmitButton } from "@/components/submit-button";
 import { SiteMap } from "@/components/site-map";
 import { ProvinceDistrictSelect } from "@/components/province-district-select";
 import { TradeCategorySelect } from "@/components/trade-category-select";
@@ -178,14 +180,12 @@ export default function NewSiteRequestPage() {
           />
         </Field>
 
-        {error && <p className="text-sm text-red-400">{error}</p>}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full rounded-md bg-gold-500 py-2.5 font-medium text-ink-950 hover:bg-gold-400 disabled:opacity-60"
-        >
-          {isSubmitting ? t("siteRadar.new.publishing") : t("siteRadar.new.publish")}
-        </button>
+        <FormError error={error} />
+        <SubmitButton
+          isSubmitting={isSubmitting}
+          idleLabel={t("siteRadar.new.publish")}
+          busyLabel={t("siteRadar.new.publishing")}
+        />
       </form>
     </div>
   );

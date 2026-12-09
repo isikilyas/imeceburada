@@ -9,12 +9,14 @@ import { useAuth } from "@/lib/auth-context";
 import { ApiError } from "@/lib/api-client";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { inputClass } from "@/components/form";
+import { FormError } from "@/components/form-error";
 import { FormSkeleton } from "@/components/form-skeleton";
 import { ReviewsSection } from "@/components/reviews-section";
+import { useRoleGuard } from "@/lib/use-role-guard";
 
 export default function MessageThreadPage() {
   const { applicationId } = useParams<{ applicationId: string }>();
-  const { user, isLoading: authLoading, authFetch } = useAuth();
+  const { user, authFetch } = useAuth();
   const { t } = useLocale();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState("");
@@ -63,10 +65,8 @@ export default function MessageThreadPage() {
     }
   }
 
-  if (authLoading) return <FormSkeleton rows={5} />;
-  if (!user || (user.role !== "CANDIDATE" && user.role !== "COMPANY")) {
-    return <p className="text-silver-500">Bu sayfa sadece bireysel ve firma hesapları içindir.</p>;
-  }
+  const guard = useRoleGuard(["CANDIDATE", "COMPANY"], "Bu sayfa sadece bireysel ve firma hesapları içindir.");
+  if (guard) return guard;
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col space-y-4">
@@ -112,7 +112,7 @@ export default function MessageThreadPage() {
               {isSending ? t("messages.sendingButton") : t("messages.sendButton")}
             </button>
           </form>
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          <FormError error={error} />
 
           {application?.status === "ACCEPTED" && <ReviewsSection applicationId={applicationId} />}
         </>
