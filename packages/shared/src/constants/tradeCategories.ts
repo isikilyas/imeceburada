@@ -137,6 +137,7 @@ export const TRADE_FIELDS: TradeField[] = [
           { value: "DIS_CEPHE_BOYA_USTASI", label: "Dış Cephe Boya Ustası" },
           { value: "DEKORATIF_BOYA_USTASI", label: "Dekoratif Boya Ustası" },
           { value: "EPOKSI_BOYA_USTASI", label: "Epoksi Boya Ustası" },
+          { value: "DUVAR_KAGIDI_USTASI", label: "Duvar Kağıdı Ustası" },
         ],
       },
       {
@@ -329,6 +330,7 @@ export const TRADE_FIELDS: TradeField[] = [
           { value: "PENCERE_MONTAJ_USTASI", label: "Pencere Montaj Ustası" },
           { value: "PANJUR_USTASI", label: "Panjur Ustası" },
           { value: "SINEKLIK_USTASI", label: "Sineklik Ustası" },
+          { value: "CILINGIR", label: "Çilingir" },
         ],
       },
     ],
