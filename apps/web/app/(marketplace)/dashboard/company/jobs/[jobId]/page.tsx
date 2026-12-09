@@ -8,22 +8,27 @@ import { ApplicationDto, ApplicationStatus, JobMatchDto } from "@imeceburada/sha
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { ListSkeleton } from "@/components/list-skeleton";
+import { useRoleGuard } from "@/lib/use-role-guard";
 
 export default function JobApplicationsPage() {
   const { jobId } = useParams<{ jobId: string }>();
-  const { authFetch, authFetchBlob } = useAuth();
+  const { user, authFetch, authFetchBlob } = useAuth();
   const { t } = useLocale();
   const queryClient = useQueryClient();
   const [offerDrafts, setOfferDrafts] = useState<Record<string, string>>({});
 
+  const guard = useRoleGuard("COMPANY", t("dashboard.companyJobDetail.roleGuard"));
+
   const { data: applications, isLoading } = useQuery({
     queryKey: ["job-applications", jobId],
     queryFn: () => authFetch<ApplicationDto[]>(`/applications/job/${jobId}`),
+    enabled: user?.role === "COMPANY",
   });
 
   const { data: matches, isLoading: matchesLoading } = useQuery({
     queryKey: ["job-matches", jobId],
     queryFn: () => authFetch<JobMatchDto[]>(`/jobs/${jobId}/matches`),
+    enabled: user?.role === "COMPANY",
   });
 
   async function updateStatus(applicationId: string, status: ApplicationStatus, offeredWage?: number) {
@@ -44,6 +49,8 @@ export default function JobApplicationsPage() {
     const blob = await authFetchBlob(`/applications/${app.id}/resume`);
     window.open(URL.createObjectURL(blob), "_blank");
   }
+
+  if (guard) return guard;
 
   return (
     <div>

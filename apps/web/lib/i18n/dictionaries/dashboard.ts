@@ -70,6 +70,7 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       descriptionLabel: "Açıklama",
     },
     companyJobDetail: {
+      roleGuard: "Bu sayfa sadece firma hesapları içindir.",
       heading: "Başvurular",
       noApplications: "Bu ilana henüz başvuru yok.",
       viewResumeButton: "Özgeçmişi Görüntüle",
@@ -192,6 +193,7 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       descriptionLabel: "Description",
     },
     companyJobDetail: {
+      roleGuard: "This page is only for company accounts.",
       heading: "Applications",
       noApplications: "No applications for this listing yet.",
       viewResumeButton: "View Resume",
@@ -314,6 +316,7 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       descriptionLabel: "Beschreibung",
     },
     companyJobDetail: {
+      roleGuard: "Diese Seite ist nur für Firmenkonten.",
       heading: "Bewerbungen",
       noApplications: "Für diese Anzeige liegen noch keine Bewerbungen vor.",
       viewResumeButton: "Lebenslauf anzeigen",
@@ -436,6 +439,7 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       descriptionLabel: "Описание",
     },
     companyJobDetail: {
+      roleGuard: "Эта страница только для аккаунтов компаний.",
       heading: "Заявки",
       noApplications: "По этой вакансии пока нет заявок.",
       viewResumeButton: "Посмотреть резюме",
@@ -558,6 +562,7 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       descriptionLabel: "الوصف",
     },
     companyJobDetail: {
+      roleGuard: "هذه الصفحة مخصصة فقط لحسابات الشركات.",
       heading: "الطلبات",
       noApplications: "لا توجد طلبات لهذا الإعلان بعد.",
       viewResumeButton: "عرض السيرة الذاتية",
@@ -680,6 +685,7 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       descriptionLabel: "Descripción",
     },
     companyJobDetail: {
+      roleGuard: "Esta página es solo para cuentas de empresas.",
       heading: "Postulaciones",
       noApplications: "Aún no hay postulaciones para este anuncio.",
       viewResumeButton: "Ver Currículum",
@@ -802,6 +808,7 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       descriptionLabel: "Description",
     },
     companyJobDetail: {
+      roleGuard: "Cette page est réservée aux comptes d'entreprises.",
       heading: "Candidatures",
       noApplications: "Aucune candidature pour cette annonce pour le moment.",
       viewResumeButton: "Voir le CV",
