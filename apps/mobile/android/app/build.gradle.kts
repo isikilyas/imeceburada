@@ -15,7 +15,10 @@ if (hasReleaseKeystore) {
 
 android {
     namespace = "com.imeceburada.imeceburada"
-    compileSdk = flutter.compileSdkVersion
+    // file_picker (and its flutter_plugin_android_lifecycle dependency) now
+    // requires compiling against API 36 or later; Flutter's own default
+    // (flutter.compileSdkVersion) still lags behind that.
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     lint {
