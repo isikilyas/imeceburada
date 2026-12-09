@@ -7,8 +7,7 @@ import '../../core/constants.dart';
 import '../../core/locale_store.dart';
 import '../../models/candidate_directory.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/app_dropdown.dart';
-import '../../widgets/province_district_picker.dart';
+import '../../widgets/directory_filter_bar.dart';
 import '../../widgets/star_rating.dart';
 import 'candidate_detail_screen.dart';
 
@@ -79,8 +78,6 @@ class _CandidateDirectoryScreenState extends State<CandidateDirectoryScreen> {
   Widget build(BuildContext context) {
     final t = context.watch<LocaleStore>().t;
     final userRole = context.watch<AuthStore>().user?.role;
-    final allTrades = Option('', t('candidates.directory.allTrades'));
-    final allAccountCategories = Option('', t('candidates.directory.allAccountCategories'));
     final candidateAccountCategories = accountCategoriesForRole('CANDIDATE');
     return Scaffold(
       appBar: AppBar(title: Text(t('candidates.directory.title'))),
@@ -96,32 +93,24 @@ class _CandidateDirectoryScreenState extends State<CandidateDirectoryScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          AppDropdown(
-            label: t('candidates.directory.tradeLabel'),
-            value: _tradeCategory,
-            options: [allTrades, ...tradeCategories],
-            onChanged: (v) {
+          DirectoryFilterBar(
+            tradeCategory: _tradeCategory,
+            accountCategory: _accountCategory,
+            city: _city,
+            district: _district,
+            tradeLabel: t('candidates.directory.tradeLabel'),
+            allTradesLabel: t('candidates.directory.allTrades'),
+            accountCategoryLabel: t('candidates.directory.accountCategoryLabel'),
+            allAccountCategoriesLabel: t('candidates.directory.allAccountCategories'),
+            accountCategories: candidateAccountCategories,
+            onTradeCategoryChanged: (v) {
               setState(() => _tradeCategory = v);
               _load();
             },
-          ),
-          AppDropdown(
-            label: t('candidates.directory.accountCategoryLabel'),
-            value: _accountCategory,
-            options: [
-              allAccountCategories,
-              ...candidateAccountCategories.map((c) => Option(c.value, '${c.icon} ${c.label}')),
-            ],
-            onChanged: (v) {
+            onAccountCategoryChanged: (v) {
               setState(() => _accountCategory = v);
               _load();
             },
-          ),
-          ProvinceDistrictPicker(
-            city: _city,
-            district: _district,
-            allowEmptyCity: true,
-            allowEmptyDistrict: true,
             onCityChanged: (v) {
               setState(() {
                 _city = v;

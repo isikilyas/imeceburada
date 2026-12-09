@@ -10,8 +10,6 @@ const Map<String, Map<String, String>> companyDict = {
     'company.dashboard.accountTypeHint':
         'Kendi evinizi/arsanızı yaptıracaksanız Bireysel\'i seçin — vergi/firma bilgisi istenmez.',
     'company.dashboard.companyNameLabel': 'Firma Adı',
-    'company.dashboard.sectorLabel': 'Sektör (opsiyonel)',
-    'company.dashboard.maxSalaryOfferLabel': 'Verebileceğim Maksimum Maaş',
     'company.dashboard.descriptionLabel': 'Açıklama',
     'company.dashboard.phoneVisibleLabel': 'Telefon numaramı göster',
     'company.dashboard.phoneVisibleHint':
@@ -45,8 +43,6 @@ const Map<String, Map<String, String>> companyDict = {
     'company.dashboard.accountTypeHint':
         'Choose Individual if you\'re building your own home/land — no tax/company info required.',
     'company.dashboard.companyNameLabel': 'Company Name',
-    'company.dashboard.sectorLabel': 'Sector (optional)',
-    'company.dashboard.maxSalaryOfferLabel': 'Maximum Salary I Can Offer',
     'company.dashboard.descriptionLabel': 'Description',
     'company.dashboard.phoneVisibleLabel': 'Show my phone number',
     'company.dashboard.phoneVisibleHint':
@@ -81,9 +77,6 @@ const Map<String, Map<String, String>> companyDict = {
     'company.dashboard.accountTypeHint':
         'Wählen Sie Privatperson, wenn Sie Ihr eigenes Haus/Grundstück bauen lassen — keine Steuer-/Firmendaten erforderlich.',
     'company.dashboard.companyNameLabel': 'Firmenname',
-    'company.dashboard.sectorLabel': 'Branche (optional)',
-    'company.dashboard.maxSalaryOfferLabel':
-        'Maximales Gehalt, das ich bieten kann',
     'company.dashboard.descriptionLabel': 'Beschreibung',
     'company.dashboard.phoneVisibleLabel': 'Meine Telefonnummer anzeigen',
     'company.dashboard.phoneVisibleHint':
@@ -118,9 +111,6 @@ const Map<String, Map<String, String>> companyDict = {
     'company.dashboard.accountTypeHint':
         'Выберите «Физическое лицо», если строите собственный дом/участок — налоговые/фирменные данные не требуются.',
     'company.dashboard.companyNameLabel': 'Название компании',
-    'company.dashboard.sectorLabel': 'Сфера деятельности (опционально)',
-    'company.dashboard.maxSalaryOfferLabel':
-        'Максимальная зарплата, которую я могу предложить',
     'company.dashboard.descriptionLabel': 'Описание',
     'company.dashboard.phoneVisibleLabel': 'Показывать мой номер телефона',
     'company.dashboard.phoneVisibleHint':
@@ -154,9 +144,6 @@ const Map<String, Map<String, String>> companyDict = {
     'company.dashboard.nameLabelIndividual': 'الاسم الكامل',
     'company.dashboard.accountTypeHint': 'اختر "فردي" إذا كنت تبني منزلك/أرضك الخاصة — لا حاجة لمعلومات ضريبية أو تجارية.',
     'company.dashboard.companyNameLabel': 'اسم الشركة',
-    'company.dashboard.sectorLabel': 'القطاع (اختياري)',
-    'company.dashboard.maxSalaryOfferLabel':
-        'الحد الأقصى للراتب الذي يمكنني تقديمه',
     'company.dashboard.descriptionLabel': 'الوصف',
     'company.dashboard.phoneVisibleLabel': 'إظهار رقم هاتفي',
     'company.dashboard.phoneVisibleHint':
@@ -190,8 +177,6 @@ const Map<String, Map<String, String>> companyDict = {
     'company.dashboard.accountTypeHint':
         'Elija Particular si va a construir su propia casa/terreno — no se requiere información fiscal/empresarial.',
     'company.dashboard.companyNameLabel': 'Nombre de la Empresa',
-    'company.dashboard.sectorLabel': 'Sector (opcional)',
-    'company.dashboard.maxSalaryOfferLabel': 'Salario Máximo que Puedo Ofrecer',
     'company.dashboard.descriptionLabel': 'Descripción',
     'company.dashboard.phoneVisibleLabel': 'Mostrar mi número de teléfono',
     'company.dashboard.phoneVisibleHint':
@@ -228,9 +213,6 @@ const Map<String, Map<String, String>> companyDict = {
     'company.dashboard.accountTypeHint':
         'Choisissez Particulier si vous construisez votre propre maison/terrain — aucune info fiscale/entreprise requise.',
     'company.dashboard.companyNameLabel': "Nom de l'Entreprise",
-    'company.dashboard.sectorLabel': 'Secteur (optionnel)',
-    'company.dashboard.maxSalaryOfferLabel':
-        'Salaire Maximum que Je Peux Offrir',
     'company.dashboard.descriptionLabel': 'Description',
     'company.dashboard.phoneVisibleLabel': 'Afficher mon numéro de téléphone',
     'company.dashboard.phoneVisibleHint':

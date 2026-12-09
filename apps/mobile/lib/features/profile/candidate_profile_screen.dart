@@ -12,6 +12,7 @@ import '../../widgets/account_category_badge.dart';
 import '../../widgets/account_security_sections.dart';
 import '../../widgets/photo_uploader.dart';
 import '../../widgets/province_district_picker.dart';
+import '../../widgets/loading_error_body.dart';
 import '../../widgets/resume_uploader.dart';
 import '../../widgets/trade_category_picker.dart';
 
@@ -153,11 +154,10 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
     final t = context.watch<LocaleStore>().t;
     return Scaffold(
       appBar: AppBar(title: Text(t('profile.candidateProfile.title'))),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.gold500))
-          : _loadError != null
-              ? Center(child: Text(_loadError!, style: const TextStyle(color: AppColors.red400)))
-              : ListView(
+      body: LoadingErrorBody(
+        isLoading: _isLoading,
+        loadError: _loadError,
+        contentBuilder: (context) => ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
                     AccountCategoryBadge(category: _accountCategory),
@@ -391,6 +391,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
                     const LogoutAllSection(),
                   ],
                 ),
+      ),
     );
   }
 }
