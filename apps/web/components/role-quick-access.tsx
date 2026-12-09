@@ -55,14 +55,12 @@ export function RoleQuickAccess() {
     links = [
       { href: "/dashboard/supplier", icon: "assignment", label: t("nav.dashboard") },
       { href: "/material-index", icon: "show_chart", label: t("nav.materialIndex") },
-      { href: "/membership", icon: "credit_card", label: t("nav.membership") },
     ];
   } else if (user.role === "SUBCONTRACTOR") {
     links = [
       { href: "/jobs?listingType=SUBCONTRACTOR", icon: "work_outline", label: t("home.quickAccessSubcontractorJobs") },
       { href: "/dashboard/subcontractor", icon: "assignment", label: t("nav.dashboard") },
       { href: "/equipment", icon: "construction", label: t("home.moduleEquipmentTitle") },
-      { href: "/membership", icon: "credit_card", label: t("nav.membership") },
       { href: "/wage-index", icon: "show_chart", label: t("nav.wageIndex") },
       { href: "/material-index", icon: "trending_up", label: t("nav.materialIndex") },
     ];
@@ -72,31 +70,7 @@ export function RoleQuickAccess() {
 
   if (links.length === 0) return null;
 
-  const dashboardHref =
-    user.role === "CANDIDATE"
-      ? "/dashboard/candidate"
-      : user.role === "COMPANY"
-        ? "/dashboard/company"
-        : user.role === "SUPPLIER"
-          ? "/dashboard/supplier"
-          : user.role === "SUBCONTRACTOR"
-            ? "/dashboard/subcontractor"
-            : "/account";
-
   const extraLinks: QuickLink[] = [
-    {
-      // Firma ve tedarikçi için ilan oluşturma, Panelim'den (yönetim) ayrı,
-      // kendi bağımsız sayfasına taşındı — aynı işe iki farklı kapıdan
-      // gidilmesin.
-      href:
-        user.role === "COMPANY"
-          ? "/dashboard/company/new"
-          : user.role === "SUPPLIER"
-            ? "/dashboard/supplier/new"
-            : dashboardHref,
-      icon: user.role === "COMPANY" || user.role === "SUPPLIER" ? "post_add" : "edit_note",
-      label: user.role === "CANDIDATE" ? t("dashboard.candidate.applicationsHeading") : t("home.quickAccessSearchCreateListing"),
-    },
     ...(user.role === "CANDIDATE"
       ? [{ href: "/account", icon: "campaign", label: t("home.quickAccessPostCandidateAd") }]
       : []),
