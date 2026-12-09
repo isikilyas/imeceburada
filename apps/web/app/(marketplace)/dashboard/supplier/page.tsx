@@ -33,19 +33,18 @@ export default function SupplierDashboardPage() {
   return (
     <div className="space-y-10">
       <BetaBanner />
-      <ProfileLinkCard headingKey="dashboard.supplier.profileHeading" as="h1" />
+      <ProfileLinkCard
+        headingKey="dashboard.supplier.profileHeading"
+        as="h1"
+        membershipStatusLabelKey="dashboard.supplier.membershipStatusLink"
+      />
 
       <section>
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-xl font-semibold text-silver-300">{t("common.myListings")}</h2>
-          <div className="flex items-center gap-4 text-sm">
-            <Link href="/dashboard/supplier/new" className="font-medium text-gold-400 hover:underline">
-              + {t("dashboard.supplier.newListingHeading")}
-            </Link>
-            <Link href="/membership" className="text-gold-400 hover:underline">
-              {t("dashboard.supplier.membershipStatusLink")}
-            </Link>
-          </div>
+          <Link href="/dashboard/supplier/new" className="text-sm font-medium text-gold-400 hover:underline">
+            + {t("dashboard.supplier.newListingHeading")}
+          </Link>
         </div>
         <div className="space-y-3">
           {listings?.length === 0 && <p className="text-silver-500">{t("dashboard.supplier.noListings")}</p>}
