@@ -282,21 +282,15 @@ export function AuthForm({ defaultTab }: AuthFormProps) {
                   />
                 </Field>
               </>
-            ) : role === "COMPANY" ? (
-              <>
-                <Field label={accountCategory === "BIREYSEL_IS_VEREN" ? t("accountPanel.companyAccountType.nameLabelIndividual") : "Firma Adı"}>
-                  <input
-                    required
-                    value={companyName}
-                    onChange={(e) => setCompanyName(e.target.value)}
-                    className={inputClass}
-                  />
-                </Field>
-                <CompanyNameWarning name={companyName} />
-              </>
             ) : (
               <>
-                <Field label="Firma Adı">
+                <Field
+                  label={
+                    role === "COMPANY" && accountCategory === "BIREYSEL_IS_VEREN"
+                      ? t("accountPanel.companyAccountType.nameLabelIndividual")
+                      : "Firma Adı"
+                  }
+                >
                   <input
                     required
                     value={companyName}
