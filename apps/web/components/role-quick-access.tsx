@@ -44,6 +44,7 @@ export function RoleQuickAccess() {
     ];
   } else if (user.role === "COMPANY") {
     links = [
+      { href: "/dashboard/company/new", icon: "add_circle", label: t("home.quickAccessSearchCreateListing") },
       { href: "/candidates", icon: "engineering", label: t("nav.candidates") },
       { href: "/subcontractors", icon: "apartment", label: t("nav.subcontractors") },
       { href: "/dashboard/company", icon: "assignment", label: t("nav.dashboard") },
@@ -53,6 +54,7 @@ export function RoleQuickAccess() {
     ];
   } else if (user.role === "SUPPLIER") {
     links = [
+      { href: "/dashboard/supplier/new", icon: "add_circle", label: t("home.quickAccessSearchCreateListing") },
       { href: "/dashboard/supplier", icon: "assignment", label: t("nav.dashboard") },
       { href: "/material-index", icon: "show_chart", label: t("nav.materialIndex") },
     ];
@@ -70,17 +72,14 @@ export function RoleQuickAccess() {
 
   if (links.length === 0) return null;
 
+  // Not: "/jobs", "/candidates", "/subcontractors" buradan bilerek
+  // çıkarıldı — bu hedefler zaten yukarıda ilgili rollerin KENDİ
+  // listesinde doğru şekilde var; herkese eklenirse rolle alakasız kartlar
+  // (ör. COMPANY'ye "ilana başvur" kartı) çıkıyordu.
   const extraLinks: QuickLink[] = [
     ...(user.role === "CANDIDATE"
       ? [{ href: "/account", icon: "campaign", label: t("home.quickAccessPostCandidateAd") }]
       : []),
-    {
-      href: "/jobs",
-      icon: "work_outline",
-      label: user.role === "CANDIDATE" ? t("home.quickAccessSearchJobs") : t("home.quickAccessSearchJobsBrowse"),
-    },
-    { href: "/candidates", icon: "engineering", label: t("home.quickAccessSearchCandidates") },
-    { href: "/subcontractors", icon: "apartment", label: t("home.quickAccessSearchSubcontractors") },
     { href: "/equipment", icon: "construction", label: t("home.quickAccessSearchEquipment") },
     { href: "/material-listings", icon: "inventory_2", label: t("home.quickAccessSearchMaterials") },
     { href: "/site-radar/new", icon: "bolt", label: t("home.quickAccessPostSiteRequest") },
