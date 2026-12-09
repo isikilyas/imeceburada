@@ -115,6 +115,7 @@ const List<TradeField> tradeFields = [
       Option('DIS_CEPHE_BOYA_USTASI', 'Dış Cephe Boya Ustası'),
       Option('DEKORATIF_BOYA_USTASI', 'Dekoratif Boya Ustası'),
       Option('EPOKSI_BOYA_USTASI', 'Epoksi Boya Ustası'),
+      Option('DUVAR_KAGIDI_USTASI', 'Duvar Kağıdı Ustası'),
     ]),
     TradeBranch('Zemin ve Kaplama', [
       Option('FAYANS_USTASI', 'Fayans Ustası'),
@@ -245,6 +246,7 @@ const List<TradeField> tradeFields = [
       Option('PENCERE_MONTAJ_USTASI', 'Pencere Montaj Ustası'),
       Option('PANJUR_USTASI', 'Panjur Ustası'),
       Option('SINEKLIK_USTASI', 'Sineklik Ustası'),
+      Option('CILINGIR', 'Çilingir'),
     ]),
   ]),
   TradeField('🔩', 'Metal ve Çelik İşleri', [
@@ -476,6 +478,9 @@ const List<TradeField> tradeFields = [
       Option('TAS_DUVAR_USTASI', 'Taş Duvar Ustası'),
       Option('PEYZAJ_TAS_USTASI', 'Peyzaj Taş Ustası'),
       Option('CEVRE_DUZENLEME_USTASI', 'Çevre Düzenleme Ustası'),
+      Option('PERGOLA_USTASI', 'Pergola Ustası'),
+      Option('DIS_MEKAN_DECK_USTASI', 'Dış Mekan Ahşap Zemin (Deck) Ustası'),
+      Option('DIS_MEKAN_AYDINLATMA_USTASI', 'Dış Mekan Aydınlatma Ustası'),
     ]),
   ]),
   TradeField('🦺', 'İş Sağlığı, Güvenliği ve Kalite', [
