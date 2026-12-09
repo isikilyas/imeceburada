@@ -5,6 +5,7 @@ import '../../core/auth_store.dart';
 import '../../core/locale_store.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/account_security_sections.dart';
+import '../../widgets/loading_error_body.dart';
 import '../../widgets/password_field.dart';
 import '../../widgets/photo_uploader.dart';
 
@@ -96,16 +97,10 @@ class _AdminAccountScreenState extends State<AdminAccountScreen> {
     final t = context.watch<LocaleStore>().t;
     return Scaffold(
       appBar: AppBar(title: Text(t('adminAccount.title'))),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.gold500))
-          : _loadError != null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(_loadError!, style: const TextStyle(color: AppColors.red400)),
-                  ),
-                )
-              : SingleChildScrollView(
+      body: LoadingErrorBody(
+        isLoading: _isLoading,
+        loadError: _loadError,
+        contentBuilder: (context) => SingleChildScrollView(
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -156,6 +151,7 @@ class _AdminAccountScreenState extends State<AdminAccountScreen> {
                     ],
                   ),
                 ),
+      ),
     );
   }
 }

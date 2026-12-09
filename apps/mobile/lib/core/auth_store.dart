@@ -106,7 +106,6 @@ class AuthStore extends ChangeNotifier {
     String? district,
     required String phone,
     required String accountCategory,
-    int? maxSalaryOffer,
   }) async {
     final json = await _api.post('/auth/register/company', body: {
       'email': email,
@@ -116,7 +115,6 @@ class AuthStore extends ChangeNotifier {
       if (district != null && district.isNotEmpty) 'district': district,
       'phone': phone,
       'accountCategory': accountCategory,
-      if (maxSalaryOffer != null) 'maxSalaryOffer': maxSalaryOffer,
     });
     await _persist(AuthSession.fromAuthResponseJson(json as Map<String, dynamic>));
   }

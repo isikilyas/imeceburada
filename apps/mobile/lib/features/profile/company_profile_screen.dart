@@ -9,6 +9,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/account_category_badge.dart';
 import '../../widgets/account_security_sections.dart';
 import '../../widgets/company_name_warning.dart';
+import '../../widgets/loading_error_body.dart';
 import '../../widgets/photo_uploader.dart';
 import '../../widgets/portfolio_section.dart';
 import '../../widgets/province_district_picker.dart';
@@ -153,11 +154,10 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
           ),
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.gold500))
-          : _loadError != null
-              ? Center(child: Text(_loadError!, style: const TextStyle(color: AppColors.red400)))
-              : ListView(
+      body: LoadingErrorBody(
+        isLoading: _isLoading,
+        loadError: _loadError,
+        contentBuilder: (context) => ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
                     AccountCategoryBadge(category: _accountCategory),
@@ -309,6 +309,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
                     const LogoutAllSection(),
                   ],
                 ),
+      ),
     );
   }
 }

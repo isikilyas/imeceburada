@@ -7,8 +7,7 @@ import '../../core/constants.dart';
 import '../../core/locale_store.dart';
 import '../../models/subcontractor.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/app_dropdown.dart';
-import '../../widgets/province_district_picker.dart';
+import '../../widgets/directory_filter_bar.dart';
 import 'subcontractor_detail_screen.dart';
 
 class SubcontractorDirectoryScreen extends StatefulWidget {
@@ -79,8 +78,6 @@ class _SubcontractorDirectoryScreenState extends State<SubcontractorDirectoryScr
   Widget build(BuildContext context) {
     final t = context.watch<LocaleStore>().t;
     final userRole = context.watch<AuthStore>().user?.role;
-    final allTrades = Option('', t('subcontractors.directory.allTrades'));
-    final allAccountCategories = Option('', t('subcontractors.directory.allAccountCategories'));
     final subcontractorAccountCategories = accountCategoriesForRole('SUBCONTRACTOR');
     return Scaffold(
       appBar: AppBar(title: Text(t('subcontractors.directory.title'))),
@@ -103,32 +100,24 @@ class _SubcontractorDirectoryScreenState extends State<SubcontractorDirectoryScr
             ),
           ),
           const SizedBox(height: 12),
-          AppDropdown(
-            label: t('subcontractors.directory.tradeLabel'),
-            value: _tradeCategory,
-            options: [allTrades, ...tradeCategories],
-            onChanged: (v) {
+          DirectoryFilterBar(
+            tradeCategory: _tradeCategory,
+            accountCategory: _accountCategory,
+            city: _city,
+            district: _district,
+            tradeLabel: t('subcontractors.directory.tradeLabel'),
+            allTradesLabel: t('subcontractors.directory.allTrades'),
+            accountCategoryLabel: t('subcontractors.directory.accountCategoryLabel'),
+            allAccountCategoriesLabel: t('subcontractors.directory.allAccountCategories'),
+            accountCategories: subcontractorAccountCategories,
+            onTradeCategoryChanged: (v) {
               setState(() => _tradeCategory = v);
               _load();
             },
-          ),
-          AppDropdown(
-            label: t('subcontractors.directory.accountCategoryLabel'),
-            value: _accountCategory,
-            options: [
-              allAccountCategories,
-              ...subcontractorAccountCategories.map((c) => Option(c.value, '${c.icon} ${c.label}')),
-            ],
-            onChanged: (v) {
+            onAccountCategoryChanged: (v) {
               setState(() => _accountCategory = v);
               _load();
             },
-          ),
-          ProvinceDistrictPicker(
-            city: _city,
-            district: _district,
-            allowEmptyCity: true,
-            allowEmptyDistrict: true,
             onCityChanged: (v) {
               setState(() {
                 _city = v;
