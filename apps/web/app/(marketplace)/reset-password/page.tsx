@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { apiFetch, ApiError } from "@/lib/api-client";
 import { Field, PasswordInput } from "@/components/form";
+import { FormError } from "@/components/form-error";
+import { SubmitButton } from "@/components/submit-button";
 import { useLocale } from "@/lib/i18n/locale-context";
 
 function ResetPasswordForm() {
@@ -50,14 +52,12 @@ function ResetPasswordForm() {
       <Field label={t("misc.resetPassword.newPasswordLabel")}>
         <PasswordInput required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
       </Field>
-      {error && <p className="text-sm text-red-400">{error}</p>}
-      <button
-        type="submit"
-        disabled={status === "submitting"}
-        className="w-full rounded-md bg-gold-500 py-2.5 font-medium text-ink-950 hover:bg-gold-400 disabled:opacity-60"
-      >
-        {status === "submitting" ? t("misc.resetPassword.saving") : t("misc.resetPassword.submit")}
-      </button>
+      <FormError error={error} />
+      <SubmitButton
+        isSubmitting={status === "submitting"}
+        idleLabel={t("misc.resetPassword.submit")}
+        busyLabel={t("misc.resetPassword.saving")}
+      />
     </form>
   );
 }

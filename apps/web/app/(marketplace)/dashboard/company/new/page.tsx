@@ -19,10 +19,12 @@ import { ApiError } from "@/lib/api-client";
 import { Field, inputClass, selectClass } from "@/components/form";
 import { ProvinceDistrictSelect } from "@/components/province-district-select";
 import { TradeCategorySelect } from "@/components/trade-category-select";
-import { FormSkeleton } from "@/components/form-skeleton";
+import { FormError } from "@/components/form-error";
+import { SubmitButton } from "@/components/submit-button";
+import { useRoleGuard } from "@/lib/use-role-guard";
 
 export default function NewCompanyJobPage() {
-  const { user, isLoading: authLoading, authFetch } = useAuth();
+  const { authFetch } = useAuth();
   const { t } = useLocale();
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -63,8 +65,8 @@ export default function NewCompanyJobPage() {
     }
   }
 
-  if (authLoading) return <FormSkeleton rows={5} />;
-  if (user?.role !== "COMPANY") return <p className="text-silver-500">{t("dashboard.company.roleGuard")}</p>;
+  const guard = useRoleGuard("COMPANY", t("dashboard.company.roleGuard"));
+  if (guard) return guard;
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -145,14 +147,12 @@ export default function NewCompanyJobPage() {
             className={inputClass}
           />
         </Field>
-        {error && <p className="text-sm text-red-400">{error}</p>}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full rounded-md bg-gold-500 py-2.5 font-medium text-ink-950 hover:bg-gold-400 disabled:opacity-60"
-        >
-          {isSubmitting ? t("dashboard.form.creating") : t("dashboard.form.publish")}
-        </button>
+        <FormError error={error} />
+        <SubmitButton
+          isSubmitting={isSubmitting}
+          idleLabel={t("dashboard.form.publish")}
+          busyLabel={t("dashboard.form.creating")}
+        />
       </form>
     </div>
   );

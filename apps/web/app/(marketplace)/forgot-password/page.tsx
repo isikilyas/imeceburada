@@ -4,6 +4,8 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { apiFetch, ApiError } from "@/lib/api-client";
 import { Field, inputClass } from "@/components/form";
+import { FormError } from "@/components/form-error";
+import { SubmitButton } from "@/components/submit-button";
 import { useLocale } from "@/lib/i18n/locale-context";
 
 export default function ForgotPasswordPage() {
@@ -44,14 +46,12 @@ export default function ForgotPasswordPage() {
               className={inputClass}
             />
           </Field>
-          {error && <p className="text-sm text-red-400">{error}</p>}
-          <button
-            type="submit"
-            disabled={status === "submitting"}
-            className="w-full rounded-md bg-gold-500 py-2.5 font-medium text-ink-950 hover:bg-gold-400 disabled:opacity-60"
-          >
-            {status === "submitting" ? "Gönderiliyor..." : "Sıfırlama Linki Gönder"}
-          </button>
+          <FormError error={error} />
+          <SubmitButton
+            isSubmitting={status === "submitting"}
+            idleLabel="Sıfırlama Linki Gönder"
+            busyLabel="Gönderiliyor..."
+          />
         </form>
       )}
 

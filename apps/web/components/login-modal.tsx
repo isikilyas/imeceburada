@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
 import { ApiError } from "@/lib/api-client";
 import { Field, inputClass, PasswordInput } from "@/components/form";
+import { FormError } from "@/components/form-error";
+import { SubmitButton } from "@/components/submit-button";
 import { useLocale } from "@/lib/i18n/locale-context";
 
 interface LoginModalProps {
@@ -89,15 +91,13 @@ export function LoginModal({ open, onClose, onSuccess }: LoginModalProps) {
             <PasswordInput required value={password} onChange={(e) => setPassword(e.target.value)} />
           </Field>
 
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          <FormError error={error} />
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full rounded-md bg-gold-500 py-2.5 font-medium text-ink-950 hover:bg-gold-400 disabled:opacity-60"
-          >
-            {isSubmitting ? t("loginModal.submitting") : t("loginModal.submit")}
-          </button>
+          <SubmitButton
+            isSubmitting={isSubmitting}
+            idleLabel={t("loginModal.submit")}
+            busyLabel={t("loginModal.submitting")}
+          />
         </form>
 
         <div className="mt-4 flex items-center justify-between text-sm text-silver-500">

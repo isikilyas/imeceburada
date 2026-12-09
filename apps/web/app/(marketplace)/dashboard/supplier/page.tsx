@@ -7,10 +7,11 @@ import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { MultiPhotoUploader } from "@/components/multi-photo-uploader";
 import { BetaBanner } from "@/components/beta-banner";
-import { FormSkeleton } from "@/components/form-skeleton";
+import { ProfileLinkCard } from "@/components/profile-link-card";
+import { useRoleGuard } from "@/lib/use-role-guard";
 
 export default function SupplierDashboardPage() {
-  const { user, isLoading: authLoading, authFetch } = useAuth();
+  const { user, authFetch } = useAuth();
   const { t } = useLocale();
   const queryClient = useQueryClient();
 
@@ -26,22 +27,13 @@ export default function SupplierDashboardPage() {
     queryClient.invalidateQueries({ queryKey: ["my-material-listings"] });
   }
 
-  if (authLoading) return <FormSkeleton rows={5} />;
-  if (user?.role !== "SUPPLIER")
-    return <p className="text-silver-500">{t("dashboard.supplier.roleGuard")}</p>;
+  const guard = useRoleGuard("SUPPLIER", t("dashboard.supplier.roleGuard"));
+  if (guard) return guard;
 
   return (
     <div className="space-y-10">
       <BetaBanner />
-      <section>
-        <h1 className="mb-4 text-2xl font-semibold text-silver-300">{t("dashboard.supplier.profileHeading")}</h1>
-        <Link
-          href="/account"
-          className="block rounded-lg border border-ink-800 bg-ink-900 p-4 text-sm text-gold-400 hover:border-gold-500"
-        >
-          {t("accountPanel.goToAccountLink")}
-        </Link>
-      </section>
+      <ProfileLinkCard headingKey="dashboard.supplier.profileHeading" as="h1" />
 
       <section>
         <div className="mb-4 flex items-center justify-between gap-3">

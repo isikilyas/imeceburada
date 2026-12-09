@@ -15,6 +15,8 @@ import {
 import { ApiError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
 import { Field, inputClass, selectClass } from "@/components/form";
+import { FormError } from "@/components/form-error";
+import { SubmitButton } from "@/components/submit-button";
 import { IndexChart } from "@/components/index-chart";
 import { ProvinceDistrictSelect } from "@/components/province-district-select";
 import { useLocale } from "@/lib/i18n/locale-context";
@@ -161,15 +163,9 @@ export default function MaterialIndexPage() {
               Endeksin ana rakamı sadece gerçekleşen alış-satışlardan hesaplanır. Teklif/beklenti verisi ayrı bir
               &quot;piyasa beklentisi&quot; çizgisi olarak gösterilir.
             </p>
-            {error && <p className="text-sm text-red-400">{error}</p>}
+            <FormError error={error} />
             {status === "done" && <p className="text-sm text-green-400">Teşekkürler, katkın kaydedildi!</p>}
-            <button
-              type="submit"
-              disabled={status === "submitting"}
-              className="w-full rounded-md bg-gold-500 py-2.5 font-medium text-ink-950 hover:bg-gold-400 disabled:opacity-60"
-            >
-              {status === "submitting" ? "Gönderiliyor..." : "Paylaş"}
-            </button>
+            <SubmitButton isSubmitting={status === "submitting"} idleLabel="Paylaş" busyLabel="Gönderiliyor..." />
             </form>
           </>
         )}
