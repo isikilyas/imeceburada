@@ -27,14 +27,16 @@ export default function MessageThreadPage() {
   const { data: thread, isLoading } = useQuery({
     queryKey: ["message-thread", applicationId],
     queryFn: () => authFetch<MessageDto[]>(`/applications/${applicationId}/messages`),
-    enabled: !!applicationId && (user?.role === "CANDIDATE" || user?.role === "COMPANY"),
+    enabled:
+      !!applicationId && (user?.role === "CANDIDATE" || user?.role === "COMPANY" || user?.role === "SUBCONTRACTOR"),
     refetchInterval: 5000,
   });
 
   const { data: application } = useQuery({
     queryKey: ["application-detail", applicationId],
     queryFn: () => authFetch<ApplicationDto>(`/applications/${applicationId}`),
-    enabled: !!applicationId && (user?.role === "CANDIDATE" || user?.role === "COMPANY"),
+    enabled:
+      !!applicationId && (user?.role === "CANDIDATE" || user?.role === "COMPANY" || user?.role === "SUBCONTRACTOR"),
   });
 
   useEffect(() => {
@@ -65,7 +67,10 @@ export default function MessageThreadPage() {
     }
   }
 
-  const guard = useRoleGuard(["CANDIDATE", "COMPANY"], "Bu sayfa sadece bireysel ve firma hesapları içindir.");
+  const guard = useRoleGuard(
+    ["CANDIDATE", "COMPANY", "SUBCONTRACTOR"],
+    "Bu sayfa sadece bireysel, firma ve taşeron hesapları içindir.",
+  );
   if (guard) return guard;
 
   return (
