@@ -1,0 +1,156 @@
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { PrismaService } from "../prisma/prisma.service";
+import { RequestUser } from "../auth/types/request-user";
+import { CreateSiteDto } from "./dto/create-site.dto";
+import { UpdateSiteDto } from "./dto/update-site.dto";
+import { CreateWorkerDto } from "./dto/create-worker.dto";
+import { UpdateWorkerDto } from "./dto/update-worker.dto";
+import { UpsertEntryDto } from "./dto/upsert-entry.dto";
+import { CreateAdvanceDto } from "./dto/create-advance.dto";
+
+/// "YYYY-MM" verilmişse o ayın [from, to) aralığını, verilmemişse içinde
+/// bulunulan ayı döner — üst sınır dahil değildir (bir sonraki ayın 1'i).
+function monthRange(month?: string): { from: Date; to: Date } {
+  let year: number;
+  let monthIndex: number;
+  if (month) {
+    const match = /^(\d{4})-(\d{2})$/.exec(month);
+    if (!match) throw new BadRequestException("Ay formatı geçersiz, YYYY-MM olmalı");
+    year = Number(match[1]);
+    monthIndex = Number(match[2]) - 1;
+  } else {
+    const now = new Date();
+    year = now.getUTCFullYear();
+    monthIndex = now.getUTCMonth();
+  }
+  return { from: new Date(Date.UTC(year, monthIndex, 1)), to: new Date(Date.UTC(year, monthIndex + 1, 1)) };
+}
+
+/// "YYYY-MM-DD" metnini, saat bileşeni olmayan bir UTC gün başlangıcına çevirir
+/// — aynı takvim gününün her zaman aynı tarih değerine denk gelmesi için.
+function parseDateOnly(date: string): Date {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!match) throw new BadRequestException("Tarih formatı geçersiz, YYYY-MM-DD olmalı");
+  return new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+}
+
+interface SummaryInput {
+  entries: { status: string }[];
+  advances: { amount: number }[];
+  dailyWage: number | null;
+}
+
+function computeSummary({ entries, advances, dailyWage }: SummaryInput) {
+  const presentDays = entries.filter((e) => e.status === "PRESENT").length;
+  const halfDays = entries.filter((e) => e.status === "HALF_DAY").length;
+  const absentDays = entries.filter((e) => e.status === "ABSENT").length;
+  const effectiveDays = presentDays + halfDays * 0.5;
+  const totalAdvances = advances.reduce((sum, a) => sum + a.amount, 0);
+  const grossEntitlement = dailyWage != null ? Math.round(effectiveDays * dailyWage) : null;
+  const netEntitlement = grossEntitlement != null ? grossEntitlement - totalAdvances : null;
+  return { presentDays, halfDays, absentDays, effectiveDays, totalAdvances, grossEntitlement, netEntitlement };
+}
+
+@Injectable()
+export class AttendanceService {
+  constructor(private prisma: PrismaService) {}
+
+  async listSites(user: RequestUser) {
+    return this.prisma.constructionSite.findMany({
+      where: { ownerId: user.id, isArchived: false },
+      orderBy: { createdAt: "desc" },
+      include: { _count: { select: { workers: { where: { isArchived: false } } } } },
+    });
+  }
+
+  async createSite(user: RequestUser, dto: CreateSiteDto) {
+    return this.prisma.constructionSite.create({ data: { ...dto, ownerId: user.id } });
+  }
+
+  private async getOwnedSite(user: RequestUser, siteId: string) {
+    const site = await this.prisma.constructionSite.findUnique({ where: { id: siteId } });
+    if (!site) throw new NotFoundException("Şantiye bulunamadı");
+    if (site.ownerId !== user.id) throw new ForbiddenException("Bu şantiyeye erişim yetkiniz yok");
+    return site;
+  }
+
+  async updateSite(user: RequestUser, siteId: string, dto: UpdateSiteDto) {
+    await this.getOwnedSite(user, siteId);
+    return this.prisma.constructionSite.update({ where: { id: siteId }, data: dto });
+  }
+
+  async getSite(user: RequestUser, siteId: string, month?: string) {
+    const site = await this.getOwnedSite(user, siteId);
+    const { from, to } = monthRange(month);
+    const workers = await this.prisma.attendanceWorker.findMany({
+      where: { siteId, isArchived: false },
+      orderBy: { createdAt: "asc" },
+      include: { entries: { where: { date: { gte: from, lt: to } } }, advances: { where: { date: { gte: from, lt: to } } } },
+    });
+    return {
+      ...site,
+      workers: workers.map(({ entries, advances, ...worker }) => ({
+        ...worker,
+        summary: computeSummary({ entries, advances, dailyWage: worker.dailyWage }),
+      })),
+    };
+  }
+
+  private async getOwnedWorker(user: RequestUser, workerId: string) {
+    const worker = await this.prisma.attendanceWorker.findUnique({
+      where: { id: workerId },
+      include: { site: true },
+    });
+    if (!worker) throw new NotFoundException("Çalışan/ekip bulunamadı");
+    if (worker.site.ownerId !== user.id) throw new ForbiddenException("Bu kayda erişim yetkiniz yok");
+    return worker;
+  }
+
+  async createWorker(user: RequestUser, siteId: string, dto: CreateWorkerDto) {
+    await this.getOwnedSite(user, siteId);
+    return this.prisma.attendanceWorker.create({ data: { ...dto, siteId } });
+  }
+
+  async updateWorker(user: RequestUser, workerId: string, dto: UpdateWorkerDto) {
+    const worker = await this.getOwnedWorker(user, workerId);
+    return this.prisma.attendanceWorker.update({ where: { id: worker.id }, data: dto });
+  }
+
+  async getWorker(user: RequestUser, workerId: string, month?: string) {
+    const { site, ...worker } = await this.getOwnedWorker(user, workerId);
+    const { from, to } = monthRange(month);
+    const [entries, advances] = await Promise.all([
+      this.prisma.attendanceEntry.findMany({ where: { workerId, date: { gte: from, lt: to } }, orderBy: { date: "asc" } }),
+      this.prisma.attendanceAdvance.findMany({ where: { workerId, date: { gte: from, lt: to } }, orderBy: { date: "asc" } }),
+    ]);
+    return { ...worker, site, entries, advances, summary: computeSummary({ entries, advances, dailyWage: worker.dailyWage }) };
+  }
+
+  async upsertEntry(user: RequestUser, workerId: string, date: string, dto: UpsertEntryDto) {
+    await this.getOwnedWorker(user, workerId);
+    const day = parseDateOnly(date);
+    return this.prisma.attendanceEntry.upsert({
+      where: { workerId_date: { workerId, date: day } },
+      update: { status: dto.status, note: dto.note ?? null },
+      create: { workerId, date: day, status: dto.status, note: dto.note ?? null },
+    });
+  }
+
+  async createAdvance(user: RequestUser, workerId: string, dto: CreateAdvanceDto) {
+    await this.getOwnedWorker(user, workerId);
+    return this.prisma.attendanceAdvance.create({
+      data: { workerId, amount: dto.amount, date: parseDateOnly(dto.date), note: dto.note },
+    });
+  }
+
+  async deleteAdvance(user: RequestUser, advanceId: string) {
+    const advance = await this.prisma.attendanceAdvance.findUnique({
+      where: { id: advanceId },
+      include: { worker: { include: { site: true } } },
+    });
+    if (!advance) throw new NotFoundException("Avans kaydı bulunamadı");
+    if (advance.worker.site.ownerId !== user.id) throw new ForbiddenException("Bu kayda erişim yetkiniz yok");
+    await this.prisma.attendanceAdvance.delete({ where: { id: advanceId } });
+    return { success: true };
+  }
+}
