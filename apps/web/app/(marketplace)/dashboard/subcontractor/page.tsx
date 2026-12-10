@@ -32,7 +32,7 @@ export default function SubcontractorDashboardPage() {
         <MyApplicationsList
           applications={applications}
           isLoading={isLoading}
-          browseHref="/jobs?listingType=SUBCONTRACTOR"
+          browseHref="/jobs"
           noApplicationsKey="dashboard.subcontractor.noApplications"
           browseLinkKey="dashboard.subcontractor.browseJobsLink"
           wageSuffix="₺"
