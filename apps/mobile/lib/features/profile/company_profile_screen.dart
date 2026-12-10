@@ -218,21 +218,23 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
                       controller: _authorizedPersonController,
                       decoration: InputDecoration(labelText: t('company.dashboard.authorizedPersonLabel')),
                     ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _taxOfficeController,
-                      decoration: InputDecoration(labelText: t('company.dashboard.taxOfficeLabel')),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _taxNumberController,
-                      decoration: InputDecoration(labelText: t('company.dashboard.taxNumberLabel')),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _mersisController,
-                      decoration: InputDecoration(labelText: t('company.dashboard.mersisLabel')),
-                    ),
+                    if (_accountType != 'INDIVIDUAL') ...[
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _taxOfficeController,
+                        decoration: InputDecoration(labelText: t('company.dashboard.taxOfficeLabel')),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _taxNumberController,
+                        decoration: InputDecoration(labelText: t('company.dashboard.taxNumberLabel')),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _mersisController,
+                        decoration: InputDecoration(labelText: t('company.dashboard.mersisLabel')),
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     TextField(
                       controller: _websiteController,
@@ -244,18 +246,20 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(labelText: t('company.dashboard.companyEmailLabel')),
                     ),
-                    const SizedBox(height: 14),
-                    CheckboxListTile(
-                      value: _hasActivityCertificate,
-                      onChanged: (v) => setState(() => _hasActivityCertificate = v ?? false),
-                      title: Text(
-                        t('company.dashboard.activityCertificateLabel'),
-                        style: const TextStyle(color: AppColors.silver300, fontSize: 14),
+                    if (_accountType != 'INDIVIDUAL') ...[
+                      const SizedBox(height: 14),
+                      CheckboxListTile(
+                        value: _hasActivityCertificate,
+                        onChanged: (v) => setState(() => _hasActivityCertificate = v ?? false),
+                        title: Text(
+                          t('company.dashboard.activityCertificateLabel'),
+                          style: const TextStyle(color: AppColors.silver300, fontSize: 14),
+                        ),
+                        controlAffinity: ListTileControlAffinity.leading,
+                        contentPadding: EdgeInsets.zero,
+                        activeColor: AppColors.gold500,
                       ),
-                      controlAffinity: ListTileControlAffinity.leading,
-                      contentPadding: EdgeInsets.zero,
-                      activeColor: AppColors.gold500,
-                    ),
+                    ],
                     CheckboxListTile(
                       value: _phoneVisible,
                       onChanged: (v) => setState(() => _phoneVisible = v ?? false),
