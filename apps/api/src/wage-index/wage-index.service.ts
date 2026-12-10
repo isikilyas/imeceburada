@@ -162,6 +162,12 @@ export class WageIndexService {
   /**
    * İlçe seçilmişse o ilçenin ortalaması (district bazlı grupla); sadece il
    * seçilmişse o ile ait TÜM ilçelerin birleşik (il bazlı) ortalaması döner.
+   *
+   * Örneklem, kullanıcıların elle gönderdiği wage_submissions'a ek olarak
+   * Puantaj Defteri'ndeki gerçek (ödenmiş) ücret kayıtlarını da içerir — bir
+   * işçi/ekip için ay içinde en az bir çalışılmış gün/saat varsa, o ayın
+   * ortalamasına tek bir ACTUAL veri noktası olarak eklenir. Tek tek Puantaj
+   * kaydı asla ayrı gösterilmez, sadece bu toplu ortalamaya karışır.
    */
   async getIndex(query: WageIndexQueryDto): Promise<WageIndexPoint[]> {
     const months = query.months ?? 6;
@@ -173,52 +179,80 @@ export class WageIndexService {
 
     const rows = district
       ? await this.prisma.$queryRaw<WageIndexRow[]>`
+          WITH combined AS (
+            SELECT ws."createdAt" as "occurredAt", ws."tradeCategory" as "tradeCategory", ws."city" as "city", ws."district" as "district", u.role::text as "role", ws.amount as "amount", ws."submissionType"::text as "submissionType"
+            FROM wage_submissions ws
+            JOIN users u ON u.id = ws."submittedById"
+            WHERE ws."subjectType" = 'INDIVIDUAL'
+            UNION ALL
+            SELECT ae."date" as "occurredAt", aw."tradeCategory" as "tradeCategory", cs."city" as "city", cs."district" as "district", u.role::text as "role", aw."wageRate" as "amount", 'ACTUAL'::text as "submissionType"
+            FROM attendance_entries ae
+            JOIN attendance_workers aw ON aw.id = ae."workerId"
+            JOIN construction_sites cs ON cs.id = aw."siteId"
+            JOIN users u ON u.id = cs."ownerId"
+            WHERE aw."isArchived" = false
+              AND aw."tradeCategory" IS NOT NULL
+              AND aw."wageRate" IS NOT NULL
+              AND (ae.status IN ('PRESENT', 'HALF_DAY') OR ae.hours > 0)
+          )
           SELECT
-            to_char(date_trunc('month', ws."createdAt"), 'YYYY-MM') as "month",
-            ws."tradeCategory",
-            ws."city",
-            ws."district",
-            AVG(ws.amount) FILTER (WHERE ws."submissionType" = 'ACTUAL' AND u.role IN ('COMPANY', 'SUBCONTRACTOR'))::float as "employerAverage",
-            COUNT(*) FILTER (WHERE ws."submissionType" = 'ACTUAL' AND u.role IN ('COMPANY', 'SUBCONTRACTOR'))::int as "employerSampleSize",
-            AVG(ws.amount) FILTER (WHERE ws."submissionType" = 'ACTUAL' AND u.role = 'CANDIDATE')::float as "jobseekerAverage",
-            COUNT(*) FILTER (WHERE ws."submissionType" = 'ACTUAL' AND u.role = 'CANDIDATE')::int as "jobseekerSampleSize",
-            percentile_cont(0.5) WITHIN GROUP (ORDER BY ws.amount) FILTER (WHERE ws."submissionType" = 'ACTUAL')::float as "medianAmount",
-            COUNT(*) FILTER (WHERE ws."submissionType" = 'ACTUAL')::int as "sampleSize",
-            AVG(ws.amount) FILTER (WHERE ws."submissionType" = 'OFFER')::float as "expectationAverage",
-            COUNT(*) FILTER (WHERE ws."submissionType" = 'OFFER')::int as "expectationSampleSize"
-          FROM wage_submissions ws
-          JOIN users u ON u.id = ws."submittedById"
-          WHERE ws."createdAt" >= ${since}
-            AND ws."subjectType" = 'INDIVIDUAL'
-            AND (${tradeCategory}::text IS NULL OR ws."tradeCategory" = ${tradeCategory})
-            AND (${city}::text IS NULL OR ws."city" = ${city})
-            AND ws."district" = ${district}
-          GROUP BY "month", ws."tradeCategory", ws."city", ws."district"
-          HAVING COUNT(*) FILTER (WHERE ws."submissionType" = 'ACTUAL') >= ${WAGE_INDEX_MIN_SAMPLE_SIZE}
+            to_char(date_trunc('month', combined."occurredAt"), 'YYYY-MM') as "month",
+            combined."tradeCategory" as "tradeCategory",
+            combined."city" as "city",
+            combined."district" as "district",
+            AVG(combined.amount) FILTER (WHERE combined."submissionType" = 'ACTUAL' AND combined.role IN ('COMPANY', 'SUBCONTRACTOR'))::float as "employerAverage",
+            COUNT(*) FILTER (WHERE combined."submissionType" = 'ACTUAL' AND combined.role IN ('COMPANY', 'SUBCONTRACTOR'))::int as "employerSampleSize",
+            AVG(combined.amount) FILTER (WHERE combined."submissionType" = 'ACTUAL' AND combined.role = 'CANDIDATE')::float as "jobseekerAverage",
+            COUNT(*) FILTER (WHERE combined."submissionType" = 'ACTUAL' AND combined.role = 'CANDIDATE')::int as "jobseekerSampleSize",
+            percentile_cont(0.5) WITHIN GROUP (ORDER BY combined.amount) FILTER (WHERE combined."submissionType" = 'ACTUAL')::float as "medianAmount",
+            COUNT(*) FILTER (WHERE combined."submissionType" = 'ACTUAL')::int as "sampleSize",
+            AVG(combined.amount) FILTER (WHERE combined."submissionType" = 'OFFER')::float as "expectationAverage",
+            COUNT(*) FILTER (WHERE combined."submissionType" = 'OFFER')::int as "expectationSampleSize"
+          FROM combined
+          WHERE combined."occurredAt" >= ${since}
+            AND (${tradeCategory}::text IS NULL OR combined."tradeCategory" = ${tradeCategory})
+            AND (${city}::text IS NULL OR combined."city" = ${city})
+            AND combined."district" = ${district}
+          GROUP BY "month", combined."tradeCategory", combined."city", combined."district"
+          HAVING COUNT(*) FILTER (WHERE combined."submissionType" = 'ACTUAL') >= ${WAGE_INDEX_MIN_SAMPLE_SIZE}
           ORDER BY "month" ASC
         `
       : await this.prisma.$queryRaw<WageIndexRow[]>`
+          WITH combined AS (
+            SELECT ws."createdAt" as "occurredAt", ws."tradeCategory" as "tradeCategory", ws."city" as "city", u.role::text as "role", ws.amount as "amount", ws."submissionType"::text as "submissionType"
+            FROM wage_submissions ws
+            JOIN users u ON u.id = ws."submittedById"
+            WHERE ws."subjectType" = 'INDIVIDUAL'
+            UNION ALL
+            SELECT ae."date" as "occurredAt", aw."tradeCategory" as "tradeCategory", cs."city" as "city", u.role::text as "role", aw."wageRate" as "amount", 'ACTUAL'::text as "submissionType"
+            FROM attendance_entries ae
+            JOIN attendance_workers aw ON aw.id = ae."workerId"
+            JOIN construction_sites cs ON cs.id = aw."siteId"
+            JOIN users u ON u.id = cs."ownerId"
+            WHERE aw."isArchived" = false
+              AND aw."tradeCategory" IS NOT NULL
+              AND aw."wageRate" IS NOT NULL
+              AND (ae.status IN ('PRESENT', 'HALF_DAY') OR ae.hours > 0)
+          )
           SELECT
-            to_char(date_trunc('month', ws."createdAt"), 'YYYY-MM') as "month",
-            ws."tradeCategory",
-            ws."city",
+            to_char(date_trunc('month', combined."occurredAt"), 'YYYY-MM') as "month",
+            combined."tradeCategory" as "tradeCategory",
+            combined."city" as "city",
             NULL as "district",
-            AVG(ws.amount) FILTER (WHERE ws."submissionType" = 'ACTUAL' AND u.role IN ('COMPANY', 'SUBCONTRACTOR'))::float as "employerAverage",
-            COUNT(*) FILTER (WHERE ws."submissionType" = 'ACTUAL' AND u.role IN ('COMPANY', 'SUBCONTRACTOR'))::int as "employerSampleSize",
-            AVG(ws.amount) FILTER (WHERE ws."submissionType" = 'ACTUAL' AND u.role = 'CANDIDATE')::float as "jobseekerAverage",
-            COUNT(*) FILTER (WHERE ws."submissionType" = 'ACTUAL' AND u.role = 'CANDIDATE')::int as "jobseekerSampleSize",
-            percentile_cont(0.5) WITHIN GROUP (ORDER BY ws.amount) FILTER (WHERE ws."submissionType" = 'ACTUAL')::float as "medianAmount",
-            COUNT(*) FILTER (WHERE ws."submissionType" = 'ACTUAL')::int as "sampleSize",
-            AVG(ws.amount) FILTER (WHERE ws."submissionType" = 'OFFER')::float as "expectationAverage",
-            COUNT(*) FILTER (WHERE ws."submissionType" = 'OFFER')::int as "expectationSampleSize"
-          FROM wage_submissions ws
-          JOIN users u ON u.id = ws."submittedById"
-          WHERE ws."createdAt" >= ${since}
-            AND ws."subjectType" = 'INDIVIDUAL'
-            AND (${tradeCategory}::text IS NULL OR ws."tradeCategory" = ${tradeCategory})
-            AND (${city}::text IS NULL OR ws."city" = ${city})
-          GROUP BY "month", ws."tradeCategory", ws."city"
-          HAVING COUNT(*) FILTER (WHERE ws."submissionType" = 'ACTUAL') >= ${WAGE_INDEX_MIN_SAMPLE_SIZE}
+            AVG(combined.amount) FILTER (WHERE combined."submissionType" = 'ACTUAL' AND combined.role IN ('COMPANY', 'SUBCONTRACTOR'))::float as "employerAverage",
+            COUNT(*) FILTER (WHERE combined."submissionType" = 'ACTUAL' AND combined.role IN ('COMPANY', 'SUBCONTRACTOR'))::int as "employerSampleSize",
+            AVG(combined.amount) FILTER (WHERE combined."submissionType" = 'ACTUAL' AND combined.role = 'CANDIDATE')::float as "jobseekerAverage",
+            COUNT(*) FILTER (WHERE combined."submissionType" = 'ACTUAL' AND combined.role = 'CANDIDATE')::int as "jobseekerSampleSize",
+            percentile_cont(0.5) WITHIN GROUP (ORDER BY combined.amount) FILTER (WHERE combined."submissionType" = 'ACTUAL')::float as "medianAmount",
+            COUNT(*) FILTER (WHERE combined."submissionType" = 'ACTUAL')::int as "sampleSize",
+            AVG(combined.amount) FILTER (WHERE combined."submissionType" = 'OFFER')::float as "expectationAverage",
+            COUNT(*) FILTER (WHERE combined."submissionType" = 'OFFER')::int as "expectationSampleSize"
+          FROM combined
+          WHERE combined."occurredAt" >= ${since}
+            AND (${tradeCategory}::text IS NULL OR combined."tradeCategory" = ${tradeCategory})
+            AND (${city}::text IS NULL OR combined."city" = ${city})
+          GROUP BY "month", combined."tradeCategory", combined."city"
+          HAVING COUNT(*) FILTER (WHERE combined."submissionType" = 'ACTUAL') >= ${WAGE_INDEX_MIN_SAMPLE_SIZE}
           ORDER BY "month" ASC
         `;
 
@@ -247,20 +281,34 @@ export class WageIndexService {
     const cityParam = city ?? null;
 
     const rows = await this.prisma.$queryRaw<WageHomepageSummaryRow[]>`
+      WITH combined AS (
+        SELECT ws."createdAt" as "occurredAt", ws."tradeCategory" as "tradeCategory", ws."city" as "city", u.role::text as "role", ws.amount as "amount", ws."submissionType"::text as "submissionType"
+        FROM wage_submissions ws
+        JOIN users u ON u.id = ws."submittedById"
+        WHERE ws."subjectType" = 'INDIVIDUAL'
+        UNION ALL
+        SELECT ae."date" as "occurredAt", aw."tradeCategory" as "tradeCategory", cs."city" as "city", u.role::text as "role", aw."wageRate" as "amount", 'ACTUAL'::text as "submissionType"
+        FROM attendance_entries ae
+        JOIN attendance_workers aw ON aw.id = ae."workerId"
+        JOIN construction_sites cs ON cs.id = aw."siteId"
+        JOIN users u ON u.id = cs."ownerId"
+        WHERE aw."isArchived" = false
+          AND aw."tradeCategory" IS NOT NULL
+          AND aw."wageRate" IS NOT NULL
+          AND (ae.status IN ('PRESENT', 'HALF_DAY') OR ae.hours > 0)
+      )
       SELECT
-        ws."tradeCategory",
-        AVG(ws.amount) FILTER (WHERE ws."submissionType" = 'ACTUAL' AND u.role IN ('COMPANY', 'SUBCONTRACTOR'))::float as "employerAverage",
-        COUNT(*) FILTER (WHERE ws."submissionType" = 'ACTUAL' AND u.role IN ('COMPANY', 'SUBCONTRACTOR'))::int as "employerSampleSize",
-        AVG(ws.amount) FILTER (WHERE ws."submissionType" = 'ACTUAL' AND u.role = 'CANDIDATE')::float as "jobseekerAverage",
-        COUNT(*) FILTER (WHERE ws."submissionType" = 'ACTUAL' AND u.role = 'CANDIDATE')::int as "jobseekerSampleSize",
-        COUNT(*) FILTER (WHERE ws."submissionType" = 'ACTUAL')::int as "sampleSize"
-      FROM wage_submissions ws
-      JOIN users u ON u.id = ws."submittedById"
-      WHERE ws."createdAt" >= ${since}
-        AND ws."subjectType" = 'INDIVIDUAL'
-        AND (${cityParam}::text IS NULL OR ws."city" = ${cityParam})
-      GROUP BY ws."tradeCategory"
-      HAVING COUNT(*) FILTER (WHERE ws."submissionType" = 'ACTUAL') >= ${WAGE_INDEX_MIN_SAMPLE_SIZE}
+        combined."tradeCategory" as "tradeCategory",
+        AVG(combined.amount) FILTER (WHERE combined."submissionType" = 'ACTUAL' AND combined.role IN ('COMPANY', 'SUBCONTRACTOR'))::float as "employerAverage",
+        COUNT(*) FILTER (WHERE combined."submissionType" = 'ACTUAL' AND combined.role IN ('COMPANY', 'SUBCONTRACTOR'))::int as "employerSampleSize",
+        AVG(combined.amount) FILTER (WHERE combined."submissionType" = 'ACTUAL' AND combined.role = 'CANDIDATE')::float as "jobseekerAverage",
+        COUNT(*) FILTER (WHERE combined."submissionType" = 'ACTUAL' AND combined.role = 'CANDIDATE')::int as "jobseekerSampleSize",
+        COUNT(*) FILTER (WHERE combined."submissionType" = 'ACTUAL')::int as "sampleSize"
+      FROM combined
+      WHERE combined."occurredAt" >= ${since}
+        AND (${cityParam}::text IS NULL OR combined."city" = ${cityParam})
+      GROUP BY combined."tradeCategory"
+      HAVING COUNT(*) FILTER (WHERE combined."submissionType" = 'ACTUAL') >= ${WAGE_INDEX_MIN_SAMPLE_SIZE}
       ORDER BY "sampleSize" DESC
       LIMIT 6
     `;
@@ -291,55 +339,83 @@ export class WageIndexService {
 
     const rows = district
       ? await this.prisma.$queryRaw<WageScaleRow[]>`
+          WITH combined AS (
+            SELECT ws."createdAt" as "occurredAt", ws."tradeCategory" as "tradeCategory", ws."city" as "city", ws."district" as "district", ws."period"::text as "period", u.role::text as "role", ws.amount as "amount", ws."submissionType"::text as "submissionType"
+            FROM wage_submissions ws
+            JOIN users u ON u.id = ws."submittedById"
+            WHERE ws."subjectType" = 'INDIVIDUAL'
+            UNION ALL
+            SELECT ae."date" as "occurredAt", aw."tradeCategory" as "tradeCategory", cs."city" as "city", cs."district" as "district", aw."payUnit"::text as "period", u.role::text as "role", aw."wageRate" as "amount", 'ACTUAL'::text as "submissionType"
+            FROM attendance_entries ae
+            JOIN attendance_workers aw ON aw.id = ae."workerId"
+            JOIN construction_sites cs ON cs.id = aw."siteId"
+            JOIN users u ON u.id = cs."ownerId"
+            WHERE aw."isArchived" = false
+              AND aw."tradeCategory" IS NOT NULL
+              AND aw."wageRate" IS NOT NULL
+              AND (ae.status IN ('PRESENT', 'HALF_DAY') OR ae.hours > 0)
+          )
           SELECT
-            ws."tradeCategory",
-            ws."city",
-            ws."district",
-            ws."period",
-            MIN(ws.amount) FILTER (WHERE ws."submissionType" = 'ACTUAL')::int as "minAmount",
-            AVG(ws.amount) FILTER (WHERE ws."submissionType" = 'ACTUAL' AND u.role IN ('COMPANY', 'SUBCONTRACTOR'))::float as "employerAverage",
-            COUNT(*) FILTER (WHERE ws."submissionType" = 'ACTUAL' AND u.role IN ('COMPANY', 'SUBCONTRACTOR'))::int as "employerSampleSize",
-            AVG(ws.amount) FILTER (WHERE ws."submissionType" = 'ACTUAL' AND u.role = 'CANDIDATE')::float as "jobseekerAverage",
-            COUNT(*) FILTER (WHERE ws."submissionType" = 'ACTUAL' AND u.role = 'CANDIDATE')::int as "jobseekerSampleSize",
-            MAX(ws.amount) FILTER (WHERE ws."submissionType" = 'ACTUAL')::int as "maxAmount",
-            COUNT(*) FILTER (WHERE ws."submissionType" = 'ACTUAL')::int as "sampleSize",
-            AVG(ws.amount) FILTER (WHERE ws."submissionType" = 'OFFER')::float as "expectationAverage",
-            COUNT(*) FILTER (WHERE ws."submissionType" = 'OFFER')::int as "expectationSampleSize"
-          FROM wage_submissions ws
-          JOIN users u ON u.id = ws."submittedById"
-          WHERE ws."createdAt" >= ${since}
-            AND ws."subjectType" = 'INDIVIDUAL'
-            AND ws."tradeCategory" = ${tradeCategory}
-            AND ws."city" = ${city}
-            AND ws."district" = ${district}
-          GROUP BY ws."tradeCategory", ws."city", ws."district", ws."period"
-          HAVING COUNT(*) FILTER (WHERE ws."submissionType" = 'ACTUAL') >= ${WAGE_INDEX_MIN_SAMPLE_SIZE}
-          ORDER BY ws."period" ASC
+            combined."tradeCategory" as "tradeCategory",
+            combined."city" as "city",
+            combined."district" as "district",
+            combined."period" as "period",
+            MIN(combined.amount) FILTER (WHERE combined."submissionType" = 'ACTUAL')::int as "minAmount",
+            AVG(combined.amount) FILTER (WHERE combined."submissionType" = 'ACTUAL' AND combined.role IN ('COMPANY', 'SUBCONTRACTOR'))::float as "employerAverage",
+            COUNT(*) FILTER (WHERE combined."submissionType" = 'ACTUAL' AND combined.role IN ('COMPANY', 'SUBCONTRACTOR'))::int as "employerSampleSize",
+            AVG(combined.amount) FILTER (WHERE combined."submissionType" = 'ACTUAL' AND combined.role = 'CANDIDATE')::float as "jobseekerAverage",
+            COUNT(*) FILTER (WHERE combined."submissionType" = 'ACTUAL' AND combined.role = 'CANDIDATE')::int as "jobseekerSampleSize",
+            MAX(combined.amount) FILTER (WHERE combined."submissionType" = 'ACTUAL')::int as "maxAmount",
+            COUNT(*) FILTER (WHERE combined."submissionType" = 'ACTUAL')::int as "sampleSize",
+            AVG(combined.amount) FILTER (WHERE combined."submissionType" = 'OFFER')::float as "expectationAverage",
+            COUNT(*) FILTER (WHERE combined."submissionType" = 'OFFER')::int as "expectationSampleSize"
+          FROM combined
+          WHERE combined."occurredAt" >= ${since}
+            AND combined."tradeCategory" = ${tradeCategory}
+            AND combined."city" = ${city}
+            AND combined."district" = ${district}
+          GROUP BY combined."tradeCategory", combined."city", combined."district", combined."period"
+          HAVING COUNT(*) FILTER (WHERE combined."submissionType" = 'ACTUAL') >= ${WAGE_INDEX_MIN_SAMPLE_SIZE}
+          ORDER BY combined."period" ASC
         `
       : await this.prisma.$queryRaw<WageScaleRow[]>`
+          WITH combined AS (
+            SELECT ws."createdAt" as "occurredAt", ws."tradeCategory" as "tradeCategory", ws."city" as "city", ws."period"::text as "period", u.role::text as "role", ws.amount as "amount", ws."submissionType"::text as "submissionType"
+            FROM wage_submissions ws
+            JOIN users u ON u.id = ws."submittedById"
+            WHERE ws."subjectType" = 'INDIVIDUAL'
+            UNION ALL
+            SELECT ae."date" as "occurredAt", aw."tradeCategory" as "tradeCategory", cs."city" as "city", aw."payUnit"::text as "period", u.role::text as "role", aw."wageRate" as "amount", 'ACTUAL'::text as "submissionType"
+            FROM attendance_entries ae
+            JOIN attendance_workers aw ON aw.id = ae."workerId"
+            JOIN construction_sites cs ON cs.id = aw."siteId"
+            JOIN users u ON u.id = cs."ownerId"
+            WHERE aw."isArchived" = false
+              AND aw."tradeCategory" IS NOT NULL
+              AND aw."wageRate" IS NOT NULL
+              AND (ae.status IN ('PRESENT', 'HALF_DAY') OR ae.hours > 0)
+          )
           SELECT
-            ws."tradeCategory",
-            ws."city",
+            combined."tradeCategory" as "tradeCategory",
+            combined."city" as "city",
             NULL as "district",
-            ws."period",
-            MIN(ws.amount) FILTER (WHERE ws."submissionType" = 'ACTUAL')::int as "minAmount",
-            AVG(ws.amount) FILTER (WHERE ws."submissionType" = 'ACTUAL' AND u.role IN ('COMPANY', 'SUBCONTRACTOR'))::float as "employerAverage",
-            COUNT(*) FILTER (WHERE ws."submissionType" = 'ACTUAL' AND u.role IN ('COMPANY', 'SUBCONTRACTOR'))::int as "employerSampleSize",
-            AVG(ws.amount) FILTER (WHERE ws."submissionType" = 'ACTUAL' AND u.role = 'CANDIDATE')::float as "jobseekerAverage",
-            COUNT(*) FILTER (WHERE ws."submissionType" = 'ACTUAL' AND u.role = 'CANDIDATE')::int as "jobseekerSampleSize",
-            MAX(ws.amount) FILTER (WHERE ws."submissionType" = 'ACTUAL')::int as "maxAmount",
-            COUNT(*) FILTER (WHERE ws."submissionType" = 'ACTUAL')::int as "sampleSize",
-            AVG(ws.amount) FILTER (WHERE ws."submissionType" = 'OFFER')::float as "expectationAverage",
-            COUNT(*) FILTER (WHERE ws."submissionType" = 'OFFER')::int as "expectationSampleSize"
-          FROM wage_submissions ws
-          JOIN users u ON u.id = ws."submittedById"
-          WHERE ws."createdAt" >= ${since}
-            AND ws."subjectType" = 'INDIVIDUAL'
-            AND ws."tradeCategory" = ${tradeCategory}
-            AND ws."city" = ${city}
-          GROUP BY ws."tradeCategory", ws."city", ws."period"
-          HAVING COUNT(*) FILTER (WHERE ws."submissionType" = 'ACTUAL') >= ${WAGE_INDEX_MIN_SAMPLE_SIZE}
-          ORDER BY ws."period" ASC
+            combined."period" as "period",
+            MIN(combined.amount) FILTER (WHERE combined."submissionType" = 'ACTUAL')::int as "minAmount",
+            AVG(combined.amount) FILTER (WHERE combined."submissionType" = 'ACTUAL' AND combined.role IN ('COMPANY', 'SUBCONTRACTOR'))::float as "employerAverage",
+            COUNT(*) FILTER (WHERE combined."submissionType" = 'ACTUAL' AND combined.role IN ('COMPANY', 'SUBCONTRACTOR'))::int as "employerSampleSize",
+            AVG(combined.amount) FILTER (WHERE combined."submissionType" = 'ACTUAL' AND combined.role = 'CANDIDATE')::float as "jobseekerAverage",
+            COUNT(*) FILTER (WHERE combined."submissionType" = 'ACTUAL' AND combined.role = 'CANDIDATE')::int as "jobseekerSampleSize",
+            MAX(combined.amount) FILTER (WHERE combined."submissionType" = 'ACTUAL')::int as "maxAmount",
+            COUNT(*) FILTER (WHERE combined."submissionType" = 'ACTUAL')::int as "sampleSize",
+            AVG(combined.amount) FILTER (WHERE combined."submissionType" = 'OFFER')::float as "expectationAverage",
+            COUNT(*) FILTER (WHERE combined."submissionType" = 'OFFER')::int as "expectationSampleSize"
+          FROM combined
+          WHERE combined."occurredAt" >= ${since}
+            AND combined."tradeCategory" = ${tradeCategory}
+            AND combined."city" = ${city}
+          GROUP BY combined."tradeCategory", combined."city", combined."period"
+          HAVING COUNT(*) FILTER (WHERE combined."submissionType" = 'ACTUAL') >= ${WAGE_INDEX_MIN_SAMPLE_SIZE}
+          ORDER BY combined."period" ASC
         `;
 
     return rows.map((r: WageScaleRow) => ({
