@@ -112,6 +112,20 @@ class ApiClient {
     return _handle(response);
   }
 
+  Future<dynamic> put(String path,
+      {Map<String, dynamic>? body, String? accessToken}) async {
+    final uri = Uri.parse('$baseUrl$path');
+    final response = await http.put(
+      uri,
+      headers: {
+        'Content-Type': 'application/json',
+        if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+      },
+      body: body != null ? jsonEncode(body) : null,
+    );
+    return _handle(response);
+  }
+
   Future<dynamic> patch(String path,
       {Map<String, dynamic>? body, String? accessToken}) async {
     final uri = Uri.parse('$baseUrl$path');
