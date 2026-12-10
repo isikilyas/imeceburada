@@ -12,11 +12,13 @@ import { Roles } from "../auth/decorators/roles.decorator";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
 import { RequestUser } from "../auth/types/request-user";
 
-/// Puantaj Defteri — sadece işçi/ekip çalıştıran roller (COMPANY/SUBCONTRACTOR)
-/// kullanır; marketplace görünürlüğüyle ilgisi olmadığı için üyelik kontrolü yok,
-/// her istekte sahiplik zinciri (şantiye -> kullanıcı, çalışan -> şantiye) yeniden doğrulanır.
+/// Puantaj Defteri — işçi/ekip çalıştıran roller (COMPANY/SUBCONTRACTOR) ve kendi
+/// çalıştığı günleri/saatleri birden fazla işveren için ayrı ayrı tutmak isteyen
+/// bireysel kullanıcılar (CANDIDATE) kullanır; marketplace görünürlüğüyle ilgisi
+/// olmadığı için üyelik kontrolü yok, her istekte sahiplik zinciri (şantiye ->
+/// kullanıcı, çalışan -> şantiye) yeniden doğrulanır.
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles("COMPANY", "SUBCONTRACTOR")
+@Roles("COMPANY", "SUBCONTRACTOR", "CANDIDATE")
 @Controller("attendance")
 export class AttendanceController {
   constructor(private attendanceService: AttendanceService) {}

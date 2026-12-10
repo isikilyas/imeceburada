@@ -175,3 +175,10 @@ export const ATTENDANCE_STATUSES: { value: AttendanceStatus; label: string }[] =
   { value: "HALF_DAY", label: "Yarım Gün" },
   { value: "ABSENT", label: "Gelmedi" },
 ];
+
+export type PayUnit = "DAILY" | "HOURLY";
+
+export const PAY_UNITS: { value: PayUnit; label: string }[] = [
+  { value: "DAILY", label: "Yevmiye (Gün)" },
+  { value: "HOURLY", label: "Saat" },
+];
