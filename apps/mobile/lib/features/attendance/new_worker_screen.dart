@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
 import '../../core/locale_store.dart';
+import '../../models/attendance.dart';
+import '../../theme/app_theme.dart';
 
 class NewWorkerScreen extends StatefulWidget {
   final String siteId;
@@ -16,6 +18,7 @@ class _NewWorkerScreenState extends State<NewWorkerScreen> {
   final _nameController = TextEditingController();
   final _tradeController = TextEditingController();
   final _wageController = TextEditingController();
+  PayUnit _payUnit = PayUnit.daily;
   bool _isSubmitting = false;
   String? _error;
 
@@ -33,7 +36,8 @@ class _NewWorkerScreenState extends State<NewWorkerScreen> {
       await context.read<AuthStore>().authorizedPost('/attendance/sites/${widget.siteId}/workers', body: {
         'fullName': _nameController.text.trim(),
         if (_tradeController.text.trim().isNotEmpty) 'tradeCategory': _tradeController.text.trim(),
-        if (_wageController.text.trim().isNotEmpty) 'dailyWage': int.tryParse(_wageController.text.trim()),
+        'payUnit': _payUnit.toJson(),
+        if (_wageController.text.trim().isNotEmpty) 'wageRate': int.tryParse(_wageController.text.trim()),
       });
       if (mounted) Navigator.of(context).pop(true);
     } on ApiException catch (e) {
@@ -48,6 +52,7 @@ class _NewWorkerScreenState extends State<NewWorkerScreen> {
   @override
   Widget build(BuildContext context) {
     final t = context.watch<LocaleStore>().t;
+    final isHourly = _payUnit == PayUnit.hourly;
     return Scaffold(
       appBar: AppBar(title: Text(t('attendance.addWorkerCta'))),
       body: ListView(
@@ -68,14 +73,41 @@ class _NewWorkerScreenState extends State<NewWorkerScreen> {
               hintText: t('attendance.tradeCategoryPlaceholder'),
             ),
           ),
+          const SizedBox(height: 16),
+          Text(t('attendance.payUnitLabel'), style: const TextStyle(fontSize: 13, color: AppColors.silver500)),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              for (final unit in PayUnit.values)
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(right: unit == PayUnit.daily ? 8 : 0),
+                    child: OutlinedButton(
+                      onPressed: () => setState(() => _payUnit = unit),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: _payUnit == unit ? AppColors.gold500.withValues(alpha: 0.15) : null,
+                        side: BorderSide(color: _payUnit == unit ? AppColors.gold500 : AppColors.ink700),
+                        foregroundColor: _payUnit == unit ? AppColors.gold400 : AppColors.silver400,
+                      ),
+                      child: Text(t(unit == PayUnit.daily ? 'attendance.payUnitDaily' : 'attendance.payUnitHourly')),
+                    ),
+                  ),
+                ),
+            ],
+          ),
           const SizedBox(height: 12),
           TextField(
             controller: _wageController,
             keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: t('attendance.dailyWageLabel')),
+            decoration: InputDecoration(
+              labelText: t(isHourly ? 'attendance.hourlyWageLabel' : 'attendance.dailyWageLabel'),
+            ),
           ),
           const SizedBox(height: 4),
-          Text(t('attendance.dailyWageHint'), style: const TextStyle(fontSize: 12, color: Colors.grey)),
+          Text(
+            t(isHourly ? 'attendance.hourlyWageHint' : 'attendance.dailyWageHint'),
+            style: const TextStyle(fontSize: 12, color: Colors.grey),
+          ),
           if (_error != null) ...[
             const SizedBox(height: 12),
             Text(_error!, style: const TextStyle(color: Colors.redAccent)),

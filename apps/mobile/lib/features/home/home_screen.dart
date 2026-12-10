@@ -51,7 +51,8 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.watch<LocaleStore>().t;
     final authUser = context.watch<AuthStore>().user;
-    final showAttendanceHighlight = authUser?.role == 'COMPANY' || authUser?.role == 'SUBCONTRACTOR';
+    final showAttendanceHighlight =
+        authUser?.role == 'COMPANY' || authUser?.role == 'SUBCONTRACTOR' || authUser?.role == 'CANDIDATE';
 
     // Bu beş hedef (iş ilanları/eleman/taşeron/ekipman/malzeme) aşağıdaki
     // arama çubuğunda zaten var — kart grid'inde tekrar etmesin diye burada
@@ -112,10 +113,11 @@ class HomeScreen extends StatelessWidget {
         labelKey: authUser?.role == 'CANDIDATE' ? 'jobs.applications.title' : 'home.searchOptionCreateListing',
         onTap: createListingTap,
       ),
-      // Puantaj Defteri sadece işçi/ekip çalıştıran rollerde (COMPANY/SUBCONTRACTOR)
-      // anlamlı — web'deki role-quick-access ile aynı görünürlük kuralı, alt
-      // menüye gömülmeden en öne çıkan kısayollardan biri olarak gösterilir.
-      if (authUser?.role == 'COMPANY' || authUser?.role == 'SUBCONTRACTOR')
+      // Puantaj Defteri hem ekip çalıştıran rollerde (COMPANY/SUBCONTRACTOR) hem de
+      // kendi çalıştığı günleri/saatleri tutmak isteyen bireysel kullanıcılarda
+      // (CANDIDATE) anlamlı — web'deki role-quick-access ile aynı görünürlük kuralı,
+      // alt menüye gömülmeden en öne çıkan kısayollardan biri olarak gösterilir.
+      if (showAttendanceHighlight)
         _SearchOption(
           icon: Icons.fact_check_outlined,
           labelKey: 'nav.attendance',

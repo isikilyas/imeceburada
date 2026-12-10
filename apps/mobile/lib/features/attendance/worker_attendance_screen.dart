@@ -37,6 +37,14 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
   String? _error;
   AttendanceWorkerDetail? _worker;
   String _month = currentMonth();
+  String? _editingDate;
+  final _hoursController = TextEditingController();
+
+  @override
+  void dispose() {
+    _hoursController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -72,6 +80,35 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
     } else {
       await auth.authorizedPut('/attendance/workers/${widget.workerId}/entries/$dateStr', body: {'status': next});
     }
+    _load();
+  }
+
+  void _onHourDayTap(String dateStr, double? currentHours) {
+    setState(() {
+      if (_editingDate == dateStr) {
+        _editingDate = null;
+      } else {
+        _editingDate = dateStr;
+        _hoursController.text = currentHours != null ? '$currentHours' : '';
+      }
+    });
+  }
+
+  Future<void> _saveHours() async {
+    final date = _editingDate;
+    if (date == null) return;
+    final hours = double.tryParse(_hoursController.text.trim());
+    if (hours == null) return;
+    await context.read<AuthStore>().authorizedPut('/attendance/workers/${widget.workerId}/entries/$date', body: {'hours': hours});
+    setState(() => _editingDate = null);
+    _load();
+  }
+
+  Future<void> _clearHourDay() async {
+    final date = _editingDate;
+    if (date == null) return;
+    await context.read<AuthStore>().authorizedDelete('/attendance/workers/${widget.workerId}/entries/$date');
+    setState(() => _editingDate = null);
     _load();
   }
 
@@ -130,19 +167,24 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
 
   Widget _buildCalendar(AttendanceWorkerDetail worker) {
     final t = context.watch<LocaleStore>().t;
+    final isHourly = worker.payUnit == PayUnit.hourly;
     final parts = _month.split('-');
     final year = int.parse(parts[0]);
     final monthNum = int.parse(parts[1]);
     final firstDow = (DateTime(year, monthNum, 1).weekday + 6) % 7;
     final daysInMonth = DateTime(year, monthNum + 1, 0).day;
     final entryMap = {for (final e in worker.entries) e.date.substring(0, 10): e.status};
+    final hoursMap = {for (final e in worker.entries) e.date.substring(0, 10): e.hours};
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(color: AppColors.ink900, borderRadius: BorderRadius.circular(12)),
       child: Column(
         children: [
-          Text(t('attendance.calendarHint'), style: const TextStyle(color: AppColors.silver500, fontSize: 12)),
+          Text(
+            isHourly ? t('attendance.enterHoursLabel') : t('attendance.calendarHint'),
+            style: const TextStyle(color: AppColors.silver500, fontSize: 12),
+          ),
           const SizedBox(height: 10),
           GridView.builder(
             shrinkWrap: true,
@@ -153,6 +195,31 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
               final day = i - firstDow + 1;
               if (day < 1) return const SizedBox.shrink();
               final dateStr = '$year-${monthNum.toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}';
+              if (isHourly) {
+                final hours = hoursMap[dateStr];
+                final isEditing = _editingDate == dateStr;
+                final color = isEditing ? AppColors.gold400 : (hours != null && hours > 0 ? AppColors.green400 : AppColors.ink700);
+                return InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => _onHourDayTap(dateStr, hours),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.15),
+                      border: Border.all(color: color),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    alignment: Alignment.center,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text('$day', style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12)),
+                        if (hours != null && hours > 0)
+                          Text('$hours${t('attendance.hoursUnitSuffix')}', style: TextStyle(color: color, fontSize: 9)),
+                      ],
+                    ),
+                  ),
+                );
+              }
               final status = entryMap[dateStr];
               return InkWell(
                 borderRadius: BorderRadius.circular(8),
@@ -169,15 +236,42 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
               );
             },
           ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 12,
-            children: [
-              _Legend(color: AppColors.green400, label: t('attendance.calendarLegendPresent')),
-              _Legend(color: AppColors.gold400, label: t('attendance.calendarLegendHalf')),
-              _Legend(color: AppColors.red400, label: t('attendance.calendarLegendAbsent')),
-            ],
-          ),
+          if (isHourly && _editingDate != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.gold500.withValues(alpha: 0.1),
+                border: Border.all(color: AppColors.gold500.withValues(alpha: 0.4)),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _hoursController,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      decoration: InputDecoration(labelText: t('attendance.enterHoursLabel'), isDense: true),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton(onPressed: _saveHours, child: Text(t('attendance.saveButton'))),
+                  TextButton(onPressed: _clearHourDay, child: Text(t('attendance.clearDayButton'))),
+                ],
+              ),
+            ),
+          ],
+          if (!isHourly) ...[
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 12,
+              children: [
+                _Legend(color: AppColors.green400, label: t('attendance.calendarLegendPresent')),
+                _Legend(color: AppColors.gold400, label: t('attendance.calendarLegendHalf')),
+                _Legend(color: AppColors.red400, label: t('attendance.calendarLegendAbsent')),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -185,6 +279,7 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
 
   Widget _buildSummary(String Function(String, {Map<String, String>? vars}) t, AttendanceWorkerDetail worker) {
     final summary = worker.summary;
+    final isHourly = worker.payUnit == PayUnit.hourly;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(color: AppColors.ink900, borderRadius: BorderRadius.circular(12)),
@@ -195,7 +290,12 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
           const SizedBox(height: 10),
           Row(
             children: [
-              Expanded(child: _StatTile(value: '${summary.effectiveDays}', label: t('attendance.effectiveDaysLabel'))),
+              Expanded(
+                child: _StatTile(
+                  value: isHourly ? '${summary.totalHours}' : '${summary.effectiveDays}',
+                  label: isHourly ? t('attendance.totalHoursLabel') : t('attendance.effectiveDaysLabel'),
+                ),
+              ),
               Expanded(child: _StatTile(value: summary.grossEntitlement != null ? '${summary.grossEntitlement} ₺' : '—', label: t('attendance.grossEntitlementLabel'))),
               Expanded(child: _StatTile(value: summary.netEntitlement != null ? '${summary.netEntitlement} ₺' : '—', label: t('attendance.netEntitlementFinalLabel'), highlight: true)),
             ],

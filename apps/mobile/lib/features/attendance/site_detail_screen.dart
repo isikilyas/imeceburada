@@ -189,11 +189,13 @@ class _SiteDetailScreenState extends State<SiteDetailScreen> {
                                 Wrap(
                                   spacing: 8,
                                   runSpacing: 6,
-                                  children: [
-                                    _Badge(text: '${t('attendance.presentDaysLabel')}: ${worker.summary.presentDays}'),
-                                    _Badge(text: '${t('attendance.halfDaysLabel')}: ${worker.summary.halfDays}'),
-                                    _Badge(text: '${t('attendance.absentDaysLabel')}: ${worker.summary.absentDays}'),
-                                  ],
+                                  children: worker.payUnit == PayUnit.hourly
+                                      ? [_Badge(text: '${t('attendance.totalHoursLabel')}: ${worker.summary.totalHours}')]
+                                      : [
+                                          _Badge(text: '${t('attendance.presentDaysLabel')}: ${worker.summary.presentDays}'),
+                                          _Badge(text: '${t('attendance.halfDaysLabel')}: ${worker.summary.halfDays}'),
+                                          _Badge(text: '${t('attendance.absentDaysLabel')}: ${worker.summary.absentDays}'),
+                                        ],
                                 ),
                                 const SizedBox(height: 10),
                                 Row(

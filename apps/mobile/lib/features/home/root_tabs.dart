@@ -47,7 +47,7 @@ class _RootTabsState extends State<RootTabs> {
   Widget build(BuildContext context) {
     final t = context.watch<LocaleStore>().t;
     final role = context.watch<AuthStore>().user?.role;
-    final showAttendance = role == 'COMPANY' || role == 'SUBCONTRACTOR';
+    final showAttendance = role == 'COMPANY' || role == 'SUBCONTRACTOR' || role == 'CANDIDATE';
 
     final screens = [
       HomeScreen(onNavigateTab: _goToTab),
