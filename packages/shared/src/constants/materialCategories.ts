@@ -111,6 +111,40 @@ export const MATERIAL_CATEGORIES: MaterialCategory[] = [
       { value: "KAMERA_GUVENLIK_SISTEMLERI", label: "Kamera ve güvenlik sistemleri" },
     ],
   },
+  {
+    icon: "🏠",
+    label: "Çatı ve Yalıtım Malzemeleri",
+    items: [
+      { value: "KIREMIT", label: "Kiremit" },
+      { value: "CATI_MEMBRANI", label: "Çatı membranı" },
+      { value: "OLUK_DERE_SISTEMLERI", label: "Oluk ve dere sistemleri" },
+      { value: "CATI_AKSESUARLARI", label: "Çatı aksesuarları" },
+      { value: "XPS_EPS_LEVHA", label: "XPS/EPS yalıtım levhası" },
+      { value: "TAS_YUNU", label: "Taş yünü" },
+      { value: "CAM_YUNU", label: "Cam yünü" },
+      { value: "SU_YALITIM_MEMBRANI", label: "Su yalıtım membranı (bitümlü)" },
+      { value: "BUHAR_KESICI_MEMBRAN", label: "Buhar kesici membran" },
+      { value: "POLIURETAN_KOPUK", label: "Poliüretan köpük" },
+    ],
+  },
+  {
+    icon: "🪟",
+    label: "Doğrama ve Cam Malzemeleri",
+    items: [
+      { value: "PVC_DOGRAMA", label: "PVC doğrama" },
+      { value: "ALUMINYUM_DOGRAMA", label: "Alüminyum doğrama" },
+      { value: "AHSAP_DOGRAMA", label: "Ahşap doğrama" },
+      { value: "DUZ_CAM", label: "Düz cam" },
+      { value: "ISICAM", label: "Isıcam" },
+      { value: "LAMINE_CAM", label: "Lamine cam" },
+      { value: "TEMPERLI_CAM", label: "Temperli cam" },
+      { value: "KAPI", label: "Kapı" },
+      { value: "PENCERE", label: "Pencere" },
+      { value: "PANJUR_JALUZI", label: "Panjur ve jaluzi" },
+      { value: "SINEKLIK_MALZEMESI", label: "Sineklik" },
+      { value: "CEPHE_GIYDIRME_SISTEMLERI", label: "Cephe giydirme sistemleri" },
+    ],
+  },
 ];
 
 const seenMaterialCategoryItems = new Map<string, MaterialCategoryItem>();

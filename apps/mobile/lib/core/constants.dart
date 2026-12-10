@@ -838,6 +838,32 @@ const List<MaterialCategory> materialCategories = [
     Option('ZAYIF_AKIM_MALZEMELERI', 'Zayıf akım malzemeleri'),
     Option('KAMERA_GUVENLIK_SISTEMLERI', 'Kamera ve güvenlik sistemleri'),
   ]),
+  MaterialCategory('🏠', 'Çatı ve Yalıtım Malzemeleri', [
+    Option('KIREMIT', 'Kiremit'),
+    Option('CATI_MEMBRANI', 'Çatı membranı'),
+    Option('OLUK_DERE_SISTEMLERI', 'Oluk ve dere sistemleri'),
+    Option('CATI_AKSESUARLARI', 'Çatı aksesuarları'),
+    Option('XPS_EPS_LEVHA', 'XPS/EPS yalıtım levhası'),
+    Option('TAS_YUNU', 'Taş yünü'),
+    Option('CAM_YUNU', 'Cam yünü'),
+    Option('SU_YALITIM_MEMBRANI', 'Su yalıtım membranı (bitümlü)'),
+    Option('BUHAR_KESICI_MEMBRAN', 'Buhar kesici membran'),
+    Option('POLIURETAN_KOPUK', 'Poliüretan köpük'),
+  ]),
+  MaterialCategory('🪟', 'Doğrama ve Cam Malzemeleri', [
+    Option('PVC_DOGRAMA', 'PVC doğrama'),
+    Option('ALUMINYUM_DOGRAMA', 'Alüminyum doğrama'),
+    Option('AHSAP_DOGRAMA', 'Ahşap doğrama'),
+    Option('DUZ_CAM', 'Düz cam'),
+    Option('ISICAM', 'Isıcam'),
+    Option('LAMINE_CAM', 'Lamine cam'),
+    Option('TEMPERLI_CAM', 'Temperli cam'),
+    Option('KAPI', 'Kapı'),
+    Option('PENCERE', 'Pencere'),
+    Option('PANJUR_JALUZI', 'Panjur ve jaluzi'),
+    Option('SINEKLIK_MALZEMESI', 'Sineklik'),
+    Option('CEPHE_GIYDIRME_SISTEMLERI', 'Cephe giydirme sistemleri'),
+  ]),
 ];
 
 final List<Option> materialCategoryItems = [
