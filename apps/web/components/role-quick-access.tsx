@@ -60,7 +60,7 @@ export function RoleQuickAccess() {
     ];
   } else if (user.role === "SUBCONTRACTOR") {
     links = [
-      { href: "/jobs?listingType=SUBCONTRACTOR", icon: "work_outline", label: t("home.quickAccessSubcontractorJobs") },
+      { href: "/jobs", icon: "work_outline", label: t("home.quickAccessSubcontractorJobs") },
       { href: "/dashboard/subcontractor", icon: "assignment", label: t("nav.dashboard") },
       { href: "/equipment", icon: "construction", label: t("home.moduleEquipmentTitle") },
       { href: "/wage-index", icon: "show_chart", label: t("nav.wageIndex") },
