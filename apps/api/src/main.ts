@@ -3,11 +3,28 @@ import "reflect-metadata";
 import { join } from "path";
 import { NestFactory } from "@nestjs/core";
 import { NestExpressApplication } from "@nestjs/platform-express";
-import { ValidationPipe } from "@nestjs/common";
+import { BadRequestException, ValidationError, ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import helmet from "helmet";
 import type { Request, Response, NextFunction } from "express";
 import { AppModule } from "./app.module";
+import { translateValidationMessage } from "./common/validation-messages";
+
+// class-validator hata ağacını (iç içe DTO'lar için children dahil) düz bir
+// İngilizce mesaj listesine indirir; main.ts'teki exceptionFactory bunları
+// Türkçeye çevirir.
+function flattenValidationErrors(errors: ValidationError[]): string[] {
+  const messages: string[] = [];
+  for (const error of errors) {
+    if (error.constraints) {
+      messages.push(...Object.values(error.constraints));
+    }
+    if (error.children?.length) {
+      messages.push(...flattenValidationErrors(error.children));
+    }
+  }
+  return messages;
+}
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -67,6 +84,12 @@ async function bootstrap() {
       whitelist: true,
       transform: true,
       forbidNonWhitelisted: true,
+      // class-validator'ın öntanımlı İngilizce mesajları hiçbir zaman kullanıcıya
+      // ulaşmasın — tüm doğrulama hataları burada tek noktadan Türkçeye çevrilir.
+      exceptionFactory: (errors) => {
+        const messages = flattenValidationErrors(errors).map(translateValidationMessage);
+        return new BadRequestException(messages.join(" "));
+      },
     }),
   );
   app.setGlobalPrefix("api");
