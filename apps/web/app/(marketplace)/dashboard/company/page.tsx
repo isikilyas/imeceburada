@@ -6,6 +6,7 @@ import { JobPostingDto, LISTING_INTENTS } from "@imeceburada/shared";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { BetaBanner } from "@/components/beta-banner";
+import { ListSkeleton } from "@/components/list-skeleton";
 import { PortfolioSection } from "@/components/portfolio-section";
 import { ProfileLinkCard } from "@/components/profile-link-card";
 import { useRoleGuard } from "@/lib/use-role-guard";
@@ -15,7 +16,7 @@ export default function CompanyDashboardPage() {
   const { t } = useLocale();
   const queryClient = useQueryClient();
 
-  const { data: jobs } = useQuery({
+  const { data: jobs, isLoading } = useQuery({
     queryKey: ["my-jobs"],
     queryFn: () => authFetch<JobPostingDto[]>("/jobs/mine"),
     enabled: user?.role === "COMPANY",
@@ -47,6 +48,7 @@ export default function CompanyDashboardPage() {
           </Link>
         </div>
         <div className="space-y-3">
+          {isLoading && <ListSkeleton />}
           {jobs?.length === 0 && <p className="text-silver-500">{t("dashboard.company.noJobs")}</p>}
           {jobs?.map((job) => (
             <div key={job.id} className="rounded-lg border border-ink-800 bg-ink-900 p-4">

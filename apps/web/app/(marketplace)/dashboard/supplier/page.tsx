@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { MultiPhotoUploader } from "@/components/multi-photo-uploader";
 import { BetaBanner } from "@/components/beta-banner";
+import { ListSkeleton } from "@/components/list-skeleton";
 import { ProfileLinkCard } from "@/components/profile-link-card";
 import { useRoleGuard } from "@/lib/use-role-guard";
 
@@ -15,7 +16,7 @@ export default function SupplierDashboardPage() {
   const { t } = useLocale();
   const queryClient = useQueryClient();
 
-  const { data: listings } = useQuery({
+  const { data: listings, isLoading } = useQuery({
     queryKey: ["my-material-listings"],
     queryFn: () => authFetch<MaterialListingDto[]>("/material-listings/mine"),
     enabled: user?.role === "SUPPLIER",
@@ -47,6 +48,7 @@ export default function SupplierDashboardPage() {
           </Link>
         </div>
         <div className="space-y-3">
+          {isLoading && <ListSkeleton />}
           {listings?.length === 0 && <p className="text-silver-500">{t("dashboard.supplier.noListings")}</p>}
           {listings?.map((listing) => (
             <div key={listing.id} className="rounded-lg border border-ink-800 bg-ink-900 p-4">
