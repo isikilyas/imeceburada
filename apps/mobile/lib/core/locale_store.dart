@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'i18n/dictionaries/attendance.dart';
 import 'i18n/dictionaries/auth.dart';
 import 'i18n/dictionaries/candidates.dart';
 import 'i18n/dictionaries/company.dart';
@@ -33,6 +34,7 @@ const Map<String, Map<String, String>> _core = {
     'nav.listings': 'İlanlar',
     'nav.radar': 'Radar',
     'nav.profile': 'Profil',
+    'nav.attendance': 'Puantaj',
   },
   'en': {
     'nav.home': 'Home',
@@ -40,6 +42,7 @@ const Map<String, Map<String, String>> _core = {
     'nav.listings': 'Listings',
     'nav.radar': 'Radar',
     'nav.profile': 'Profile',
+    'nav.attendance': 'Attendance',
   },
   'de': {
     'nav.home': 'Start',
@@ -47,6 +50,7 @@ const Map<String, Map<String, String>> _core = {
     'nav.listings': 'Anzeigen',
     'nav.radar': 'Radar',
     'nav.profile': 'Profil',
+    'nav.attendance': 'Anwesenheit',
   },
   'ru': {
     'nav.home': 'Главная',
@@ -54,6 +58,7 @@ const Map<String, Map<String, String>> _core = {
     'nav.listings': 'Объявления',
     'nav.radar': 'Радар',
     'nav.profile': 'Профиль',
+    'nav.attendance': 'Табель',
   },
   'ar': {
     'nav.home': 'الرئيسية',
@@ -61,6 +66,7 @@ const Map<String, Map<String, String>> _core = {
     'nav.listings': 'الإعلانات',
     'nav.radar': 'الرادار',
     'nav.profile': 'الملف الشخصي',
+    'nav.attendance': 'الحضور',
   },
   'es': {
     'nav.home': 'Inicio',
@@ -68,6 +74,7 @@ const Map<String, Map<String, String>> _core = {
     'nav.listings': 'Anuncios',
     'nav.radar': 'Radar',
     'nav.profile': 'Perfil',
+    'nav.attendance': 'Asistencia',
   },
   'fr': {
     'nav.home': 'Accueil',
@@ -75,6 +82,7 @@ const Map<String, Map<String, String>> _core = {
     'nav.listings': 'Annonces',
     'nav.radar': 'Radar',
     'nav.profile': 'Profil',
+    'nav.attendance': 'Pointage',
   },
 };
 
@@ -84,6 +92,7 @@ Map<String, Map<String, String>> _mergeDicts() {
   final result = <String, Map<String, String>>{};
   final allDicts = [
     _core,
+    attendanceDict,
     authDict,
     candidatesDict,
     companyDict,

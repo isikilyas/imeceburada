@@ -111,6 +111,15 @@ class HomeScreen extends StatelessWidget {
         labelKey: authUser?.role == 'CANDIDATE' ? 'jobs.applications.title' : 'home.searchOptionCreateListing',
         onTap: createListingTap,
       ),
+      // Puantaj Defteri sadece işçi/ekip çalıştıran rollerde (COMPANY/SUBCONTRACTOR)
+      // anlamlı — web'deki role-quick-access ile aynı görünürlük kuralı, alt
+      // menüye gömülmeden en öne çıkan kısayollardan biri olarak gösterilir.
+      if (authUser?.role == 'COMPANY' || authUser?.role == 'SUBCONTRACTOR')
+        _SearchOption(
+          icon: Icons.fact_check_outlined,
+          labelKey: 'nav.attendance',
+          onTap: () => onNavigateTab(5),
+        ),
       if (authUser?.role == 'CANDIDATE')
         _SearchOption(
           icon: Icons.campaign_outlined,

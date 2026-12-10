@@ -1,0 +1,309 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../core/api_client.dart';
+import '../../core/auth_store.dart';
+import '../../core/locale_store.dart';
+import '../../models/attendance.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/month_switcher.dart';
+import 'new_advance_screen.dart';
+
+const _statusCycle = [null, 'PRESENT', 'HALF_DAY', 'ABSENT'];
+
+Color _statusColor(String? status) {
+  switch (status) {
+    case 'PRESENT':
+      return AppColors.green400;
+    case 'HALF_DAY':
+      return AppColors.gold400;
+    case 'ABSENT':
+      return AppColors.red400;
+    default:
+      return AppColors.ink700;
+  }
+}
+
+class WorkerAttendanceScreen extends StatefulWidget {
+  final String workerId;
+  final String workerName;
+  const WorkerAttendanceScreen({super.key, required this.workerId, required this.workerName});
+
+  @override
+  State<WorkerAttendanceScreen> createState() => _WorkerAttendanceScreenState();
+}
+
+class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
+  bool _isLoading = true;
+  String? _error;
+  AttendanceWorkerDetail? _worker;
+  String _month = currentMonth();
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+    try {
+      final raw = await context
+          .read<AuthStore>()
+          .authorizedGet('/attendance/workers/${widget.workerId}', query: {'month': _month});
+      setState(() => _worker = AttendanceWorkerDetail.fromJson(raw as Map<String, dynamic>));
+    } on ApiException catch (e) {
+      setState(() => _error = e.message);
+    } catch (_) {
+      setState(() => _error = context.read<LocaleStore>().t('attendance.connectionError'));
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _onDayTap(String dateStr, String? currentStatus) async {
+    final currentIndex = _statusCycle.indexOf(currentStatus);
+    final next = _statusCycle[(currentIndex + 1) % _statusCycle.length];
+    final auth = context.read<AuthStore>();
+    if (next == null) {
+      await auth.authorizedDelete('/attendance/workers/${widget.workerId}/entries/$dateStr');
+    } else {
+      await auth.authorizedPut('/attendance/workers/${widget.workerId}/entries/$dateStr', body: {'status': next});
+    }
+    _load();
+  }
+
+  Future<void> _deleteAdvance(String advanceId) async {
+    final t = context.read<LocaleStore>().t;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(t('attendance.deleteAdvanceConfirm')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t('attendance.cancelButton'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t('attendance.deleteButton'))),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await context.read<AuthStore>().authorizedDelete('/attendance/advances/$advanceId');
+    _load();
+  }
+
+  Future<void> _openNewAdvance() async {
+    final created = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => NewAdvanceScreen(workerId: widget.workerId)),
+    );
+    if (created == true) _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.watch<LocaleStore>().t;
+    final worker = _worker;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.workerName)),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _error != null
+              ? Center(child: Text(_error!, style: const TextStyle(color: AppColors.red400)))
+              : RefreshIndicator(
+                  onRefresh: _load,
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                    children: [
+                      Align(alignment: Alignment.centerRight, child: MonthSwitcher(month: _month, onChanged: (m) => setState(() { _month = m; _load(); }))),
+                      const SizedBox(height: 8),
+                      _buildCalendar(worker!),
+                      const SizedBox(height: 16),
+                      _buildSummary(t, worker),
+                      const SizedBox(height: 16),
+                      _buildAdvances(t, worker),
+                    ],
+                  ),
+                ),
+    );
+  }
+
+  Widget _buildCalendar(AttendanceWorkerDetail worker) {
+    final t = context.watch<LocaleStore>().t;
+    final parts = _month.split('-');
+    final year = int.parse(parts[0]);
+    final monthNum = int.parse(parts[1]);
+    final firstDow = (DateTime(year, monthNum, 1).weekday + 6) % 7;
+    final daysInMonth = DateTime(year, monthNum + 1, 0).day;
+    final entryMap = {for (final e in worker.entries) e.date.substring(0, 10): e.status};
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: AppColors.ink900, borderRadius: BorderRadius.circular(12)),
+      child: Column(
+        children: [
+          Text(t('attendance.calendarHint'), style: const TextStyle(color: AppColors.silver500, fontSize: 12)),
+          const SizedBox(height: 10),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 7, crossAxisSpacing: 5, mainAxisSpacing: 5),
+            itemCount: firstDow + daysInMonth,
+            itemBuilder: (context, i) {
+              final day = i - firstDow + 1;
+              if (day < 1) return const SizedBox.shrink();
+              final dateStr = '$year-${monthNum.toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}';
+              final status = entryMap[dateStr];
+              return InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => _onDayTap(dateStr, status),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: status != null ? _statusColor(status).withValues(alpha: 0.15) : AppColors.ink800,
+                    border: Border.all(color: _statusColor(status)),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text('$day', style: TextStyle(color: status != null ? _statusColor(status) : AppColors.silver400, fontWeight: FontWeight.w600, fontSize: 12.5)),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 12,
+            children: [
+              _Legend(color: AppColors.green400, label: t('attendance.calendarLegendPresent')),
+              _Legend(color: AppColors.gold400, label: t('attendance.calendarLegendHalf')),
+              _Legend(color: AppColors.red400, label: t('attendance.calendarLegendAbsent')),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummary(String Function(String, {Map<String, String>? vars}) t, AttendanceWorkerDetail worker) {
+    final summary = worker.summary;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: AppColors.ink900, borderRadius: BorderRadius.circular(12)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(t('attendance.summaryHeading'), style: const TextStyle(color: AppColors.silver300, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: _StatTile(value: '${summary.effectiveDays}', label: t('attendance.effectiveDaysLabel'))),
+              Expanded(child: _StatTile(value: summary.grossEntitlement != null ? '${summary.grossEntitlement} ₺' : '—', label: t('attendance.grossEntitlementLabel'))),
+              Expanded(child: _StatTile(value: summary.netEntitlement != null ? '${summary.netEntitlement} ₺' : '—', label: t('attendance.netEntitlementFinalLabel'), highlight: true)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: AppColors.gold500.withValues(alpha: 0.08),
+              border: Border.all(color: AppColors.gold500.withValues(alpha: 0.3)),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(t('attendance.disclaimerTitle'), style: const TextStyle(color: AppColors.gold400, fontWeight: FontWeight.w600, fontSize: 12.5)),
+                const SizedBox(height: 4),
+                Text(t('attendance.disclaimerBody'), style: const TextStyle(color: AppColors.gold400, fontSize: 11.5)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAdvances(String Function(String, {Map<String, String>? vars}) t, AttendanceWorkerDetail worker) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: AppColors.ink900, borderRadius: BorderRadius.circular(12)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(t('attendance.advancesHeading'), style: const TextStyle(color: AppColors.silver300, fontWeight: FontWeight.w600))),
+              TextButton.icon(
+                onPressed: _openNewAdvance,
+                icon: const Icon(Icons.add, size: 18),
+                label: Text(t('attendance.addAdvanceCta')),
+              ),
+            ],
+          ),
+          if (worker.advances.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(t('attendance.noAdvances'), style: const TextStyle(color: AppColors.silver500, fontSize: 13)),
+            ),
+          ...worker.advances.map((a) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${a.amount} ₺ · ${a.date.substring(0, 10)}${a.note != null ? " · ${a.note}" : ""}',
+                        style: const TextStyle(color: AppColors.silver300, fontSize: 13),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => _deleteAdvance(a.id),
+                      icon: const Icon(Icons.delete_outline, color: AppColors.silver500, size: 18),
+                    ),
+                  ],
+                ),
+              )),
+        ],
+      ),
+    );
+  }
+}
+
+class _Legend extends StatelessWidget {
+  final Color color;
+  final String label;
+  const _Legend({required this.color, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        const SizedBox(width: 4),
+        Text(label, style: const TextStyle(color: AppColors.silver500, fontSize: 11.5)),
+      ],
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  final String value;
+  final String label;
+  final bool highlight;
+  const _StatTile({required this.value, required this.label, this.highlight = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 3),
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(color: AppColors.ink800, borderRadius: BorderRadius.circular(8)),
+      child: Column(
+        children: [
+          Text(value, style: TextStyle(color: highlight ? AppColors.gold400 : AppColors.silver300, fontWeight: FontWeight.w700, fontSize: 15)),
+          const SizedBox(height: 2),
+          Text(label, style: const TextStyle(color: AppColors.silver500, fontSize: 10.5), textAlign: TextAlign.center),
+        ],
+      ),
+    );
+  }
+}
