@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { Icon } from "@/components/icon";
 import Image from "next/image";
 
 /**
@@ -48,6 +49,12 @@ export function Header() {
             : null;
 
   const linkClass = "whitespace-nowrap hover:text-gold-400";
+  // Diğer nav linklerinden bilerek ayrı: yeşil rozet görünümü, kalın yazı,
+  // ikon — kullanıcı girişte ilk bakışta fark etsin diye (talep üzerine).
+  // `!` önekleri mobil menüdeki üst seviye "[&>a]:..." kurallarını (block/
+  // rounded-md/padding) ezmek için — bu link o kurallardan bağımsız kalmalı.
+  const attendanceLinkClass =
+    "!flex !items-center gap-1.5 whitespace-nowrap !rounded-full bg-emerald-500/15 !px-3 !py-1.5 !my-0.5 font-bold text-emerald-400 ring-1 ring-inset ring-emerald-500/40 transition hover:!bg-emerald-500/25 hover:text-emerald-300";
   const [accountOpen, setAccountOpen] = useState(false);
   const accountRef = useCloseOnOutsideClick<HTMLDivElement>(accountOpen, () => setAccountOpen(false));
   const mobileToggleRef = useRef<HTMLDivElement>(null);
@@ -60,7 +67,8 @@ export function Header() {
   const primaryLinks = (
     <>
       {showAttendance && (
-        <Link href="/puantaj" className={linkClass} onClick={() => setMenuOpen(false)}>
+        <Link href="/puantaj" className={attendanceLinkClass} onClick={() => setMenuOpen(false)}>
+          <Icon name="fact_check" className="text-base" />
           {t("nav.attendance")}
         </Link>
       )}
@@ -154,7 +162,8 @@ export function Header() {
 
         <nav className="hidden items-center gap-7 text-sm xl:flex">
           {showAttendance && (
-            <Link href="/puantaj" className={linkClass} onClick={() => setMenuOpen(false)}>
+            <Link href="/puantaj" className={attendanceLinkClass} onClick={() => setMenuOpen(false)}>
+              <Icon name="fact_check" className="text-base" />
               {t("nav.attendance")}
             </Link>
           )}
