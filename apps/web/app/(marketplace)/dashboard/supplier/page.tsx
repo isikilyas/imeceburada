@@ -8,6 +8,7 @@ import { useLocale } from "@/lib/i18n/locale-context";
 import { MultiPhotoUploader } from "@/components/multi-photo-uploader";
 import { BetaBanner } from "@/components/beta-banner";
 import { ListSkeleton } from "@/components/list-skeleton";
+import { MyListingCard } from "@/components/my-listing-card";
 import { ProfileLinkCard } from "@/components/profile-link-card";
 import { useRoleGuard } from "@/lib/use-role-guard";
 
@@ -51,36 +52,27 @@ export default function SupplierDashboardPage() {
           {isLoading && <ListSkeleton />}
           {listings?.length === 0 && <p className="text-silver-500">{t("dashboard.supplier.noListings")}</p>}
           {listings?.map((listing) => (
-            <div key={listing.id} className="rounded-lg border border-ink-800 bg-ink-900 p-4">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="font-medium text-silver-200">
-                    {MATERIAL_TYPES.find((m) => m.value === listing.materialType)?.label ?? listing.materialType}
-                  </p>
-                  <p className="text-xs text-silver-500">
-                    {listing.city}
-                    {listing.district ? ` / ${listing.district}` : ""} · {listing.price} ₺/{listing.unit} ·{" "}
-                    {listing.status === "AVAILABLE" ? t("dashboard.supplier.statusActive") : t("dashboard.supplier.statusInactive")}
-                  </p>
-                </div>
-                {listing.status === "AVAILABLE" && (
-                  <button
-                    onClick={() => handleDeactivate(listing.id)}
-                    className="text-sm text-silver-500 hover:text-red-400"
-                  >
+            <MyListingCard
+              key={listing.id}
+              title={MATERIAL_TYPES.find((m) => m.value === listing.materialType)?.label ?? listing.materialType}
+              metaLine={`${listing.city}${listing.district ? ` / ${listing.district}` : ""} · ${listing.price} ₺/${listing.unit} · ${
+                listing.status === "AVAILABLE" ? t("dashboard.supplier.statusActive") : t("dashboard.supplier.statusInactive")
+              }`}
+              actions={
+                listing.status === "AVAILABLE" && (
+                  <button onClick={() => handleDeactivate(listing.id)} className="text-silver-500 hover:text-red-400">
                     {t("dashboard.supplier.deactivateButton")}
                   </button>
-                )}
-              </div>
-              <div className="mt-3">
-                <MultiPhotoUploader
-                  endpoint={`/material-listings/${listing.id}/photos`}
-                  photoUrls={listing.photoUrls}
-                  max={4}
-                  invalidateKey={["my-material-listings"]}
-                />
-              </div>
-            </div>
+                )
+              }
+            >
+              <MultiPhotoUploader
+                endpoint={`/material-listings/${listing.id}/photos`}
+                photoUrls={listing.photoUrls}
+                max={4}
+                invalidateKey={["my-material-listings"]}
+              />
+            </MyListingCard>
           ))}
         </div>
       </section>

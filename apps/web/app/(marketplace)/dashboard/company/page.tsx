@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { BetaBanner } from "@/components/beta-banner";
 import { ListSkeleton } from "@/components/list-skeleton";
+import { MyListingCard } from "@/components/my-listing-card";
 import { PortfolioSection } from "@/components/portfolio-section";
 import { ProfileLinkCard } from "@/components/profile-link-card";
 import { useRoleGuard } from "@/lib/use-role-guard";
@@ -51,20 +52,15 @@ export default function CompanyDashboardPage() {
           {isLoading && <ListSkeleton />}
           {jobs?.length === 0 && <p className="text-silver-500">{t("dashboard.company.noJobs")}</p>}
           {jobs?.map((job) => (
-            <div key={job.id} className="rounded-lg border border-ink-800 bg-ink-900 p-4">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="font-medium text-silver-200">{job.title}</p>
-                  <p className="text-xs text-silver-500">
-                    {job.city}
-                    {job.district ? ` / ${job.district}` : ""} ·{" "}
-                    {job.status === "ACTIVE" ? t("dashboard.company.statusActive") : t("dashboard.company.statusClosed")}
-                  </p>
-                  <p className="mt-1 text-xs text-gold-400">
-                    {LISTING_INTENTS.find((l) => l.value === job.listingType)?.label ?? job.listingType}
-                  </p>
-                </div>
-                <div className="flex gap-2 text-sm">
+            <MyListingCard
+              key={job.id}
+              title={job.title}
+              metaLine={`${job.city}${job.district ? ` / ${job.district}` : ""} · ${
+                job.status === "ACTIVE" ? t("dashboard.company.statusActive") : t("dashboard.company.statusClosed")
+              }`}
+              tagLine={LISTING_INTENTS.find((l) => l.value === job.listingType)?.label ?? job.listingType}
+              actions={
+                <>
                   <Link href={`/dashboard/company/jobs/${job.id}`} className="text-gold-400 hover:underline">
                     {t("dashboard.company.applicationsLink")}
                   </Link>
@@ -73,9 +69,9 @@ export default function CompanyDashboardPage() {
                       {t("dashboard.company.closeButton")}
                     </button>
                   )}
-                </div>
-              </div>
-            </div>
+                </>
+              }
+            />
           ))}
         </div>
       </section>
