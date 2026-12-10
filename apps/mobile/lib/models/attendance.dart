@@ -3,6 +3,7 @@ class AttendanceSummary {
   final int halfDays;
   final int absentDays;
   final double effectiveDays;
+  final double totalHours;
   final int totalAdvances;
   final int? grossEntitlement;
   final int? netEntitlement;
@@ -12,6 +13,7 @@ class AttendanceSummary {
     required this.halfDays,
     required this.absentDays,
     required this.effectiveDays,
+    required this.totalHours,
     required this.totalAdvances,
     this.grossEntitlement,
     this.netEntitlement,
@@ -22,6 +24,7 @@ class AttendanceSummary {
         halfDays: json['halfDays'] as int,
         absentDays: json['absentDays'] as int,
         effectiveDays: (json['effectiveDays'] as num).toDouble(),
+        totalHours: (json['totalHours'] as num?)?.toDouble() ?? 0,
         totalAdvances: json['totalAdvances'] as int,
         grossEntitlement: json['grossEntitlement'] as int?,
         netEntitlement: json['netEntitlement'] as int?,
@@ -55,18 +58,31 @@ class ConstructionSite {
       );
 }
 
+/// Yevmiye (günlük) ya da saatlik ücretlendirme — iş makinesi operatörü gibi
+/// saatlik çalışanlar için HOURLY, diğer tüm çalışan/ekip kayıtları için
+/// varsayılan olarak DAILY.
+enum PayUnit {
+  daily,
+  hourly;
+
+  static PayUnit fromJson(String value) => value == 'HOURLY' ? PayUnit.hourly : PayUnit.daily;
+  String toJson() => this == PayUnit.hourly ? 'HOURLY' : 'DAILY';
+}
+
 class AttendanceWorker {
   final String id;
   final String fullName;
   final String? tradeCategory;
-  final int? dailyWage;
+  final int? wageRate;
+  final PayUnit payUnit;
   final AttendanceSummary summary;
 
   const AttendanceWorker({
     required this.id,
     required this.fullName,
     this.tradeCategory,
-    this.dailyWage,
+    this.wageRate,
+    required this.payUnit,
     required this.summary,
   });
 
@@ -74,7 +90,8 @@ class AttendanceWorker {
         id: json['id'] as String,
         fullName: json['fullName'] as String,
         tradeCategory: json['tradeCategory'] as String?,
-        dailyWage: json['dailyWage'] as int?,
+        wageRate: json['wageRate'] as int?,
+        payUnit: PayUnit.fromJson(json['payUnit'] as String? ?? 'DAILY'),
         summary: AttendanceSummary.fromJson(json['summary'] as Map<String, dynamic>),
       );
 }
@@ -110,14 +127,16 @@ class ConstructionSiteDetail {
 
 class AttendanceEntry {
   final String date; // "YYYY-MM-DD..." ISO
-  final String status; // PRESENT | HALF_DAY | ABSENT
+  final String? status; // PRESENT | HALF_DAY | ABSENT — sadece DAILY'de
+  final double? hours; // sadece HOURLY'de
   final String? note;
 
-  const AttendanceEntry({required this.date, required this.status, this.note});
+  const AttendanceEntry({required this.date, this.status, this.hours, this.note});
 
   factory AttendanceEntry.fromJson(Map<String, dynamic> json) => AttendanceEntry(
         date: json['date'] as String,
-        status: json['status'] as String,
+        status: json['status'] as String?,
+        hours: (json['hours'] as num?)?.toDouble(),
         note: json['note'] as String?,
       );
 }
@@ -142,7 +161,8 @@ class AttendanceWorkerDetail {
   final String id;
   final String fullName;
   final String? tradeCategory;
-  final int? dailyWage;
+  final int? wageRate;
+  final PayUnit payUnit;
   final List<AttendanceEntry> entries;
   final List<AttendanceAdvance> advances;
   final AttendanceSummary summary;
@@ -151,7 +171,8 @@ class AttendanceWorkerDetail {
     required this.id,
     required this.fullName,
     this.tradeCategory,
-    this.dailyWage,
+    this.wageRate,
+    required this.payUnit,
     required this.entries,
     required this.advances,
     required this.summary,
@@ -161,7 +182,8 @@ class AttendanceWorkerDetail {
         id: json['id'] as String,
         fullName: json['fullName'] as String,
         tradeCategory: json['tradeCategory'] as String?,
-        dailyWage: json['dailyWage'] as int?,
+        wageRate: json['wageRate'] as int?,
+        payUnit: PayUnit.fromJson(json['payUnit'] as String? ?? 'DAILY'),
         entries: (json['entries'] as List)
             .map((e) => AttendanceEntry.fromJson(e as Map<String, dynamic>))
             .toList(),
