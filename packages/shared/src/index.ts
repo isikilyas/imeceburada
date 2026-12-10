@@ -30,3 +30,4 @@ export * from "./types/address";
 export * from "./types/message";
 export * from "./types/review";
 export * from "./types/cost-estimate";
+export * from "./types/attendance";

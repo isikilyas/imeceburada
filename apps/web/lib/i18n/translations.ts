@@ -11,6 +11,7 @@ import { messagesDict } from "./dictionaries/messages";
 import { reviewsDict } from "./dictionaries/reviews";
 import { costEstimatorDict } from "./dictionaries/cost-estimator";
 import { portfolioDict } from "./dictionaries/portfolio";
+import { attendanceDict } from "./dictionaries/attendance";
 
 const base = {
   tr: {
@@ -19,6 +20,7 @@ const base = {
       wageIndex: "Ücret Endeksi",
       materialIndex: "Malzeme Endeksi",
       siteRadar: "Şantiye Radarı",
+      attendance: "Puantaj",
       directories: "Dizinler",
       candidates: "Personel Bul",
       subcontractors: "Taşeron Bul",
@@ -243,6 +245,7 @@ const base = {
       wageIndex: "Wage Index",
       materialIndex: "Material Index",
       siteRadar: "Site Radar",
+      attendance: "Attendance",
       directories: "Directories",
       candidates: "Worker Directory",
       subcontractors: "Subcontractor Directory",
@@ -467,6 +470,7 @@ const base = {
       wageIndex: "Lohnindex",
       materialIndex: "Materialindex",
       siteRadar: "Baustellen-Radar",
+      attendance: "Anwesenheit",
       directories: "Verzeichnisse",
       candidates: "Fachkräfteverzeichnis",
       subcontractors: "Subunternehmerverzeichnis",
@@ -692,6 +696,7 @@ const base = {
       wageIndex: "Индекс зарплат",
       materialIndex: "Индекс материалов",
       siteRadar: "Радар объектов",
+      attendance: "Табель",
       directories: "Каталоги",
       candidates: "Каталог специалистов",
       subcontractors: "Каталог субподрядчиков",
@@ -916,6 +921,7 @@ const base = {
       wageIndex: "مؤشر الأجور",
       materialIndex: "مؤشر المواد",
       siteRadar: "رادار الموقع",
+      attendance: "الحضور",
       directories: "الأدلة",
       candidates: "دليل الحرفيين",
       subcontractors: "دليل المقاولين من الباطن",
@@ -1139,6 +1145,7 @@ const base = {
       wageIndex: "Índice Salarial",
       materialIndex: "Índice de Materiales",
       siteRadar: "Radar de Obra",
+      attendance: "Asistencia",
       directories: "Directorios",
       candidates: "Directorio de Profesionales",
       subcontractors: "Directorio de Subcontratistas",
@@ -1364,6 +1371,7 @@ const base = {
       wageIndex: "Indice des Salaires",
       materialIndex: "Indice des Matériaux",
       siteRadar: "Radar de Chantier",
+      attendance: "Pointage",
       directories: "Répertoires",
       candidates: "Répertoire des Professionnels",
       subcontractors: "Répertoire des Sous-traitants",
@@ -1602,6 +1610,7 @@ function mergeLocale<L extends keyof typeof base>(locale: L) {
     reviews: reviewsDict[locale],
     costEstimator: costEstimatorDict[locale],
     portfolio: portfolioDict[locale],
+    attendance: attendanceDict[locale],
   };
 }
 
