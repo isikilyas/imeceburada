@@ -53,8 +53,17 @@ export function Header() {
   const mobileToggleRef = useRef<HTMLDivElement>(null);
   const mobileMenuRef = useCloseOnOutsideClick<HTMLElement>(menuOpen, () => setMenuOpen(false), mobileToggleRef);
 
+  // Puantaj Defteri sadece işçi/ekip çalıştıran rollerde (COMPANY/SUBCONTRACTOR)
+  // anlamlı — alt menüye gömülmeden, gezinmenin en başında gösterilir.
+  const showAttendance = user?.role === "COMPANY" || user?.role === "SUBCONTRACTOR";
+
   const primaryLinks = (
     <>
+      {showAttendance && (
+        <Link href="/puantaj" className={linkClass} onClick={() => setMenuOpen(false)}>
+          {t("nav.attendance")}
+        </Link>
+      )}
       <Link href="/listings" className={linkClass} onClick={() => setMenuOpen(false)}>
         {t("nav.listings")}
       </Link>
@@ -144,6 +153,11 @@ export function Header() {
         </Link>
 
         <nav className="hidden items-center gap-7 text-sm xl:flex">
+          {showAttendance && (
+            <Link href="/puantaj" className={linkClass} onClick={() => setMenuOpen(false)}>
+              {t("nav.attendance")}
+            </Link>
+          )}
           <Link href="/listings" className={linkClass} onClick={() => setMenuOpen(false)}>
             {t("nav.listings")}
           </Link>

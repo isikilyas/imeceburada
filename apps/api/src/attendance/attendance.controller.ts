@@ -66,6 +66,11 @@ export class AttendanceController {
     return this.attendanceService.upsertEntry(user, id, date, dto);
   }
 
+  @Delete("workers/:id/entries/:date")
+  deleteEntry(@CurrentUser() user: RequestUser, @Param("id") id: string, @Param("date") date: string) {
+    return this.attendanceService.deleteEntry(user, id, date);
+  }
+
   @Post("workers/:id/advances")
   createAdvance(@CurrentUser() user: RequestUser, @Param("id") id: string, @Body() dto: CreateAdvanceDto) {
     return this.attendanceService.createAdvance(user, id, dto);

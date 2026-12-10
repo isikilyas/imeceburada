@@ -45,6 +45,7 @@ export function RoleQuickAccess() {
   } else if (user.role === "COMPANY") {
     links = [
       { href: "/dashboard/company/new", icon: "add_circle", label: t("home.quickAccessSearchCreateListing") },
+      { href: "/puantaj", icon: "fact_check", label: t("nav.attendance") },
       { href: "/candidates", icon: "engineering", label: t("nav.candidates") },
       { href: "/subcontractors", icon: "apartment", label: t("nav.subcontractors") },
       { href: "/dashboard/company", icon: "assignment", label: t("nav.dashboard") },
@@ -61,6 +62,7 @@ export function RoleQuickAccess() {
   } else if (user.role === "SUBCONTRACTOR") {
     links = [
       { href: "/jobs", icon: "work_outline", label: t("home.quickAccessSubcontractorJobs") },
+      { href: "/puantaj", icon: "fact_check", label: t("nav.attendance") },
       { href: "/dashboard/subcontractor", icon: "assignment", label: t("nav.dashboard") },
       { href: "/equipment", icon: "construction", label: t("home.moduleEquipmentTitle") },
       { href: "/wage-index", icon: "show_chart", label: t("nav.wageIndex") },

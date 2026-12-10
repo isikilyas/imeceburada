@@ -136,6 +136,14 @@ export class AttendanceService {
     });
   }
 
+  /// Takvimde bir güne tekrar dokunup "İşaretsiz" durumuna dönmek için — kaydı
+  /// gerçekten siler (yoksa sessizce başarılı döner, idempotent).
+  async deleteEntry(user: RequestUser, workerId: string, date: string) {
+    await this.getOwnedWorker(user, workerId);
+    await this.prisma.attendanceEntry.deleteMany({ where: { workerId, date: parseDateOnly(date) } });
+    return { success: true };
+  }
+
   async createAdvance(user: RequestUser, workerId: string, dto: CreateAdvanceDto) {
     await this.getOwnedWorker(user, workerId);
     return this.prisma.attendanceAdvance.create({
