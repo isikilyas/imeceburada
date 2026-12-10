@@ -23,8 +23,8 @@ class _NewSiteScreenState extends State<NewSiteScreen> {
 
   Future<void> _submit() async {
     final t = context.read<LocaleStore>().t;
-    if (_nameController.text.trim().isEmpty) {
-      setState(() => _error = t('attendance.siteNameLabel'));
+    if (_nameController.text.trim().length < 2) {
+      setState(() => _error = t('attendance.nameTooShort'));
       return;
     }
     setState(() {

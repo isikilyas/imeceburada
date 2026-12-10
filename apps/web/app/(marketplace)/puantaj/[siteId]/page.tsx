@@ -40,6 +40,10 @@ export default function SiteDetailPage() {
   async function handleAddWorker(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    if (fullName.trim().length < 2) {
+      setError(t("attendance.nameTooShort"));
+      return;
+    }
     setIsSubmitting(true);
     try {
       await authFetch(`/attendance/sites/${siteId}/workers`, {
