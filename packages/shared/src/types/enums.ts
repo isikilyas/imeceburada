@@ -166,3 +166,12 @@ export const LISTING_INTENT_VALUES = LISTING_INTENTS.map((l) => l.value) as [str
 
 /** PERSONNEL/TEAM ilanlarına aday, diğerlerine (taşeron/uzman firma/hizmet) taşeron firma başvurur. */
 export const CANDIDATE_LISTING_TYPES: ListingIntent[] = ["PERSONNEL", "TEAM"];
+
+/** Puantaj Defteri'nde bir çalışan/ekip için tek bir günün işaretlenmiş durumu. */
+export type AttendanceStatus = "PRESENT" | "HALF_DAY" | "ABSENT";
+
+export const ATTENDANCE_STATUSES: { value: AttendanceStatus; label: string }[] = [
+  { value: "PRESENT", label: "Geldi" },
+  { value: "HALF_DAY", label: "Yarım Gün" },
+  { value: "ABSENT", label: "Gelmedi" },
+];

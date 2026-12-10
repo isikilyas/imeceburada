@@ -150,6 +150,13 @@ enum MaterialListingStatus {
   INACTIVE
 }
 
+/// Puantaj Defteri'ndeki bir çalışan/ekip için tek bir günün işaretlenmiş durumu.
+enum AttendanceStatus {
+  PRESENT
+  HALF_DAY
+  ABSENT
+}
+
 /// Akıllı doğrulama kapsamındaki, geçmişte kapalı liste olan alanlar — bkz. TaxonomyTerm.
 enum TaxonomyTermType {
   TRADE_PROFESSION
@@ -218,6 +225,7 @@ model User {
   sentMessages             Message[]
   authoredReviews          Review[]                  @relation("AuthoredReviews")
   receivedReviews          Review[]                  @relation("ReceivedReviews")
+  constructionSites        ConstructionSite[]
 
   @@map("users")
 }
@@ -874,4 +882,79 @@ model TaxonomyTerm {
   @@unique([type, normalizedValue])
   @@index([type, status])
   @@map("taxonomy_terms")
+}
+
+/// Puantaj Defteri — kullanıcının (COMPANY/SUBCONTRACTOR) kendi şantiyesi için
+/// tuttuğu puantaj/avans/hak ediş kaydı. Marketplace görünürlüğüyle ilgisi yok,
+/// resmi bordro/SGK beyanı değildir — sadece kullanıcının kendi beyanına göre
+/// tuttuğu kişisel/ticari referans defteri (bkz. ilgili API modülündeki özet hesabı).
+model ConstructionSite {
+  id         String   @id @default(uuid())
+  ownerId    String
+  owner      User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name       String
+  city       String
+  district   String?
+  address    String?
+  isArchived Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  workers AttendanceWorker[]
+
+  @@index([ownerId, isArchived])
+  @@map("construction_sites")
+}
+
+/// Bir şantiyede puantajı tutulan tek bir kayıt satırı — kişi (örn. "Ahmet Yılmaz")
+/// VEYA bir ekip/kalem (örn. "3 Kişilik Boya Ekibi") olabilir, ikisi de aynı
+/// serbest metin fullName alanına girilir.
+model AttendanceWorker {
+  id            String           @id @default(uuid())
+  siteId        String
+  site          ConstructionSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  fullName      String
+  tradeCategory String?
+  /// Günlük ücret (TL) — opsiyonel; boşsa hak ediş hesaplanmaz, sadece gün sayısı gösterilir.
+  dailyWage     Int?
+  isArchived    Boolean          @default(false)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  entries  AttendanceEntry[]
+  advances AttendanceAdvance[]
+
+  @@index([siteId, isArchived])
+  @@map("attendance_workers")
+}
+
+/// Bir çalışan/ekip için tek bir güne ait puantaj işareti — her tarih için en
+/// fazla bir kayıt olabilir (takvimde bir güne tekrar dokunmak var olanı günceller).
+model AttendanceEntry {
+  id        String           @id @default(uuid())
+  workerId  String
+  worker    AttendanceWorker @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  date      DateTime
+  status    AttendanceStatus
+  note      String?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@unique([workerId, date])
+  @@index([workerId, date])
+  @@map("attendance_entries")
+}
+
+/// Bir çalışana/ekibe verilen avans — hak ediş hesabında toplam ücretten düşülür.
+model AttendanceAdvance {
+  id        String           @id @default(uuid())
+  workerId  String
+  worker    AttendanceWorker @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  amount    Int
+  date      DateTime
+  note      String?
+  createdAt DateTime         @default(now())
+
+  @@index([workerId, date])
+  @@map("attendance_advances")
 }
