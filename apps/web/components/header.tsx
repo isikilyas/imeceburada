@@ -70,8 +70,12 @@ export function Header() {
     </>
   );
 
+  // Panelim (dashboard) en çok kullanılan ekran — başvurular/ilanlar gibi
+  // asıl iş akışı orada yaşıyor — bu yüzden listenin başında, profil/üyelik/
+  // mesaj gibi daha az sık kullanılan öğelerden önce gösteriliyor.
   const accountLinks: { href: string; label: string }[] = user
     ? [
+        ...(dashboardHref ? [{ href: dashboardHref, label: t("nav.dashboard") }] : []),
         { href: "/account", label: t("nav.accountPanel") },
         ...(user.role === "COMPANY" || user.role === "SUPPLIER" || user.role === "SUBCONTRACTOR"
           ? [{ href: "/membership", label: t("nav.membership") }]
@@ -79,7 +83,6 @@ export function Header() {
         ...(user.role === "CANDIDATE" || user.role === "COMPANY" || user.role === "SUBCONTRACTOR"
           ? [{ href: "/messages", label: t("nav.messages") }]
           : []),
-        ...(dashboardHref ? [{ href: dashboardHref, label: t("nav.dashboard") }] : []),
         { href: "/favorites", label: t("nav.favorites") },
       ]
     : [];
