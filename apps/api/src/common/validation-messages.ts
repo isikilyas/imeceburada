@@ -1,0 +1,221 @@
+// class-validator'ın öntanımlı İngilizce mesajlarını Türkçeye çevirir.
+// main.ts'teki global ValidationPipe'ın exceptionFactory'si tarafından kullanılır
+// — amaç, API'nin HİÇBİR endpoint'inden kullanıcıya ham İngilizce metin dönmemesi.
+
+const FIELD_LABELS_TR: Record<string, string> = {
+  accountCategory: "Hesap kategorisi",
+  accountType: "Hesap türü",
+  address: "Adres",
+  amount: "Tutar",
+  authorizedPersonName: "Yetkili kişi adı",
+  availabilityStatus: "Müsaitlik durumu",
+  availableFrom: "Müsait olduğu tarih",
+  basementFloorCount: "Bodrum kat sayısı",
+  billingAddress: "Fatura adresi",
+  billingCity: "Fatura şehri",
+  billingContactName: "Fatura iletişim adı",
+  billingZipCode: "Fatura posta kodu",
+  bio: "Hakkında",
+  blockCount: "Blok sayısı",
+  body: "İçerik",
+  capacity: "Kapasite",
+  city: "Şehir",
+  code: "Kod",
+  comment: "Yorum",
+  commercialArea: "Ticari alan",
+  commercialType: "Ticari tür",
+  commonArea: "Ortak alan",
+  companyEmail: "Firma e-postası",
+  companyName: "Firma adı",
+  constructionScope: "İnşaat kapsamı",
+  currentPassword: "Mevcut şifre",
+  dailyRate: "Günlük ücret",
+  date: "Tarih",
+  description: "Açıklama",
+  district: "İlçe",
+  email: "E-posta",
+  employmentType: "Çalışma türü",
+  equipmentType: "Ekipman türü",
+  expectedSalaryMax: "Beklenen maaş (üst sınır)",
+  expectedSalaryMin: "Beklenen maaş (alt sınır)",
+  expectedSalaryPeriod: "Beklenen maaş periyodu",
+  expectedWage: "Beklenen ücret",
+  experienceLevel: "Deneyim seviyesi",
+  experienceYears: "Deneyim yılı",
+  footprintArea: "Taban alanı",
+  fullName: "Ad soyad",
+  hasActivityCertificate: "Faaliyet belgesi",
+  hasMasterCraftsmanCert: "Usta öğreticilik belgesi",
+  hasOshCert: "İSG belgesi",
+  hasProfessionalQualificationCert: "Mesleki yeterlilik belgesi",
+  hourlyRate: "Saatlik ücret",
+  hours: "Saat",
+  identifier: "Tanımlayıcı",
+  identityNumber: "Kimlik numarası",
+  isArchived: "Arşiv durumu",
+  isDefault: "Varsayılan durumu",
+  isPublic: "Herkese açıklık durumu",
+  isUrgent: "Acil durumu",
+  jobId: "İlan numarası",
+  label: "Etiket",
+  landArea: "Arsa alanı",
+  latitude: "Enlem",
+  line: "Kalem",
+  listingId: "İlan numarası",
+  listingType: "İlan türü",
+  longitude: "Boylam",
+  machineSpecialties: "Makine uzmanlıkları",
+  machineSpecialty: "Makine uzmanlığı",
+  materialCategory: "Malzeme kategorisi",
+  materialType: "Malzeme türü",
+  maxSalaryOffer: "Azami maaş teklifi",
+  message: "Mesaj",
+  months: "Ay sayısı",
+  name: "Ad",
+  neededBy: "İhtiyaç tarihi",
+  neededCount: "İhtiyaç sayısı",
+  newEmail: "Yeni e-posta",
+  newPassword: "Yeni şifre",
+  note: "Not",
+  notifyByEmail: "E-posta ile bildirim",
+  offeredWage: "Teklif edilen ücret",
+  page: "Sayfa",
+  pageSize: "Sayfa boyutu",
+  password: "Şifre",
+  payUnit: "Ücret birimi",
+  period: "Periyot",
+  phone: "Telefon",
+  phoneVisible: "Telefon görünürlüğü",
+  photoVisible: "Fotoğraf görünürlüğü",
+  plan: "Plan",
+  poolArea: "Havuz alanı",
+  price: "Fiyat",
+  primaryTradeCategory: "Ana meslek",
+  projectType: "Proje türü",
+  q: "Arama",
+  rating: "Puan",
+  refreshToken: "Yenileme jetonu",
+  requestType: "Talep türü",
+  residentialArea: "Konut alanı",
+  retainingWallArea: "İstinat duvarı alanı",
+  salaryMax: "Maaş (üst sınır)",
+  salaryMin: "Maaş (alt sınır)",
+  salePrice: "Satış fiyatı",
+  sector: "Sektör",
+  serviceRadiusKm: "Hizmet yarıçapı (km)",
+  skill: "Yetenek",
+  skills: "Yetenekler",
+  status: "Durum",
+  subjectType: "Konu türü",
+  submissionType: "Gönderim türü",
+  supplyCategories: "Tedarik kategorileri",
+  taxNumber: "Vergi numarası",
+  taxOffice: "Vergi dairesi",
+  teamSize: "Ekip büyüklüğü",
+  title: "Başlık",
+  token: "Jeton",
+  tradeCategories: "Meslek kategorileri",
+  tradeCategory: "Meslek kategorisi",
+  type: "Tür",
+  username: "Kullanıcı adı",
+  wageRate: "Ücret",
+  website: "Web sitesi",
+  workPreferences: "Çalışma tercihleri",
+};
+
+function fieldLabel(property: string): string {
+  return FIELD_LABELS_TR[property] ?? property;
+}
+
+const RULES: Array<{ pattern: RegExp; translate: (m: RegExpMatchArray) => string }> = [
+  {
+    pattern: /^(\w+) must be longer than or equal to (\d+) characters$/,
+    translate: (m) => `${fieldLabel(m[1])} en az ${m[2]} karakter olmalı.`,
+  },
+  {
+    pattern: /^(\w+) must be shorter than or equal to (\d+) characters$/,
+    translate: (m) => `${fieldLabel(m[1])} en fazla ${m[2]} karakter olabilir.`,
+  },
+  {
+    pattern: /^(\w+) should not be empty$/,
+    translate: (m) => `${fieldLabel(m[1])} boş bırakılamaz.`,
+  },
+  {
+    pattern: /^(\w+) must be a string$/,
+    translate: (m) => `${fieldLabel(m[1])} metin olmalı.`,
+  },
+  {
+    pattern: /^(\w+) must be an email$/,
+    translate: (m) => `${fieldLabel(m[1])} geçerli bir e-posta adresi olmalı.`,
+  },
+  {
+    pattern: /^(\w+) must be an integer number$/,
+    translate: (m) => `${fieldLabel(m[1])} tam sayı olmalı.`,
+  },
+  {
+    pattern: /^(\w+) must be a number conforming to the specified constraints$/,
+    translate: (m) => `${fieldLabel(m[1])} sayı olmalı.`,
+  },
+  {
+    pattern: /^(\w+) must not be less than (-?\d+(\.\d+)?)$/,
+    translate: (m) => `${fieldLabel(m[1])} ${m[2]}'den küçük olamaz.`,
+  },
+  {
+    pattern: /^(\w+) must not be greater than (-?\d+(\.\d+)?)$/,
+    translate: (m) => `${fieldLabel(m[1])} ${m[2]}'den büyük olamaz.`,
+  },
+  {
+    pattern: /^(\w+) must be a boolean value$/,
+    translate: (m) => `${fieldLabel(m[1])} evet/hayır değeri olmalı.`,
+  },
+  {
+    pattern: /^(\w+) must be one of the following values: (.+)$/,
+    translate: (m) => `${fieldLabel(m[1])} şu değerlerden biri olmalı: ${m[2]}`,
+  },
+  {
+    pattern: /^(\w+) must be a valid enum value$/,
+    translate: (m) => `${fieldLabel(m[1])} geçersiz bir değer içeriyor.`,
+  },
+  {
+    pattern: /^(\w+) must be a valid ISO 8601 date string$/,
+    translate: (m) => `${fieldLabel(m[1])} geçerli bir tarih olmalı.`,
+  },
+  {
+    pattern: /^(\w+) must be a UUID$/,
+    translate: (m) => `${fieldLabel(m[1])} geçersiz bir kimlik içeriyor.`,
+  },
+  {
+    pattern: /^(\w+) must be an array$/,
+    translate: (m) => `${fieldLabel(m[1])} bir liste olmalı.`,
+  },
+  {
+    pattern: /^(\w+) must be a positive number$/,
+    translate: (m) => `${fieldLabel(m[1])} pozitif bir sayı olmalı.`,
+  },
+  {
+    pattern: /^(\w+) must be a URL address$/,
+    translate: (m) => `${fieldLabel(m[1])} geçerli bir web adresi olmalı.`,
+  },
+  {
+    pattern: /^(\w+) must be a valid phone number$/,
+    translate: (m) => `${fieldLabel(m[1])} geçerli bir telefon numarası olmalı.`,
+  },
+  {
+    pattern: /^property (\w+) should not exist$/,
+    translate: (m) => `Beklenmeyen alan gönderildi: ${fieldLabel(m[1])}.`,
+  },
+  {
+    pattern: /^each value in (\w+) must be a string$/,
+    translate: (m) => `${fieldLabel(m[1])} listesindeki her değer metin olmalı.`,
+  },
+];
+
+export function translateValidationMessage(message: string): string {
+  for (const rule of RULES) {
+    const match = message.match(rule.pattern);
+    if (match) {
+      return rule.translate(match);
+    }
+  }
+  return "Girdiğiniz bilgiler geçersiz. Lütfen alanları kontrol edin.";
+}
