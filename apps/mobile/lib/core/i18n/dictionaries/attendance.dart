@@ -1,6 +1,8 @@
 const Map<String, Map<String, String>> attendanceDict = {
   'tr': {
     'attendance.sitesScreenTitle': 'Puantaj Defteri',
+    'attendance.homeHighlightSubtitle': 'Şantiye, puantaj, avans ve hak ediş — tek dokunuşla',
+    'attendance.homeHighlightBadge': 'Yeni',
     'attendance.newSiteCta': 'Yeni Şantiye',
     'attendance.siteNameLabel': 'Şantiye Adı',
     'attendance.addressLabel': 'Adres (opsiyonel)',
@@ -51,6 +53,8 @@ const Map<String, Map<String, String>> attendanceDict = {
   },
   'en': {
     'attendance.sitesScreenTitle': 'Attendance Ledger',
+    'attendance.homeHighlightSubtitle': 'Sites, attendance, advances & pay-due — one tap away',
+    'attendance.homeHighlightBadge': 'New',
     'attendance.newSiteCta': 'New Site',
     'attendance.siteNameLabel': 'Site Name',
     'attendance.addressLabel': 'Address (optional)',
@@ -101,6 +105,8 @@ const Map<String, Map<String, String>> attendanceDict = {
   },
   'de': {
     'attendance.sitesScreenTitle': 'Anwesenheitsbuch',
+    'attendance.homeHighlightSubtitle': 'Baustellen, Anwesenheit, Vorschüsse & Lohn — ein Klick entfernt',
+    'attendance.homeHighlightBadge': 'Neu',
     'attendance.newSiteCta': 'Neue Baustelle',
     'attendance.siteNameLabel': 'Name der Baustelle',
     'attendance.addressLabel': 'Adresse (optional)',
@@ -151,6 +157,8 @@ const Map<String, Map<String, String>> attendanceDict = {
   },
   'ru': {
     'attendance.sitesScreenTitle': 'Табель',
+    'attendance.homeHighlightSubtitle': 'Объекты, табель, авансы и расчёт — в один клик',
+    'attendance.homeHighlightBadge': 'Новое',
     'attendance.newSiteCta': 'Новый объект',
     'attendance.siteNameLabel': 'Название объекта',
     'attendance.addressLabel': 'Адрес (опционально)',
@@ -201,6 +209,8 @@ const Map<String, Map<String, String>> attendanceDict = {
   },
   'ar': {
     'attendance.sitesScreenTitle': 'سجل الحضور',
+    'attendance.homeHighlightSubtitle': 'المواقع والحضور والسلف والمستحقات — بلمسة واحدة',
+    'attendance.homeHighlightBadge': 'جديد',
     'attendance.newSiteCta': 'موقع جديد',
     'attendance.siteNameLabel': 'اسم الموقع',
     'attendance.addressLabel': 'العنوان (اختياري)',
@@ -251,6 +261,8 @@ const Map<String, Map<String, String>> attendanceDict = {
   },
   'es': {
     'attendance.sitesScreenTitle': 'Libro de Asistencia',
+    'attendance.homeHighlightSubtitle': 'Obras, asistencia, anticipos y saldo — a un toque',
+    'attendance.homeHighlightBadge': 'Nuevo',
     'attendance.newSiteCta': 'Nueva Obra',
     'attendance.siteNameLabel': 'Nombre de la Obra',
     'attendance.addressLabel': 'Dirección (opcional)',
@@ -301,6 +313,8 @@ const Map<String, Map<String, String>> attendanceDict = {
   },
   'fr': {
     'attendance.sitesScreenTitle': 'Registre de Pointage',
+    'attendance.homeHighlightSubtitle': 'Chantiers, pointage, avances et solde — en un clic',
+    'attendance.homeHighlightBadge': 'Nouveau',
     'attendance.newSiteCta': 'Nouveau Chantier',
     'attendance.siteNameLabel': 'Nom du Chantier',
     'attendance.addressLabel': 'Adresse (facultatif)',

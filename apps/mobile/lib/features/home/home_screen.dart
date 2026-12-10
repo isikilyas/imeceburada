@@ -51,6 +51,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.watch<LocaleStore>().t;
     final authUser = context.watch<AuthStore>().user;
+    final showAttendanceHighlight = authUser?.role == 'COMPANY' || authUser?.role == 'SUBCONTRACTOR';
 
     // Bu beş hedef (iş ilanları/eleman/taşeron/ekipman/malzeme) aşağıdaki
     // arama çubuğunda zaten var — kart grid'inde tekrar etmesin diye burada
@@ -208,6 +209,18 @@ class HomeScreen extends StatelessWidget {
                       onTap: () => _showQuickSearchSheet(context, t, searchOptions),
                     ),
                   ),
+                  if (showAttendanceHighlight) ...[
+                    const SizedBox(height: 14),
+                    FadeInUp(
+                      delay: const Duration(milliseconds: 110),
+                      child: _AttendanceHighlightCard(
+                        title: t('nav.attendance'),
+                        subtitle: t('attendance.homeHighlightSubtitle'),
+                        badge: t('attendance.homeHighlightBadge'),
+                        onTap: () => onNavigateTab(5),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 14),
                   GridView.count(
                     crossAxisCount: 2,
@@ -294,6 +307,99 @@ void _showQuickSearchSheet(
       ),
     ),
   );
+}
+
+/// Puantaj özelliğinin ana ekranda ilk bakışta fark edilmesi için bilerek
+/// diğer kartlardan ayrı (yeşil vurgu + "Yeni" rozeti) tasarlanmış, tam
+/// genişlikte bir öne çıkan kart — grid'deki gri kartların arasında kaybolmasın.
+class _AttendanceHighlightCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final String badge;
+  final VoidCallback onTap;
+
+  const _AttendanceHighlightCard({
+    required this.title,
+    required this.subtitle,
+    required this.badge,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            color: AppColors.green400.withValues(alpha: 0.12),
+            border: Border.all(color: AppColors.green400.withValues(alpha: 0.55), width: 1.5),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.green400.withValues(alpha: 0.22),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.fact_check_outlined, color: AppColors.green400, size: 24),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            color: AppColors.green400,
+                            fontSize: 16.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: AppColors.green400,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            badge.toUpperCase(),
+                            style: const TextStyle(
+                              color: AppColors.ink950,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(color: AppColors.silver400, fontSize: 12.5),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: AppColors.green400),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _QuickSearchBar extends StatelessWidget {
