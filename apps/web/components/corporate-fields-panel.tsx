@@ -22,6 +22,10 @@ interface CorporateFieldsPanelProps {
   onCompanyEmailChange: (value: string) => void;
   hasActivityCertificate: boolean;
   onHasActivityCertificateChange: (value: boolean) => void;
+  /** Bireysel İş Veren (tüzel kişiliği olmayan ev/mülk sahibi) hesaplar için
+   * vergi dairesi/vergi no/MERSIS/faaliyet belgesi gibi kurumsal alanlar
+   * anlamsız — bu durumda gizlenir. */
+  hideTaxFields?: boolean;
 }
 
 /**
@@ -49,6 +53,7 @@ export function CorporateFieldsPanel({
   onCompanyEmailChange,
   hasActivityCertificate,
   onHasActivityCertificateChange,
+  hideTaxFields = false,
 }: CorporateFieldsPanelProps) {
   const { t } = useLocale();
   return (
@@ -69,15 +74,23 @@ export function CorporateFieldsPanel({
           className={inputClass}
         />
       </Field>
-      <Field label={t("accountPanel.corporate.taxOfficeLabel")}>
-        <input value={taxOffice} onChange={(e) => onTaxOfficeChange(e.target.value)} className={inputClass} />
-      </Field>
-      <Field label={t("accountPanel.corporate.taxNumberLabel")}>
-        <input value={taxNumber} onChange={(e) => onTaxNumberChange(e.target.value)} className={inputClass} />
-      </Field>
-      <Field label={t("accountPanel.corporate.mersisLabel")}>
-        <input value={mersisNumber} onChange={(e) => onMersisNumberChange(e.target.value)} className={inputClass} />
-      </Field>
+      {!hideTaxFields && (
+        <>
+          <Field label={t("accountPanel.corporate.taxOfficeLabel")}>
+            <input value={taxOffice} onChange={(e) => onTaxOfficeChange(e.target.value)} className={inputClass} />
+          </Field>
+          <Field label={t("accountPanel.corporate.taxNumberLabel")}>
+            <input value={taxNumber} onChange={(e) => onTaxNumberChange(e.target.value)} className={inputClass} />
+          </Field>
+          <Field label={t("accountPanel.corporate.mersisLabel")}>
+            <input
+              value={mersisNumber}
+              onChange={(e) => onMersisNumberChange(e.target.value)}
+              className={inputClass}
+            />
+          </Field>
+        </>
+      )}
       <Field label={t("accountPanel.corporate.websiteLabel")}>
         <input value={website} onChange={(e) => onWebsiteChange(e.target.value)} className={inputClass} />
       </Field>
@@ -89,14 +102,16 @@ export function CorporateFieldsPanel({
           className={inputClass}
         />
       </Field>
-      <label className="flex items-center gap-2 text-sm text-silver-400">
-        <input
-          type="checkbox"
-          checked={hasActivityCertificate}
-          onChange={(e) => onHasActivityCertificateChange(e.target.checked)}
-        />
-        {t("accountPanel.certs.activityCertificate")}
-      </label>
+      {!hideTaxFields && (
+        <label className="flex items-center gap-2 text-sm text-silver-400">
+          <input
+            type="checkbox"
+            checked={hasActivityCertificate}
+            onChange={(e) => onHasActivityCertificateChange(e.target.checked)}
+          />
+          {t("accountPanel.certs.activityCertificate")}
+        </label>
+      )}
     </>
   );
 }

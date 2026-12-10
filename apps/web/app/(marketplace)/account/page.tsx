@@ -642,6 +642,7 @@ function CompanyAccountPanel() {
               onCompanyEmailChange={setCompanyEmail}
               hasActivityCertificate={hasActivityCertificate}
               onHasActivityCertificateChange={setHasActivityCertificate}
+              hideTaxFields={accountType === "INDIVIDUAL"}
             />
           )}
 
