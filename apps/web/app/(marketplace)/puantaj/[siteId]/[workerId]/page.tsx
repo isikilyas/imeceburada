@@ -56,8 +56,10 @@ export default function WorkerAttendancePage() {
   const [advanceDate, setAdvanceDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [advanceNote, setAdvanceNote] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editingDay, setEditingDay] = useState<number | null>(null);
+  const [hoursInput, setHoursInput] = useState("");
 
-  const guard = useRoleGuard(["COMPANY", "SUBCONTRACTOR"], t("attendance.roleGuard"));
+  const guard = useRoleGuard(["COMPANY", "SUBCONTRACTOR", "CANDIDATE"], t("attendance.roleGuard"));
   if (guard) return guard;
 
   async function handleDayClick(day: number, currentStatus: AttendanceStatus | null) {
@@ -72,6 +74,30 @@ export default function WorkerAttendancePage() {
         body: JSON.stringify({ status: next }),
       });
     }
+    queryClient.invalidateQueries({ queryKey });
+  }
+
+  function handleHourDayClick(day: number, currentHours: number | null) {
+    setEditingDay((d) => (d === day ? null : day));
+    setHoursInput(currentHours != null ? String(currentHours) : "");
+  }
+
+  async function handleSaveHours() {
+    if (editingDay == null) return;
+    const date = dayDateStr(month, editingDay);
+    await authFetch(`/attendance/workers/${workerId}/entries/${date}`, {
+      method: "PUT",
+      body: JSON.stringify({ hours: Number(hoursInput) }),
+    });
+    setEditingDay(null);
+    queryClient.invalidateQueries({ queryKey });
+  }
+
+  async function handleClearHourDay() {
+    if (editingDay == null) return;
+    const date = dayDateStr(month, editingDay);
+    await authFetch(`/attendance/workers/${workerId}/entries/${date}`, { method: "DELETE" });
+    setEditingDay(null);
     queryClient.invalidateQueries({ queryKey });
   }
 
@@ -100,6 +126,7 @@ export default function WorkerAttendancePage() {
 
   function handleExportCsv() {
     if (!worker) return;
+    const isHourly = worker.payUnit === "HOURLY";
     const statusLabel = (s: AttendanceStatus) =>
       s === "PRESENT"
         ? t("attendance.calendarLegendPresent")
@@ -107,9 +134,10 @@ export default function WorkerAttendancePage() {
           ? t("attendance.calendarLegendHalf")
           : t("attendance.calendarLegendAbsent");
     const lines: string[] = [];
-    lines.push(["Tarih", "Durum", "Not"].map(toCsvField).join(","));
+    lines.push(["Tarih", isHourly ? "Saat" : "Durum", "Not"].map(toCsvField).join(","));
     worker.entries.forEach((e) => {
-      lines.push([e.date.slice(0, 10), statusLabel(e.status), e.note ?? ""].map(toCsvField).join(","));
+      const value = isHourly ? e.hours ?? "" : e.status ? statusLabel(e.status) : "";
+      lines.push([e.date.slice(0, 10), value, e.note ?? ""].map(toCsvField).join(","));
     });
     lines.push("");
     lines.push(["Avans Tarihi", "Tutar", "Not"].map(toCsvField).join(","));
@@ -118,9 +146,13 @@ export default function WorkerAttendancePage() {
     });
     lines.push("");
     lines.push(["Özet", ""].map(toCsvField).join(","));
-    lines.push([t("attendance.presentDaysLabel"), worker.summary.presentDays].map(toCsvField).join(","));
-    lines.push([t("attendance.halfDaysLabel"), worker.summary.halfDays].map(toCsvField).join(","));
-    lines.push([t("attendance.absentDaysLabel"), worker.summary.absentDays].map(toCsvField).join(","));
+    if (isHourly) {
+      lines.push([t("attendance.totalHoursLabel"), worker.summary.totalHours].map(toCsvField).join(","));
+    } else {
+      lines.push([t("attendance.presentDaysLabel"), worker.summary.presentDays].map(toCsvField).join(","));
+      lines.push([t("attendance.halfDaysLabel"), worker.summary.halfDays].map(toCsvField).join(","));
+      lines.push([t("attendance.absentDaysLabel"), worker.summary.absentDays].map(toCsvField).join(","));
+    }
     lines.push([t("attendance.grossEntitlementLabel"), worker.summary.grossEntitlement ?? ""].map(toCsvField).join(","));
     lines.push([t("attendance.totalAdvancesLabel"), worker.summary.totalAdvances].map(toCsvField).join(","));
     lines.push([t("attendance.netEntitlementFinalLabel"), worker.summary.netEntitlement ?? ""].map(toCsvField).join(","));
@@ -136,7 +168,9 @@ export default function WorkerAttendancePage() {
 
   if (isLoading || !worker) return <ListSkeleton />;
 
+  const isHourly = worker.payUnit === "HOURLY";
   const entryMap = new Map(worker.entries.map((e) => [e.date.slice(0, 10), e.status]));
+  const hoursMap = new Map(worker.entries.map((e) => [e.date.slice(0, 10), e.hours ?? null]));
   const { firstDow, daysInMonth } = buildCalendar(month);
   const cells: (number | null)[] = [...Array(firstDow).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
 
@@ -156,16 +190,39 @@ export default function WorkerAttendancePage() {
 
       <div className="rounded-lg border border-ink-800 bg-ink-900 p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-silver-500">{t("attendance.calendarHint")}</p>
-          <div className="flex gap-3 text-xs text-silver-500">
-            <span className="flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full bg-green-400" />{t("attendance.calendarLegendPresent")}</span>
-            <span className="flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full bg-gold-400" />{t("attendance.calendarLegendHalf")}</span>
-            <span className="flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full bg-red-400" />{t("attendance.calendarLegendAbsent")}</span>
-          </div>
+          <p className="text-sm text-silver-500">{isHourly ? t("attendance.enterHoursLabel") : t("attendance.calendarHint")}</p>
+          {!isHourly && (
+            <div className="flex gap-3 text-xs text-silver-500">
+              <span className="flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full bg-green-400" />{t("attendance.calendarLegendPresent")}</span>
+              <span className="flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full bg-gold-400" />{t("attendance.calendarLegendHalf")}</span>
+              <span className="flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full bg-red-400" />{t("attendance.calendarLegendAbsent")}</span>
+            </div>
+          )}
         </div>
         <div className="grid grid-cols-7 gap-1.5">
           {cells.map((day, i) => {
             if (day === null) return <div key={`empty-${i}`} />;
+            if (isHourly) {
+              const hours = hoursMap.get(dayDateStr(month, day)) ?? null;
+              const isEditing = editingDay === day;
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  onClick={() => handleHourDayClick(day, hours)}
+                  className={`aspect-square rounded-md border text-xs font-semibold transition ${
+                    isEditing
+                      ? "border-gold-500 bg-gold-500/20 text-gold-300"
+                      : hours
+                        ? "border-green-500 bg-green-500/15 text-green-400"
+                        : "border-ink-700 bg-ink-800 text-silver-400 hover:border-gold-500/50"
+                  }`}
+                >
+                  <span className="block">{day}</span>
+                  {hours ? <span className="block text-[10px]">{hours}{t("attendance.hoursUnitSuffix")}</span> : null}
+                </button>
+              );
+            }
             const status = entryMap.get(dayDateStr(month, day)) ?? null;
             return (
               <button
@@ -181,14 +238,42 @@ export default function WorkerAttendancePage() {
             );
           })}
         </div>
+        {isHourly && editingDay != null && (
+          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-gold-500/30 bg-gold-500/10 p-3">
+            <span className="text-sm text-gold-200">
+              {editingDay}. {t("attendance.enterHoursLabel")}
+            </span>
+            <input
+              type="number"
+              min={0}
+              max={24}
+              step={0.5}
+              value={hoursInput}
+              onChange={(e) => setHoursInput(e.target.value)}
+              className="w-24 rounded-md border border-ink-700 bg-ink-800 px-2 py-1 text-sm text-silver-200"
+            />
+            <button
+              type="button"
+              onClick={handleSaveHours}
+              className="rounded-md bg-gold-500 px-3 py-1.5 text-sm font-medium text-ink-950 hover:bg-gold-400"
+            >
+              {t("attendance.saveButton")}
+            </button>
+            <button type="button" onClick={handleClearHourDay} className="text-sm text-silver-500 hover:text-red-400">
+              {t("attendance.clearDayButton")}
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="rounded-lg border border-ink-800 bg-ink-900 p-4">
         <h2 className="mb-3 text-lg font-semibold text-silver-300">{t("attendance.summaryHeading")}</h2>
         <div className="grid grid-cols-3 gap-3 text-center">
           <div className="rounded-md bg-ink-800 p-3">
-            <p className="text-lg font-semibold text-silver-200">{worker.summary.effectiveDays}</p>
-            <p className="text-xs text-silver-500">{t("attendance.effectiveDaysLabel")}</p>
+            <p className="text-lg font-semibold text-silver-200">
+              {isHourly ? worker.summary.totalHours : worker.summary.effectiveDays}
+            </p>
+            <p className="text-xs text-silver-500">{isHourly ? t("attendance.totalHoursLabel") : t("attendance.effectiveDaysLabel")}</p>
           </div>
           <div className="rounded-md bg-ink-800 p-3">
             <p className="text-lg font-semibold text-silver-200">

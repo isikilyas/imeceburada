@@ -38,6 +38,7 @@ export function RoleQuickAccess() {
   if (user.role === "CANDIDATE") {
     links = [
       { href: "/jobs", icon: "work_outline", label: t("home.moduleJobsTitle") },
+      { href: "/puantaj", icon: "fact_check", label: t("nav.attendance") },
       { href: "/dashboard/candidate", icon: "assignment", label: t("nav.dashboard") },
       { href: "/site-radar", icon: "map", label: t("nav.siteRadar") },
       { href: "/wage-index", icon: "show_chart", label: t("nav.wageIndex") },

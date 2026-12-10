@@ -1,4 +1,7 @@
-import { IsInt, IsOptional, IsString, Min, MinLength } from "class-validator";
+import { IsIn, IsInt, IsOptional, IsString, Min, MinLength } from "class-validator";
+import { PayUnit } from "@imeceburada/shared";
+
+const PAY_UNIT_VALUES: PayUnit[] = ["DAILY", "HOURLY"];
 
 export class CreateWorkerDto {
   @IsString()
@@ -12,5 +15,9 @@ export class CreateWorkerDto {
   @IsOptional()
   @IsInt()
   @Min(0)
-  dailyWage?: number;
+  wageRate?: number;
+
+  @IsOptional()
+  @IsIn(PAY_UNIT_VALUES)
+  payUnit?: PayUnit;
 }

@@ -60,9 +60,10 @@ export function Header() {
   const mobileToggleRef = useRef<HTMLDivElement>(null);
   const mobileMenuRef = useCloseOnOutsideClick<HTMLElement>(menuOpen, () => setMenuOpen(false), mobileToggleRef);
 
-  // Puantaj Defteri sadece işçi/ekip çalıştıran rollerde (COMPANY/SUBCONTRACTOR)
-  // anlamlı — alt menüye gömülmeden, gezinmenin en başında gösterilir.
-  const showAttendance = user?.role === "COMPANY" || user?.role === "SUBCONTRACTOR";
+  // Puantaj Defteri hem ekip çalıştıran rollerde (COMPANY/SUBCONTRACTOR) hem de
+  // kendi çalıştığı günleri/saatleri tutmak isteyen bireysel kullanıcılarda
+  // (CANDIDATE) anlamlı — alt menüye gömülmeden, gezinmenin en başında gösterilir.
+  const showAttendance = user?.role === "COMPANY" || user?.role === "SUBCONTRACTOR" || user?.role === "CANDIDATE";
 
   const primaryLinks = (
     <>

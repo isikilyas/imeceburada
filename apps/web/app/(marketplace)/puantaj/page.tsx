@@ -53,7 +53,7 @@ export default function AttendanceSitesPage() {
     }
   }
 
-  const guard = useRoleGuard(["COMPANY", "SUBCONTRACTOR"], t("attendance.roleGuard"));
+  const guard = useRoleGuard(["COMPANY", "SUBCONTRACTOR", "CANDIDATE"], t("attendance.roleGuard"));
   if (guard) return guard;
 
   return (

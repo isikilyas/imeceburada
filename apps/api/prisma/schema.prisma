@@ -151,10 +151,20 @@ enum MaterialListingStatus {
 }
 
 /// Puantaj Defteri'ndeki bir çalışan/ekip için tek bir günün işaretlenmiş durumu.
+/// Sadece PayUnit.DAILY olan kayıtlarda kullanılır (HOURLY'de AttendanceEntry.hours kullanılır).
 enum AttendanceStatus {
   PRESENT
   HALF_DAY
   ABSENT
+}
+
+/// Bir çalışan/ekip kaydının ücretlendirme birimi — günlük yevmiye mi, saatlik mi
+/// (iş makinesi operatörü gibi). Aynı şantiyedeki farklı kayıtlar farklı birimde
+/// olabilir; aynı kişi/ekip farklı işverenlerde (ayrı ConstructionSite kayıtlarında)
+/// farklı birimle de takip edilebilir.
+enum PayUnit {
+  DAILY
+  HOURLY
 }
 
 /// Akıllı doğrulama kapsamındaki, geçmişte kapalı liste olan alanlar — bkz. TaxonomyTerm.
@@ -884,10 +894,13 @@ model TaxonomyTerm {
   @@map("taxonomy_terms")
 }
 
-/// Puantaj Defteri — kullanıcının (COMPANY/SUBCONTRACTOR) kendi şantiyesi için
-/// tuttuğu puantaj/avans/hak ediş kaydı. Marketplace görünürlüğüyle ilgisi yok,
-/// resmi bordro/SGK beyanı değildir — sadece kullanıcının kendi beyanına göre
-/// tuttuğu kişisel/ticari referans defteri (bkz. ilgili API modülündeki özet hesabı).
+/// Puantaj Defteri — kullanıcının (COMPANY/SUBCONTRACTOR/CANDIDATE) kendi şantiyesi
+/// (ya da bireysel kullanıcı için: çalıştığı bir işveren/iş) için tuttuğu puantaj/
+/// avans/hak ediş kaydı. Marketplace görünürlüğüyle ilgisi yok, resmi bordro/SGK
+/// beyanı değildir — sadece kullanıcının kendi beyanına göre tuttuğu kişisel/ticari
+/// referans defteri (bkz. ilgili API modülündeki özet hesabı). Bir bireysel kullanıcı
+/// aynı anda birden fazla işveren için ayrı ayrı kayıt tutabilir (her biri ayrı bir
+/// ConstructionSite satırı), her birinde kendi adını tek "çalışan" olarak ekler.
 model ConstructionSite {
   id         String   @id @default(uuid())
   ownerId    String
@@ -915,8 +928,10 @@ model AttendanceWorker {
   site          ConstructionSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
   fullName      String
   tradeCategory String?
-  /// Günlük ücret (TL) — opsiyonel; boşsa hak ediş hesaplanmaz, sadece gün sayısı gösterilir.
-  dailyWage     Int?
+  /// Birime göre günlük ya da saatlik ücret (TL) — opsiyonel; boşsa hak ediş
+  /// hesaplanmaz, sadece gün/saat toplamı gösterilir.
+  wageRate      Int?
+  payUnit       PayUnit          @default(DAILY)
   isArchived    Boolean          @default(false)
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
@@ -930,15 +945,17 @@ model AttendanceWorker {
 
 /// Bir çalışan/ekip için tek bir güne ait puantaj işareti — her tarih için en
 /// fazla bir kayıt olabilir (takvimde bir güne tekrar dokunmak var olanı günceller).
+/// worker.payUnit == DAILY ise `status` kullanılır; HOURLY ise `hours` kullanılır.
 model AttendanceEntry {
-  id        String           @id @default(uuid())
+  id        String            @id @default(uuid())
   workerId  String
-  worker    AttendanceWorker @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  worker    AttendanceWorker  @relation(fields: [workerId], references: [id], onDelete: Cascade)
   date      DateTime
-  status    AttendanceStatus
+  status    AttendanceStatus?
+  hours     Float?
   note      String?
-  createdAt DateTime         @default(now())
-  updatedAt DateTime         @updatedAt
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
 
   @@unique([workerId, date])
   @@index([workerId, date])

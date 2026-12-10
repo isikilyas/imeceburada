@@ -4,7 +4,7 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ConstructionSiteDetailDto } from "@imeceburada/shared";
+import { ConstructionSiteDetailDto, PayUnit } from "@imeceburada/shared";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { ApiError } from "@/lib/api-client";
@@ -32,7 +32,8 @@ export default function SiteDetailPage() {
   const [showForm, setShowForm] = useState(false);
   const [fullName, setFullName] = useState("");
   const [tradeCategory, setTradeCategory] = useState("");
-  const [dailyWage, setDailyWage] = useState("");
+  const [payUnit, setPayUnit] = useState<PayUnit>("DAILY");
+  const [wageRate, setWageRate] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -46,13 +47,15 @@ export default function SiteDetailPage() {
         body: JSON.stringify({
           fullName,
           tradeCategory: tradeCategory || undefined,
-          dailyWage: dailyWage ? Number(dailyWage) : undefined,
+          payUnit,
+          wageRate: wageRate ? Number(wageRate) : undefined,
         }),
       });
       queryClient.invalidateQueries({ queryKey: ["attendance-site", siteId, month] });
       setFullName("");
       setTradeCategory("");
-      setDailyWage("");
+      setPayUnit("DAILY");
+      setWageRate("");
       setShowForm(false);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t("attendance.createFailed"));
@@ -74,7 +77,7 @@ export default function SiteDetailPage() {
     queryClient.invalidateQueries({ queryKey: ["attendance-site", siteId, month] });
   }
 
-  const guard = useRoleGuard(["COMPANY", "SUBCONTRACTOR"], t("attendance.roleGuard"));
+  const guard = useRoleGuard(["COMPANY", "SUBCONTRACTOR", "CANDIDATE"], t("attendance.roleGuard"));
   if (guard) return guard;
 
   const siteTotal = site?.workers.reduce((sum, w) => sum + (w.summary.netEntitlement ?? 0), 0) ?? 0;
@@ -144,9 +147,29 @@ export default function SiteDetailPage() {
                   className={inputClass}
                 />
               </Field>
-              <Field label={t("attendance.dailyWageLabel")}>
-                <CurrencyInput value={dailyWage} onChange={setDailyWage} />
-                <span className="text-xs text-silver-500">{t("attendance.dailyWageHint")}</span>
+              <Field label={t("attendance.payUnitLabel")}>
+                <div className="flex gap-2">
+                  {(["DAILY", "HOURLY"] as PayUnit[]).map((unit) => (
+                    <button
+                      key={unit}
+                      type="button"
+                      onClick={() => setPayUnit(unit)}
+                      className={`flex-1 rounded-md border px-3 py-2 text-sm font-medium transition ${
+                        payUnit === unit
+                          ? "border-gold-500 bg-gold-500/15 text-gold-400"
+                          : "border-ink-700 text-silver-400 hover:border-ink-600"
+                      }`}
+                    >
+                      {t(unit === "DAILY" ? "attendance.payUnitDaily" : "attendance.payUnitHourly")}
+                    </button>
+                  ))}
+                </div>
+              </Field>
+              <Field label={t(payUnit === "HOURLY" ? "attendance.hourlyWageLabel" : "attendance.dailyWageLabel")}>
+                <CurrencyInput value={wageRate} onChange={setWageRate} />
+                <span className="text-xs text-silver-500">
+                  {t(payUnit === "HOURLY" ? "attendance.hourlyWageHint" : "attendance.dailyWageHint")}
+                </span>
               </Field>
               <FormError error={error} />
               <div className="flex gap-3">
@@ -177,15 +200,23 @@ export default function SiteDetailPage() {
                   </div>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
-                  <span className="rounded-full bg-ink-800 px-2.5 py-1 text-silver-300">
-                    {t("attendance.presentDaysLabel")}: {worker.summary.presentDays}
-                  </span>
-                  <span className="rounded-full bg-ink-800 px-2.5 py-1 text-silver-300">
-                    {t("attendance.halfDaysLabel")}: {worker.summary.halfDays}
-                  </span>
-                  <span className="rounded-full bg-ink-800 px-2.5 py-1 text-silver-300">
-                    {t("attendance.absentDaysLabel")}: {worker.summary.absentDays}
-                  </span>
+                  {worker.payUnit === "HOURLY" ? (
+                    <span className="rounded-full bg-ink-800 px-2.5 py-1 text-silver-300">
+                      {t("attendance.totalHoursLabel")}: {worker.summary.totalHours}
+                    </span>
+                  ) : (
+                    <>
+                      <span className="rounded-full bg-ink-800 px-2.5 py-1 text-silver-300">
+                        {t("attendance.presentDaysLabel")}: {worker.summary.presentDays}
+                      </span>
+                      <span className="rounded-full bg-ink-800 px-2.5 py-1 text-silver-300">
+                        {t("attendance.halfDaysLabel")}: {worker.summary.halfDays}
+                      </span>
+                      <span className="rounded-full bg-ink-800 px-2.5 py-1 text-silver-300">
+                        {t("attendance.absentDaysLabel")}: {worker.summary.absentDays}
+                      </span>
+                    </>
+                  )}
                   <span className="ml-auto font-medium text-gold-400">
                     {worker.summary.netEntitlement != null
                       ? `${worker.summary.netEntitlement.toLocaleString("tr-TR")} ₺`
