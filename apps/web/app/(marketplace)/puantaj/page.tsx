@@ -36,6 +36,10 @@ export default function AttendanceSitesPage() {
   async function handleCreate(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    if (name.trim().length < 2) {
+      setError(t("attendance.nameTooShort"));
+      return;
+    }
     setIsSubmitting(true);
     try {
       await authFetch("/attendance/sites", {
