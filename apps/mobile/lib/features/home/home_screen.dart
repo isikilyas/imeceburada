@@ -119,25 +119,33 @@ class HomeScreen extends StatelessWidget {
             MaterialPageRoute(builder: (_) => const CandidateProfileScreen()),
           ),
         ),
-      _SearchOption(
-        icon: Icons.work_outline,
-        labelKey: authUser?.role == 'CANDIDATE' ? 'home.searchOptionJobs' : 'home.searchOptionJobsBrowse',
-        onTap: () => onNavigateTab(2),
-      ),
-      _SearchOption(
-        icon: Icons.engineering_outlined,
-        labelKey: 'home.searchOptionCandidates',
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const CandidateDirectoryScreen()),
+      // "İlanlara göz at" sadece iş arayan rollere (aday/taşeron) mantıklı —
+      // firma/tedarikçi hesapları ilan verir, başvurmaz. "Eleman/Taşeron
+      // Arıyorum" ise sadece firma hesapları için geçerli (bu iki dizin
+      // sayfası zaten başka rollere "sadece firma hesapları içindir" notu
+      // gösteriyor — bkz. candidate_directory_screen.dart/subcontractor_directory_screen.dart).
+      if (authUser?.role == 'CANDIDATE' || authUser?.role == 'SUBCONTRACTOR')
+        _SearchOption(
+          icon: Icons.work_outline,
+          labelKey: authUser?.role == 'CANDIDATE' ? 'home.searchOptionJobs' : 'home.searchOptionJobsBrowse',
+          onTap: () => onNavigateTab(2),
         ),
-      ),
-      _SearchOption(
-        icon: Icons.apartment_outlined,
-        labelKey: 'home.searchOptionSubcontractors',
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const SubcontractorDirectoryScreen()),
+      if (authUser?.role == 'COMPANY') ...[
+        _SearchOption(
+          icon: Icons.engineering_outlined,
+          labelKey: 'home.searchOptionCandidates',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const CandidateDirectoryScreen()),
+          ),
         ),
-      ),
+        _SearchOption(
+          icon: Icons.apartment_outlined,
+          labelKey: 'home.searchOptionSubcontractors',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const SubcontractorDirectoryScreen()),
+          ),
+        ),
+      ],
       _SearchOption(
         icon: Icons.construction_outlined,
         labelKey: 'home.searchOptionEquipment',
