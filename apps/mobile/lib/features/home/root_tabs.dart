@@ -21,6 +21,23 @@ class RootTabs extends StatefulWidget {
   State<RootTabs> createState() => _RootTabsState();
 }
 
+class _AttendanceTabIcon extends StatelessWidget {
+  final bool selected;
+  const _AttendanceTabIcon({required this.selected});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppColors.green400.withValues(alpha: selected ? 0.28 : 0.16),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: const Icon(Icons.fact_check_outlined, color: AppColors.green400, size: 22),
+    );
+  }
+}
+
 class _RootTabsState extends State<RootTabs> {
   int _index = 0;
 
@@ -58,8 +75,15 @@ class _RootTabsState extends State<RootTabs> {
           BottomNavigationBarItem(icon: const Icon(Icons.work_outline), label: t('nav.listings')),
           BottomNavigationBarItem(icon: const Icon(Icons.map_outlined), label: t('nav.radar')),
           BottomNavigationBarItem(icon: const Icon(Icons.person_outline), label: t('nav.profile')),
+          // Diğer sekmelerden bilerek ayrı: ikon rengi seçili/seçili-değil
+          // durumundan bağımsız hep yeşil — kullanıcı girişte ilk bakışta
+          // fark etsin diye (talep üzerine).
           if (showAttendance)
-            BottomNavigationBarItem(icon: const Icon(Icons.fact_check_outlined), label: t('nav.attendance')),
+            BottomNavigationBarItem(
+              icon: const _AttendanceTabIcon(selected: false),
+              activeIcon: const _AttendanceTabIcon(selected: true),
+              label: t('nav.attendance'),
+            ),
         ],
       ),
     );
