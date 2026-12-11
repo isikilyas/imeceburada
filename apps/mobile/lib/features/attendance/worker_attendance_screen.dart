@@ -8,20 +8,24 @@ import '../../theme/app_theme.dart';
 import '../../widgets/month_switcher.dart';
 import 'new_advance_screen.dart';
 
-const _statusCycle = [null, 'PRESENT', 'HALF_DAY', 'ABSENT'];
-
-Color _statusColor(String? status) {
-  switch (status) {
-    case 'PRESENT':
-      return AppColors.green400;
-    case 'HALF_DAY':
-      return AppColors.gold400;
-    case 'ABSENT':
-      return AppColors.red400;
-    default:
-      return AppColors.ink700;
-  }
+Color _dayCountColor(double? dayCount) {
+  if (dayCount == null) return AppColors.ink700;
+  if (dayCount == 0) return AppColors.red400;
+  if (dayCount == 0.5) return AppColors.gold400;
+  if (dayCount == 1) return AppColors.green400;
+  if (dayCount == 1.5) return AppColors.blue400;
+  return AppColors.purple400;
 }
+
+String _dayCountLegendKey(double value) {
+  if (value == 0) return 'attendance.calendarLegendAbsent';
+  if (value == 0.5) return 'attendance.calendarLegendHalf';
+  if (value == 1) return 'attendance.calendarLegendFull';
+  if (value == 1.5) return 'attendance.calendarLegendOneHalf';
+  return 'attendance.calendarLegendDouble';
+}
+
+String _formatDayCount(double value) => value == value.roundToDouble() ? '${value.toInt()}' : value.toString().replaceAll('.', ',');
 
 class WorkerAttendanceScreen extends StatefulWidget {
   final String workerId;
@@ -71,19 +75,7 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
     }
   }
 
-  Future<void> _onDayTap(String dateStr, String? currentStatus) async {
-    final currentIndex = _statusCycle.indexOf(currentStatus);
-    final next = _statusCycle[(currentIndex + 1) % _statusCycle.length];
-    final auth = context.read<AuthStore>();
-    if (next == null) {
-      await auth.authorizedDelete('/attendance/workers/${widget.workerId}/entries/$dateStr');
-    } else {
-      await auth.authorizedPut('/attendance/workers/${widget.workerId}/entries/$dateStr', body: {'status': next});
-    }
-    _load();
-  }
-
-  void _onHourDayTap(String dateStr, double? currentHours) {
+  void _onDayTap(String dateStr, double? currentHours) {
     setState(() {
       if (_editingDate == dateStr) {
         _editingDate = null;
@@ -92,6 +84,12 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
         _hoursController.text = currentHours != null ? '$currentHours' : '';
       }
     });
+  }
+
+  Future<void> _selectDayCount(String dateStr, double value) async {
+    await context.read<AuthStore>().authorizedPut('/attendance/workers/${widget.workerId}/entries/$dateStr', body: {'dayCount': value});
+    setState(() => _editingDate = null);
+    _load();
   }
 
   Future<void> _saveHours() async {
@@ -104,7 +102,7 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
     _load();
   }
 
-  Future<void> _clearHourDay() async {
+  Future<void> _clearDay() async {
     final date = _editingDate;
     if (date == null) return;
     await context.read<AuthStore>().authorizedDelete('/attendance/workers/${widget.workerId}/entries/$date');
@@ -173,7 +171,7 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
     final monthNum = int.parse(parts[1]);
     final firstDow = (DateTime(year, monthNum, 1).weekday + 6) % 7;
     final daysInMonth = DateTime(year, monthNum + 1, 0).day;
-    final entryMap = {for (final e in worker.entries) e.date.substring(0, 10): e.status};
+    final dayCountMap = {for (final e in worker.entries) e.date.substring(0, 10): e.dayCount};
     final hoursMap = {for (final e in worker.entries) e.date.substring(0, 10): e.hours};
 
     return Container(
@@ -195,13 +193,13 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
               final day = i - firstDow + 1;
               if (day < 1) return const SizedBox.shrink();
               final dateStr = '$year-${monthNum.toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}';
+              final isEditing = _editingDate == dateStr;
               if (isHourly) {
                 final hours = hoursMap[dateStr];
-                final isEditing = _editingDate == dateStr;
                 final color = isEditing ? AppColors.gold400 : (hours != null && hours > 0 ? AppColors.green400 : AppColors.ink700);
                 return InkWell(
                   borderRadius: BorderRadius.circular(8),
-                  onTap: () => _onHourDayTap(dateStr, hours),
+                  onTap: () => _onDayTap(dateStr, hours),
                   child: Container(
                     decoration: BoxDecoration(
                       color: color.withValues(alpha: 0.15),
@@ -220,18 +218,26 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
                   ),
                 );
               }
-              final status = entryMap[dateStr];
+              final dayCount = dayCountMap[dateStr];
+              final color = isEditing ? AppColors.gold400 : _dayCountColor(dayCount);
               return InkWell(
                 borderRadius: BorderRadius.circular(8),
-                onTap: () => _onDayTap(dateStr, status),
+                onTap: () => _onDayTap(dateStr, null),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: status != null ? _statusColor(status).withValues(alpha: 0.15) : AppColors.ink800,
-                    border: Border.all(color: _statusColor(status)),
+                    color: dayCount != null || isEditing ? color.withValues(alpha: 0.15) : AppColors.ink800,
+                    border: Border.all(color: color),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   alignment: Alignment.center,
-                  child: Text('$day', style: TextStyle(color: status != null ? _statusColor(status) : AppColors.silver400, fontWeight: FontWeight.w600, fontSize: 12.5)),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text('$day', style: TextStyle(color: dayCount != null || isEditing ? color : AppColors.silver400, fontWeight: FontWeight.w600, fontSize: 12.5)),
+                      if (dayCount != null)
+                        Text(_formatDayCount(dayCount), style: TextStyle(color: color, fontSize: 9)),
+                    ],
+                  ),
                 ),
               );
             },
@@ -256,7 +262,35 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
                   ),
                   const SizedBox(width: 8),
                   FilledButton(onPressed: _saveHours, child: Text(t('attendance.saveButton'))),
-                  TextButton(onPressed: _clearHourDay, child: Text(t('attendance.clearDayButton'))),
+                  TextButton(onPressed: _clearDay, child: Text(t('attendance.clearDayButton'))),
+                ],
+              ),
+            ),
+          ],
+          if (!isHourly && _editingDate != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.gold500.withValues(alpha: 0.1),
+                border: Border.all(color: AppColors.gold500.withValues(alpha: 0.4)),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  for (final value in attendanceDayCountOptions)
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: _dayCountColor(value),
+                        side: BorderSide(color: _dayCountColor(value)),
+                      ),
+                      onPressed: () => _selectDayCount(_editingDate!, value),
+                      child: Text(_formatDayCount(value)),
+                    ),
+                  TextButton(onPressed: _clearDay, child: Text(t('attendance.clearDayButton'))),
                 ],
               ),
             ),
@@ -266,9 +300,8 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
             Wrap(
               spacing: 12,
               children: [
-                _Legend(color: AppColors.green400, label: t('attendance.calendarLegendPresent')),
-                _Legend(color: AppColors.gold400, label: t('attendance.calendarLegendHalf')),
-                _Legend(color: AppColors.red400, label: t('attendance.calendarLegendAbsent')),
+                for (final value in attendanceDayCountOptions)
+                  _Legend(color: _dayCountColor(value), label: t(_dayCountLegendKey(value))),
               ],
             ),
           ],
