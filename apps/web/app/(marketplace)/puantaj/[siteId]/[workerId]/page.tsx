@@ -4,7 +4,7 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AttendanceStatus, AttendanceWorkerDetailDto } from "@imeceburada/shared";
+import { AttendanceDayCount, AttendanceWorkerDetailDto } from "@imeceburada/shared";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { Field, inputClass, CurrencyInput } from "@/components/form";
@@ -12,13 +12,39 @@ import { ListSkeleton } from "@/components/list-skeleton";
 import { MonthSwitcher, currentMonth } from "@/components/month-switcher";
 import { useRoleGuard } from "@/lib/use-role-guard";
 
-const STATUS_CYCLE: (AttendanceStatus | null)[] = [null, "PRESENT", "HALF_DAY", "ABSENT"];
+const DAY_COUNT_OPTIONS: AttendanceDayCount[] = [0, 0.5, 1, 1.5, 2];
 
-const STATUS_CLASSES: Record<string, string> = {
-  PRESENT: "border-green-500 bg-green-500/15 text-green-400",
-  HALF_DAY: "border-gold-500 bg-gold-500/15 text-gold-400",
-  ABSENT: "border-red-500 bg-red-500/15 text-red-400",
+const DAY_COUNT_CLASSES: Record<AttendanceDayCount, string> = {
+  0: "border-red-500 bg-red-500/15 text-red-400",
+  0.5: "border-gold-500 bg-gold-500/15 text-gold-400",
+  1: "border-green-500 bg-green-500/15 text-green-400",
+  1.5: "border-blue-500 bg-blue-500/15 text-blue-400",
+  2: "border-purple-500 bg-purple-500/15 text-purple-400",
 };
+
+const DAY_COUNT_DOT_CLASSES: Record<AttendanceDayCount, string> = {
+  0: "bg-red-400",
+  0.5: "bg-gold-400",
+  1: "bg-green-400",
+  1.5: "bg-blue-400",
+  2: "bg-purple-400",
+};
+
+function dayCountLabelKey(value: AttendanceDayCount): string {
+  return (
+    {
+      0: "attendance.calendarLegendAbsent",
+      0.5: "attendance.calendarLegendHalf",
+      1: "attendance.calendarLegendFull",
+      1.5: "attendance.calendarLegendOneHalf",
+      2: "attendance.calendarLegendDouble",
+    } as const
+  )[value];
+}
+
+function formatDayCount(value: number): string {
+  return value.toLocaleString("tr-TR");
+}
 
 function buildCalendar(month: string) {
   const [y, m] = month.split("-").map(Number);
@@ -62,24 +88,27 @@ export default function WorkerAttendancePage() {
   const guard = useRoleGuard(["COMPANY", "SUBCONTRACTOR", "CANDIDATE"], t("attendance.roleGuard"));
   if (guard) return guard;
 
-  async function handleDayClick(day: number, currentStatus: AttendanceStatus | null) {
+  function handleDayTap(day: number, currentHours: number | null) {
+    setEditingDay((d) => (d === day ? null : day));
+    setHoursInput(currentHours != null ? String(currentHours) : "");
+  }
+
+  async function handleSelectDayCount(day: number, value: AttendanceDayCount) {
     const date = dayDateStr(month, day);
-    const currentIndex = STATUS_CYCLE.indexOf(currentStatus);
-    const next = STATUS_CYCLE[(currentIndex + 1) % STATUS_CYCLE.length];
-    if (next === null) {
-      await authFetch(`/attendance/workers/${workerId}/entries/${date}`, { method: "DELETE" });
-    } else {
-      await authFetch(`/attendance/workers/${workerId}/entries/${date}`, {
-        method: "PUT",
-        body: JSON.stringify({ status: next }),
-      });
-    }
+    await authFetch(`/attendance/workers/${workerId}/entries/${date}`, {
+      method: "PUT",
+      body: JSON.stringify({ dayCount: value }),
+    });
+    setEditingDay(null);
     queryClient.invalidateQueries({ queryKey });
   }
 
-  function handleHourDayClick(day: number, currentHours: number | null) {
-    setEditingDay((d) => (d === day ? null : day));
-    setHoursInput(currentHours != null ? String(currentHours) : "");
+  async function handleClearDay() {
+    if (editingDay == null) return;
+    const date = dayDateStr(month, editingDay);
+    await authFetch(`/attendance/workers/${workerId}/entries/${date}`, { method: "DELETE" });
+    setEditingDay(null);
+    queryClient.invalidateQueries({ queryKey });
   }
 
   async function handleSaveHours() {
@@ -89,14 +118,6 @@ export default function WorkerAttendancePage() {
       method: "PUT",
       body: JSON.stringify({ hours: Number(hoursInput) }),
     });
-    setEditingDay(null);
-    queryClient.invalidateQueries({ queryKey });
-  }
-
-  async function handleClearHourDay() {
-    if (editingDay == null) return;
-    const date = dayDateStr(month, editingDay);
-    await authFetch(`/attendance/workers/${workerId}/entries/${date}`, { method: "DELETE" });
     setEditingDay(null);
     queryClient.invalidateQueries({ queryKey });
   }
@@ -127,16 +148,10 @@ export default function WorkerAttendancePage() {
   function handleExportCsv() {
     if (!worker) return;
     const isHourly = worker.payUnit === "HOURLY";
-    const statusLabel = (s: AttendanceStatus) =>
-      s === "PRESENT"
-        ? t("attendance.calendarLegendPresent")
-        : s === "HALF_DAY"
-          ? t("attendance.calendarLegendHalf")
-          : t("attendance.calendarLegendAbsent");
     const lines: string[] = [];
-    lines.push(["Tarih", isHourly ? "Saat" : "Durum", "Not"].map(toCsvField).join(","));
+    lines.push(["Tarih", isHourly ? "Saat" : "Yevmiye", "Not"].map(toCsvField).join(","));
     worker.entries.forEach((e) => {
-      const value = isHourly ? e.hours ?? "" : e.status ? statusLabel(e.status) : "";
+      const value = isHourly ? e.hours ?? "" : e.dayCount != null ? formatDayCount(e.dayCount) : "";
       lines.push([e.date.slice(0, 10), value, e.note ?? ""].map(toCsvField).join(","));
     });
     lines.push("");
@@ -149,8 +164,7 @@ export default function WorkerAttendancePage() {
     if (isHourly) {
       lines.push([t("attendance.totalHoursLabel"), worker.summary.totalHours].map(toCsvField).join(","));
     } else {
-      lines.push([t("attendance.presentDaysLabel"), worker.summary.presentDays].map(toCsvField).join(","));
-      lines.push([t("attendance.halfDaysLabel"), worker.summary.halfDays].map(toCsvField).join(","));
+      lines.push([t("attendance.workedDaysLabel"), worker.summary.workedDays].map(toCsvField).join(","));
       lines.push([t("attendance.absentDaysLabel"), worker.summary.absentDays].map(toCsvField).join(","));
     }
     lines.push([t("attendance.grossEntitlementLabel"), worker.summary.grossEntitlement ?? ""].map(toCsvField).join(","));
@@ -169,7 +183,7 @@ export default function WorkerAttendancePage() {
   if (isLoading || !worker) return <ListSkeleton />;
 
   const isHourly = worker.payUnit === "HOURLY";
-  const entryMap = new Map(worker.entries.map((e) => [e.date.slice(0, 10), e.status]));
+  const dayCountMap = new Map(worker.entries.map((e) => [e.date.slice(0, 10), e.dayCount ?? null]));
   const hoursMap = new Map(worker.entries.map((e) => [e.date.slice(0, 10), e.hours ?? null]));
   const { firstDow, daysInMonth } = buildCalendar(month);
   const cells: (number | null)[] = [...Array(firstDow).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
@@ -192,24 +206,27 @@ export default function WorkerAttendancePage() {
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-silver-500">{isHourly ? t("attendance.enterHoursLabel") : t("attendance.calendarHint")}</p>
           {!isHourly && (
-            <div className="flex gap-3 text-xs text-silver-500">
-              <span className="flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full bg-green-400" />{t("attendance.calendarLegendPresent")}</span>
-              <span className="flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full bg-gold-400" />{t("attendance.calendarLegendHalf")}</span>
-              <span className="flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full bg-red-400" />{t("attendance.calendarLegendAbsent")}</span>
+            <div className="flex flex-wrap gap-3 text-xs text-silver-500">
+              {DAY_COUNT_OPTIONS.map((value) => (
+                <span key={value} className="flex items-center gap-1">
+                  <i className={`inline-block h-2 w-2 rounded-full ${DAY_COUNT_DOT_CLASSES[value]}`} />
+                  {t(dayCountLabelKey(value))}
+                </span>
+              ))}
             </div>
           )}
         </div>
         <div className="grid grid-cols-7 gap-1.5">
           {cells.map((day, i) => {
             if (day === null) return <div key={`empty-${i}`} />;
+            const isEditing = editingDay === day;
             if (isHourly) {
               const hours = hoursMap.get(dayDateStr(month, day)) ?? null;
-              const isEditing = editingDay === day;
               return (
                 <button
                   key={day}
                   type="button"
-                  onClick={() => handleHourDayClick(day, hours)}
+                  onClick={() => handleDayTap(day, hours)}
                   className={`aspect-square rounded-md border text-xs font-semibold transition ${
                     isEditing
                       ? "border-gold-500 bg-gold-500/20 text-gold-300"
@@ -223,22 +240,27 @@ export default function WorkerAttendancePage() {
                 </button>
               );
             }
-            const status = entryMap.get(dayDateStr(month, day)) ?? null;
+            const dayCount = dayCountMap.get(dayDateStr(month, day)) ?? null;
             return (
               <button
                 key={day}
                 type="button"
-                onClick={() => handleDayClick(day, status)}
+                onClick={() => handleDayTap(day, null)}
                 className={`aspect-square rounded-md border text-sm font-semibold transition ${
-                  status ? STATUS_CLASSES[status] : "border-ink-700 bg-ink-800 text-silver-400 hover:border-gold-500/50"
+                  isEditing
+                    ? "border-gold-500 bg-gold-500/20 text-gold-300"
+                    : dayCount != null
+                      ? DAY_COUNT_CLASSES[dayCount as AttendanceDayCount]
+                      : "border-ink-700 bg-ink-800 text-silver-400 hover:border-gold-500/50"
                 }`}
               >
-                {day}
+                <span className="block">{day}</span>
+                {dayCount != null ? <span className="block text-[10px]">{formatDayCount(dayCount)}</span> : null}
               </button>
             );
           })}
         </div>
-        {isHourly && editingDay != null && (
+        {editingDay != null && isHourly && (
           <div className="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-gold-500/30 bg-gold-500/10 p-3">
             <span className="text-sm text-gold-200">
               {editingDay}. {t("attendance.enterHoursLabel")}
@@ -259,7 +281,25 @@ export default function WorkerAttendancePage() {
             >
               {t("attendance.saveButton")}
             </button>
-            <button type="button" onClick={handleClearHourDay} className="text-sm text-silver-500 hover:text-red-400">
+            <button type="button" onClick={handleClearDay} className="text-sm text-silver-500 hover:text-red-400">
+              {t("attendance.clearDayButton")}
+            </button>
+          </div>
+        )}
+        {editingDay != null && !isHourly && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-md border border-gold-500/30 bg-gold-500/10 p-3">
+            <span className="mr-1 text-sm text-gold-200">{editingDay}.</span>
+            {DAY_COUNT_OPTIONS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => handleSelectDayCount(editingDay, value)}
+                className={`rounded-md border px-2.5 py-1.5 text-sm font-semibold transition ${DAY_COUNT_CLASSES[value]} hover:brightness-125`}
+              >
+                {formatDayCount(value)}
+              </button>
+            ))}
+            <button type="button" onClick={handleClearDay} className="ml-1 text-sm text-silver-500 hover:text-red-400">
               {t("attendance.clearDayButton")}
             </button>
           </div>

@@ -1,14 +1,14 @@
 import { IsIn, IsNumber, IsOptional, IsString, Max, Min } from "class-validator";
-import { AttendanceStatus } from "@imeceburada/shared";
+import { AttendanceDayCount } from "@imeceburada/shared";
 
-const ATTENDANCE_STATUS_VALUES: AttendanceStatus[] = ["PRESENT", "HALF_DAY", "ABSENT"];
+const ATTENDANCE_DAY_COUNT_VALUES: AttendanceDayCount[] = [0, 0.5, 1, 1.5, 2];
 
-/// worker.payUnit === DAILY ise `status`, HOURLY ise `hours` gönderilir — hangisinin
+/// worker.payUnit === DAILY ise `dayCount`, HOURLY ise `hours` gönderilir — hangisinin
 /// zorunlu olduğu AttendanceService.upsertEntry'de worker'ın birimine göre doğrulanır.
 export class UpsertEntryDto {
   @IsOptional()
-  @IsIn(ATTENDANCE_STATUS_VALUES)
-  status?: AttendanceStatus;
+  @IsIn(ATTENDANCE_DAY_COUNT_VALUES)
+  dayCount?: AttendanceDayCount;
 
   @IsOptional()
   @IsNumber()

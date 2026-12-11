@@ -1,8 +1,7 @@
-import { AttendanceStatus, PayUnit } from "./enums";
+import { AttendanceDayCount, PayUnit } from "./enums";
 
 export interface AttendanceSummaryDto {
-  presentDays: number;
-  halfDays: number;
+  workedDays: number;
   absentDays: number;
   effectiveDays: number;
   totalHours: number;
@@ -48,7 +47,7 @@ export interface AttendanceEntryDto {
   id: string;
   workerId: string;
   date: string;
-  status?: AttendanceStatus | null;
+  dayCount?: AttendanceDayCount | null;
   hours?: number | null;
   note?: string | null;
 }
