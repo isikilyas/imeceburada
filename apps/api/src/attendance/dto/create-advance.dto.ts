@@ -1,4 +1,4 @@
-import { IsDateString, IsInt, IsOptional, IsString, Min } from "class-validator";
+import { IsDateString, IsInt, IsOptional, IsString, MaxLength, Min } from "class-validator";
 
 export class CreateAdvanceDto {
   @IsInt()
@@ -10,5 +10,6 @@ export class CreateAdvanceDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(500)
   note?: string;
 }

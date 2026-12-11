@@ -97,6 +97,8 @@ function CostEstimatorPageContent() {
       setCommonArea(input.commonArea ? String(input.commonArea) : "");
       setRetainingWallArea(input.retainingWallArea ? String(input.retainingWallArea) : "");
       setPoolArea(input.poolArea ? String(input.poolArea) : "");
+    }).catch((err) => {
+      setError(err instanceof ApiError ? err.message : t("costEstimator.loadFailed"));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [estimateId]);

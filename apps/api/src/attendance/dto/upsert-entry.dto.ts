@@ -1,4 +1,4 @@
-import { IsIn, IsNumber, IsOptional, IsString, Max, Min } from "class-validator";
+import { IsIn, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from "class-validator";
 import { AttendanceDayCount } from "@imeceburada/shared";
 
 const ATTENDANCE_DAY_COUNT_VALUES: AttendanceDayCount[] = [0, 0.5, 1, 1.5, 2];
@@ -18,5 +18,6 @@ export class UpsertEntryDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(500)
   note?: string;
 }

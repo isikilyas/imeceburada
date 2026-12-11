@@ -7,7 +7,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AttendanceDayCount, AttendanceWorkerDetailDto } from "@imeceburada/shared";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
+import { ApiError } from "@/lib/api-client";
 import { Field, inputClass, CurrencyInput } from "@/components/form";
+import { FormError } from "@/components/form-error";
 import { ListSkeleton } from "@/components/list-skeleton";
 import { MonthSwitcher, currentMonth } from "@/components/month-switcher";
 import { useRoleGuard } from "@/lib/use-role-guard";
@@ -58,6 +60,15 @@ function dayDateStr(month: string, day: number) {
   return `${y}-${m}-${String(day).padStart(2, "0")}`;
 }
 
+/// `toISOString().slice(0,10)` UTC'yi baz alır — TR saatiyle (UTC+3) 00:00-02:59
+/// arasında bir gün öncesini döner. Yerel takvim gününü doğru almak için kullanılır.
+function localDateString(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
 function toCsvField(value: string | number) {
   const str = String(value);
   return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
@@ -79,12 +90,15 @@ export default function WorkerAttendancePage() {
 
   const [showAdvanceForm, setShowAdvanceForm] = useState(false);
   const [advanceAmount, setAdvanceAmount] = useState("");
-  const [advanceDate, setAdvanceDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [advanceDate, setAdvanceDate] = useState(() => localDateString(new Date()));
   const [advanceNote, setAdvanceNote] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingDay, setEditingDay] = useState<number | null>(null);
   const [hoursInput, setHoursInput] = useState("");
   const [shareCopied, setShareCopied] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [isDayActionPending, setIsDayActionPending] = useState(false);
+  const [deletingAdvanceId, setDeletingAdvanceId] = useState<string | null>(null);
 
   const guard = useRoleGuard(["COMPANY", "SUBCONTRACTOR", "CANDIDATE"], t("attendance.roleGuard"));
   if (guard) return guard;
@@ -95,32 +109,57 @@ export default function WorkerAttendancePage() {
   }
 
   async function handleSelectDayCount(day: number, value: AttendanceDayCount) {
-    const date = dayDateStr(month, day);
-    await authFetch(`/attendance/workers/${workerId}/entries/${date}`, {
-      method: "PUT",
-      body: JSON.stringify({ dayCount: value }),
-    });
-    setEditingDay(null);
-    queryClient.invalidateQueries({ queryKey });
+    if (isDayActionPending) return;
+    setActionError(null);
+    setIsDayActionPending(true);
+    try {
+      const date = dayDateStr(month, day);
+      await authFetch(`/attendance/workers/${workerId}/entries/${date}`, {
+        method: "PUT",
+        body: JSON.stringify({ dayCount: value }),
+      });
+      setEditingDay(null);
+      queryClient.invalidateQueries({ queryKey });
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : t("attendance.actionFailed"));
+    } finally {
+      setIsDayActionPending(false);
+    }
   }
 
   async function handleClearDay() {
-    if (editingDay == null) return;
-    const date = dayDateStr(month, editingDay);
-    await authFetch(`/attendance/workers/${workerId}/entries/${date}`, { method: "DELETE" });
-    setEditingDay(null);
-    queryClient.invalidateQueries({ queryKey });
+    if (editingDay == null || isDayActionPending) return;
+    setActionError(null);
+    setIsDayActionPending(true);
+    try {
+      const date = dayDateStr(month, editingDay);
+      await authFetch(`/attendance/workers/${workerId}/entries/${date}`, { method: "DELETE" });
+      setEditingDay(null);
+      queryClient.invalidateQueries({ queryKey });
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : t("attendance.actionFailed"));
+    } finally {
+      setIsDayActionPending(false);
+    }
   }
 
   async function handleSaveHours() {
-    if (editingDay == null) return;
-    const date = dayDateStr(month, editingDay);
-    await authFetch(`/attendance/workers/${workerId}/entries/${date}`, {
-      method: "PUT",
-      body: JSON.stringify({ hours: Number(hoursInput) }),
-    });
-    setEditingDay(null);
-    queryClient.invalidateQueries({ queryKey });
+    if (editingDay == null || isDayActionPending) return;
+    setActionError(null);
+    setIsDayActionPending(true);
+    try {
+      const date = dayDateStr(month, editingDay);
+      await authFetch(`/attendance/workers/${workerId}/entries/${date}`, {
+        method: "PUT",
+        body: JSON.stringify({ hours: Number(hoursInput) }),
+      });
+      setEditingDay(null);
+      queryClient.invalidateQueries({ queryKey });
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : t("attendance.actionFailed"));
+    } finally {
+      setIsDayActionPending(false);
+    }
   }
 
   async function handleAddAdvance(e: FormEvent) {
@@ -141,9 +180,17 @@ export default function WorkerAttendancePage() {
   }
 
   async function handleDeleteAdvance(advanceId: string) {
-    if (!window.confirm(t("attendance.deleteAdvanceConfirm"))) return;
-    await authFetch(`/attendance/advances/${advanceId}`, { method: "DELETE" });
-    queryClient.invalidateQueries({ queryKey });
+    if (deletingAdvanceId || !window.confirm(t("attendance.deleteAdvanceConfirm"))) return;
+    setActionError(null);
+    setDeletingAdvanceId(advanceId);
+    try {
+      await authFetch(`/attendance/advances/${advanceId}`, { method: "DELETE" });
+      queryClient.invalidateQueries({ queryKey });
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : t("attendance.actionFailed"));
+    } finally {
+      setDeletingAdvanceId(null);
+    }
   }
 
   function handleExportCsv() {
@@ -314,11 +361,17 @@ export default function WorkerAttendancePage() {
             <button
               type="button"
               onClick={handleSaveHours}
-              className="rounded-md bg-gold-500 px-3 py-1.5 text-sm font-medium text-ink-950 hover:bg-gold-400"
+              disabled={isDayActionPending}
+              className="rounded-md bg-gold-500 px-3 py-1.5 text-sm font-medium text-ink-950 hover:bg-gold-400 disabled:opacity-50"
             >
               {t("attendance.saveButton")}
             </button>
-            <button type="button" onClick={handleClearDay} className="text-sm text-silver-500 hover:text-red-400">
+            <button
+              type="button"
+              onClick={handleClearDay}
+              disabled={isDayActionPending}
+              className="text-sm text-silver-500 hover:text-red-400 disabled:opacity-50"
+            >
               {t("attendance.clearDayButton")}
             </button>
           </div>
@@ -331,16 +384,23 @@ export default function WorkerAttendancePage() {
                 key={value}
                 type="button"
                 onClick={() => handleSelectDayCount(editingDay, value)}
-                className={`rounded-md border px-2.5 py-1.5 text-sm font-semibold transition ${DAY_COUNT_CLASSES[value]} hover:brightness-125`}
+                disabled={isDayActionPending}
+                className={`rounded-md border px-2.5 py-1.5 text-sm font-semibold transition ${DAY_COUNT_CLASSES[value]} hover:brightness-125 disabled:opacity-50`}
               >
                 {formatDayCount(value)}
               </button>
             ))}
-            <button type="button" onClick={handleClearDay} className="ml-1 text-sm text-silver-500 hover:text-red-400">
+            <button
+              type="button"
+              onClick={handleClearDay}
+              disabled={isDayActionPending}
+              className="ml-1 text-sm text-silver-500 hover:text-red-400 disabled:opacity-50"
+            >
               {t("attendance.clearDayButton")}
             </button>
           </div>
         )}
+        <FormError error={actionError} />
       </div>
 
       <div className="rounded-lg border border-ink-800 bg-ink-900 p-4 print:border-0 print:bg-white print:p-0">
@@ -457,7 +517,11 @@ export default function WorkerAttendancePage() {
                 <span className="ml-2 text-silver-500 print:text-black">{advance.date.slice(0, 10)}</span>
                 {advance.note && <span className="ml-2 text-silver-500 print:text-black">· {advance.note}</span>}
               </div>
-              <button onClick={() => handleDeleteAdvance(advance.id)} className="print:hidden text-silver-500 hover:text-red-400">
+              <button
+                onClick={() => handleDeleteAdvance(advance.id)}
+                disabled={deletingAdvanceId === advance.id}
+                className="print:hidden text-silver-500 hover:text-red-400 disabled:opacity-50"
+              >
                 {t("attendance.deleteButton")}
               </button>
             </div>

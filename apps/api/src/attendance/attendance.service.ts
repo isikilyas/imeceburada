@@ -119,7 +119,8 @@ export class AttendanceService {
   }
 
   async createWorker(user: RequestUser, siteId: string, dto: CreateWorkerDto) {
-    await this.getOwnedSite(user, siteId);
+    const site = await this.getOwnedSite(user, siteId);
+    if (site.isArchived) throw new BadRequestException("Arşivlenmiş şantiyeye çalışan eklenemez");
     return this.prisma.attendanceWorker.create({ data: { ...dto, siteId } });
   }
 
@@ -161,6 +162,9 @@ export class AttendanceService {
 
   async upsertEntry(user: RequestUser, workerId: string, date: string, dto: UpsertEntryDto) {
     const worker = await this.getOwnedWorker(user, workerId);
+    if (worker.isArchived || worker.site.isArchived) {
+      throw new BadRequestException("Arşivlenmiş çalışana/şantiyeye puantaj girilemez");
+    }
     const day = parseDateOnly(date);
     if (worker.payUnit === "HOURLY") {
       if (dto.hours == null) throw new BadRequestException("Saatlik kayıtlarda saat girilmesi gerekiyor");
@@ -185,7 +189,10 @@ export class AttendanceService {
   }
 
   async createAdvance(user: RequestUser, workerId: string, dto: CreateAdvanceDto) {
-    await this.getOwnedWorker(user, workerId);
+    const worker = await this.getOwnedWorker(user, workerId);
+    if (worker.isArchived || worker.site.isArchived) {
+      throw new BadRequestException("Arşivlenmiş çalışana/şantiyeye avans eklenemez");
+    }
     return this.prisma.attendanceAdvance.create({
       data: { workerId, amount: dto.amount, date: parseDateOnly(dto.date), note: dto.note },
     });

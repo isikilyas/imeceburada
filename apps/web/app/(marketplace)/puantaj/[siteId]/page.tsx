@@ -36,6 +36,9 @@ export default function SiteDetailPage() {
   const [wageRate, setWageRate] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [isArchivingSite, setIsArchivingSite] = useState(false);
+  const [archivingWorkerId, setArchivingWorkerId] = useState<string | null>(null);
 
   async function handleAddWorker(e: FormEvent) {
     e.preventDefault();
@@ -69,16 +72,31 @@ export default function SiteDetailPage() {
   }
 
   async function handleArchiveSite() {
-    if (!window.confirm(t("attendance.archiveSiteConfirm"))) return;
-    await authFetch(`/attendance/sites/${siteId}`, { method: "PATCH", body: JSON.stringify({ isArchived: true }) });
-    queryClient.invalidateQueries({ queryKey: ["attendance-sites"] });
-    router.push("/puantaj");
+    if (isArchivingSite || !window.confirm(t("attendance.archiveSiteConfirm"))) return;
+    setActionError(null);
+    setIsArchivingSite(true);
+    try {
+      await authFetch(`/attendance/sites/${siteId}`, { method: "PATCH", body: JSON.stringify({ isArchived: true }) });
+      queryClient.invalidateQueries({ queryKey: ["attendance-sites"] });
+      router.push("/puantaj");
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : t("attendance.actionFailed"));
+      setIsArchivingSite(false);
+    }
   }
 
   async function handleArchiveWorker(workerId: string) {
-    if (!window.confirm(t("attendance.archiveWorkerConfirm"))) return;
-    await authFetch(`/attendance/workers/${workerId}`, { method: "PATCH", body: JSON.stringify({ isArchived: true }) });
-    queryClient.invalidateQueries({ queryKey: ["attendance-site", siteId, month] });
+    if (archivingWorkerId || !window.confirm(t("attendance.archiveWorkerConfirm"))) return;
+    setActionError(null);
+    setArchivingWorkerId(workerId);
+    try {
+      await authFetch(`/attendance/workers/${workerId}`, { method: "PATCH", body: JSON.stringify({ isArchived: true }) });
+      queryClient.invalidateQueries({ queryKey: ["attendance-site", siteId, month] });
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : t("attendance.actionFailed"));
+    } finally {
+      setArchivingWorkerId(null);
+    }
   }
 
   const guard = useRoleGuard(["COMPANY", "SUBCONTRACTOR", "CANDIDATE"], t("attendance.roleGuard"));
@@ -106,10 +124,17 @@ export default function SiteDetailPage() {
                 {site.address ? ` · ${site.address}` : ""}
               </p>
             </div>
-            <button type="button" onClick={handleArchiveSite} className="whitespace-nowrap text-sm text-silver-500 hover:text-red-400">
+            <button
+              type="button"
+              onClick={handleArchiveSite}
+              disabled={isArchivingSite}
+              className="whitespace-nowrap text-sm text-silver-500 hover:text-red-400 disabled:opacity-50"
+            >
               {t("attendance.archiveSiteButton")}
             </button>
           </div>
+
+          <FormError error={actionError} />
 
           <Link href={`/puantaj/${siteId}/arsiv`} className="text-sm text-silver-500 hover:text-gold-400">
             {t("attendance.archiveLink")}
@@ -202,7 +227,11 @@ export default function SiteDetailPage() {
                     <Link href={`/puantaj/${siteId}/${worker.id}`} className="text-gold-400 hover:underline">
                       {t("attendance.viewAttendanceLink")}
                     </Link>
-                    <button onClick={() => handleArchiveWorker(worker.id)} className="text-silver-500 hover:text-red-400">
+                    <button
+                      onClick={() => handleArchiveWorker(worker.id)}
+                      disabled={archivingWorkerId === worker.id}
+                      className="text-silver-500 hover:text-red-400 disabled:opacity-50"
+                    >
                       {t("attendance.archiveWorkerButton")}
                     </button>
                   </div>
