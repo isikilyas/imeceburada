@@ -32,6 +32,11 @@ class _NewSiteRequestScreenState extends State<NewSiteRequestScreen> {
   int _neededCount = 1;
   LatLng? _picked;
   String? _detectedPlace;
+  // GPS/reverse-geocode isteği birkaç saniye sürebilir; bu sırada kullanıcı
+  // haritaya dokunur veya il/ilçeyi manuel değiştirirse, gecikmeli gelen
+  // otomatik sonucun bu manuel seçimi ezmemesi için izleniyor.
+  bool _locationTouched = false;
+  bool _placeTouched = false;
 
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
@@ -51,8 +56,8 @@ class _NewSiteRequestScreenState extends State<NewSiteRequestScreen> {
     final result = await detectCurrentLocation();
     if (!mounted || result == null) return;
     setState(() {
-      _picked = LatLng(result.lat, result.lng);
-      if (result.province != null) {
+      if (!_locationTouched) _picked = LatLng(result.lat, result.lng);
+      if (result.province != null && !_placeTouched) {
         _city = result.province!;
         _district = result.district ?? '';
         _detectedPlace = result.district != null ? '${result.province} / ${result.district}' : result.province;
@@ -158,11 +163,13 @@ class _NewSiteRequestScreenState extends State<NewSiteRequestScreen> {
             district: _district,
             allowEmptyDistrict: true,
             onCityChanged: (v) => setState(() {
+              _placeTouched = true;
               _city = v;
               _district = '';
               _detectedPlace = null;
             }),
             onDistrictChanged: (v) => setState(() {
+              _placeTouched = true;
               _district = v;
               _detectedPlace = null;
             }),
@@ -207,7 +214,10 @@ class _NewSiteRequestScreenState extends State<NewSiteRequestScreen> {
                 options: MapOptions(
                   initialCenter: _turkeyCenter,
                   initialZoom: 6,
-                  onTap: (tapPosition, point) => setState(() => _picked = point),
+                  onTap: (tapPosition, point) => setState(() {
+                    _locationTouched = true;
+                    _picked = point;
+                  }),
                 ),
                 children: [
                   TileLayer(

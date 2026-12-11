@@ -11,9 +11,9 @@ import '../../core/locale_store.dart';
 import '../../theme/app_theme.dart';
 
 /// Faz 1 mobil kapsamı tamamlandı: Ana Sayfa, Piyasa, İlanlar, Radar ve
-/// Profil sekmelerinin hepsi işlevsel. Puantaj sekmesi sadece işçi/ekip
-/// çalıştıran rollerde (COMPANY/SUBCONTRACTOR) ek bir 6. sekme olarak
-/// gösterilir — web'deki role-quick-access ile aynı görünürlük kuralı.
+/// Profil sekmelerinin hepsi işlevsel. Puantaj sekmesi COMPANY/SUBCONTRACTOR/
+/// CANDIDATE rollerinde ek bir 6. sekme olarak gösterilir — web'deki
+/// role-quick-access ile aynı görünürlük kuralı (bkz. `showAttendance`).
 class RootTabs extends StatefulWidget {
   const RootTabs({super.key});
 

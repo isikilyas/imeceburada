@@ -6,6 +6,9 @@ import '../../core/locale_store.dart';
 import '../../theme/app_theme.dart';
 import 'cost_estimator_screen.dart';
 
+String _formatDate(DateTime date) =>
+    '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year}';
+
 String _formatTl(dynamic value) {
   final n = (value as num?)?.round() ?? 0;
   final s = n.toString();
@@ -46,6 +49,7 @@ class _CostEstimateArchiveScreenState extends State<CostEstimateArchiveScreen> {
   bool _isLoading = true;
   String? _error;
   List<_CostEstimateRecord> _estimates = [];
+  String? _deletingId;
 
   @override
   void initState() {
@@ -83,9 +87,17 @@ class _CostEstimateArchiveScreenState extends State<CostEstimateArchiveScreen> {
         ],
       ),
     );
-    if (confirmed != true || !mounted) return;
-    await context.read<AuthStore>().authorizedDelete('/cost-estimator/estimates/$id');
-    _load();
+    if (confirmed != true || !mounted || _deletingId != null) return;
+    setState(() => _deletingId = id);
+    try {
+      await context.read<AuthStore>().authorizedDelete('/cost-estimator/estimates/$id');
+      await _load();
+    } catch (err) {
+      final message = err is ApiException ? err.message : t('costEstimator.saveFailed');
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    } finally {
+      if (mounted) setState(() => _deletingId = null);
+    }
   }
 
   @override
@@ -135,14 +147,14 @@ class _CostEstimateArchiveScreenState extends State<CostEstimateArchiveScreen> {
                                               style: const TextStyle(color: AppColors.silver300, fontWeight: FontWeight.w600)),
                                           const SizedBox(height: 2),
                                           Text(
-                                            '${_formatTl(estimate.result['totalCostMin'])} – ${_formatTl(estimate.result['totalCostMax'])} ₺',
+                                            '${_formatDate(estimate.createdAt)} · ${_formatTl(estimate.result['totalCostMin'])} – ${_formatTl(estimate.result['totalCostMax'])} ₺',
                                             style: const TextStyle(color: AppColors.silver500, fontSize: 12.5),
                                           ),
                                         ],
                                       ),
                                     ),
                                     IconButton(
-                                      onPressed: () => _delete(estimate.id),
+                                      onPressed: _deletingId == estimate.id ? null : () => _delete(estimate.id),
                                       icon: const Icon(Icons.delete_outline, color: AppColors.silver500, size: 20),
                                     ),
                                   ],
