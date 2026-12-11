@@ -228,6 +228,7 @@ model User {
   authoredReviews          Review[]                  @relation("AuthoredReviews")
   receivedReviews          Review[]                  @relation("ReceivedReviews")
   constructionSites        ConstructionSite[]
+  costEstimates            CostEstimate[]
 
   @@map("users")
 }
@@ -968,4 +969,23 @@ model AttendanceAdvance {
 
   @@index([workerId, date])
   @@map("attendance_advances")
+}
+
+/// Maliyet Hesabı aracının "Arşivle" ile kaydedilen anlık görüntüsü — kullanıcı
+/// girdileri (`input`) ve o an hesaplanan sonuç (`result`) birlikte saklanır,
+/// böylece arşivden tekrar açıldığında hem form doldurulur hem de orijinal
+/// sonuç kaybolmaz. Ayrı bir "kaydedilmemiş/arşivlenmemiş" listesi yok —
+/// bu araçta kaydetme eylemi doğrudan arşivlemektir.
+model CostEstimate {
+  id          String   @id @default(uuid())
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  projectName String
+  input       Json
+  result      Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([ownerId])
+  @@map("cost_estimates")
 }

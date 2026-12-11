@@ -1,7 +1,10 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { CostEstimateDto } from "./dto/cost-estimate.dto";
+import { SaveCostEstimateDto } from "./dto/save-cost-estimate.dto";
 import { CommercialType, ConstructionScope, CostEstimateResult, ProjectType, WAGE_INDEX_MIN_SAMPLE_SIZE } from "@imeceburada/shared";
+import { RequestUser } from "../auth/types/request-user";
 
 /** Genel inşaat işçiliğini temsil eden referans meslek — canlı ücret verisiyle karşılaştırma için kullanılır. */
 const REFERENCE_TRADE_CATEGORY = "INSAAT_ISCISI";
@@ -240,5 +243,60 @@ export class CostEstimatorService {
       liveWageSampleSize: sampleSize,
       liveWageAverage: average,
     };
+  }
+
+  /// Bu araçta kaydetme eylemi doğrudan arşivlemektir — ayrı bir
+  /// "kaydedilmemiş" liste yok. Sonuç, istemcinin gönderdiği değil,
+  /// sunucunun o an yeniden hesapladığı değerdir (güvenilir kaynak).
+  async saveEstimate(user: RequestUser, dto: SaveCostEstimateDto) {
+    const { projectName, ...input } = dto;
+    const result = await this.estimate(input);
+    return this.prisma.costEstimate.create({
+      data: {
+        ownerId: user.id,
+        projectName,
+        input: input as unknown as Prisma.InputJsonValue,
+        result: result as unknown as Prisma.InputJsonValue,
+      },
+    });
+  }
+
+  async updateEstimate(user: RequestUser, estimateId: string, dto: SaveCostEstimateDto) {
+    await this.getOwnedEstimate(user, estimateId);
+    const { projectName, ...input } = dto;
+    const result = await this.estimate(input);
+    return this.prisma.costEstimate.update({
+      where: { id: estimateId },
+      data: {
+        projectName,
+        input: input as unknown as Prisma.InputJsonValue,
+        result: result as unknown as Prisma.InputJsonValue,
+      },
+    });
+  }
+
+  async listEstimates(user: RequestUser) {
+    return this.prisma.costEstimate.findMany({
+      where: { ownerId: user.id },
+      orderBy: { createdAt: "desc" },
+      select: { id: true, projectName: true, result: true, createdAt: true },
+    });
+  }
+
+  async getEstimate(user: RequestUser, estimateId: string) {
+    return this.getOwnedEstimate(user, estimateId);
+  }
+
+  async deleteEstimate(user: RequestUser, estimateId: string) {
+    await this.getOwnedEstimate(user, estimateId);
+    await this.prisma.costEstimate.delete({ where: { id: estimateId } });
+    return { success: true };
+  }
+
+  private async getOwnedEstimate(user: RequestUser, estimateId: string) {
+    const estimate = await this.prisma.costEstimate.findUnique({ where: { id: estimateId } });
+    if (!estimate) throw new NotFoundException("Maliyet hesabı bulunamadı");
+    if (estimate.ownerId !== user.id) throw new ForbiddenException("Bu kayda erişim yetkiniz yok");
+    return estimate;
   }
 }

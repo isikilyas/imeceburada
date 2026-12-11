@@ -1,7 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { CommercialType, ConstructionScope, CostEstimateResult, ProjectType, TURKISH_PROVINCES } from "@imeceburada/shared";
+import { Suspense, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  CommercialType,
+  ConstructionScope,
+  CostEstimateDetailDto,
+  CostEstimateResult,
+  ProjectType,
+  TURKISH_PROVINCES,
+} from "@imeceburada/shared";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { ApiError } from "@/lib/api-client";
@@ -31,9 +40,22 @@ const COMMERCIAL_TYPE_LABEL_KEYS: Record<CommercialType, string> = {
 };
 
 export default function CostEstimatorPage() {
+  const { t } = useLocale();
+  return (
+    <Suspense fallback={<p className="text-silver-500">{t("common.loading")}</p>}>
+      <CostEstimatorPageContent />
+    </Suspense>
+  );
+}
+
+function CostEstimatorPageContent() {
   const { authFetch } = useAuth();
   const { t } = useLocale();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const estimateId = searchParams.get("estimateId");
 
+  const [projectName, setProjectName] = useState("");
   const [city, setCity] = useState(TURKISH_PROVINCES[0]);
   const [constructionScope, setConstructionScope] = useState<ConstructionScope>("BOTH");
   const [projectType, setProjectType] = useState<ProjectType>("APARTMENT");
@@ -51,8 +73,33 @@ export default function CostEstimatorPage() {
   const [result, setResult] = useState<CostEstimateResult | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
 
   const requestIdRef = useRef(0);
+
+  useEffect(() => {
+    if (!estimateId) return;
+    authFetch<CostEstimateDetailDto>(`/cost-estimator/estimates/${estimateId}`).then((estimate) => {
+      const input = estimate.input;
+      setProjectName(estimate.projectName);
+      setCity(input.city);
+      setConstructionScope(input.constructionScope);
+      setProjectType(input.projectType);
+      setCommercialType(input.commercialType);
+      setBlockCount(input.blockCount ? String(input.blockCount) : "");
+      setLandArea(input.landArea ? String(input.landArea) : "");
+      setFootprintArea(input.footprintArea ? String(input.footprintArea) : "");
+      setBasementFloorCount(input.basementFloorCount ? String(input.basementFloorCount) : "");
+      setResidentialArea(input.residentialArea ? String(input.residentialArea) : "");
+      setCommercialArea(input.commercialArea ? String(input.commercialArea) : "");
+      setCommonArea(input.commonArea ? String(input.commonArea) : "");
+      setRetainingWallArea(input.retainingWallArea ? String(input.retainingWallArea) : "");
+      setPoolArea(input.poolArea ? String(input.poolArea) : "");
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [estimateId]);
 
   const totalAreaEntered =
     (Number(residentialArea) || 0) +
@@ -123,15 +170,83 @@ export default function CostEstimatorPage() {
     poolArea,
   ]);
 
+  async function handleArchive() {
+    if (projectName.trim().length < 2 || !result) {
+      setSaveError(t("costEstimator.projectNameRequired"));
+      return;
+    }
+    setSaveError(null);
+    setIsSaving(true);
+    const body = JSON.stringify({
+      projectName,
+      city,
+      constructionScope,
+      projectType,
+      commercialType,
+      blockCount: Number(blockCount) || 0,
+      landArea: Number(landArea) || 0,
+      footprintArea: Number(footprintArea) || 0,
+      basementFloorCount: Number(basementFloorCount) || 0,
+      residentialArea: Number(residentialArea) || 0,
+      commercialArea: Number(commercialArea) || 0,
+      commonArea: Number(commonArea) || 0,
+      retainingWallArea: Number(retainingWallArea) || 0,
+      poolArea: Number(poolArea) || 0,
+    });
+    try {
+      if (estimateId) {
+        await authFetch(`/cost-estimator/estimates/${estimateId}`, { method: "PUT", body });
+      } else {
+        await authFetch(`/cost-estimator/estimates`, { method: "POST", body });
+      }
+      router.push("/cost-estimator/arsiv");
+    } catch (err) {
+      setSaveError(err instanceof ApiError ? err.message : t("costEstimator.saveFailed"));
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function handleShare() {
+    if (!result) return;
+    const text = [
+      projectName || t("costEstimator.heading"),
+      `${t("costEstimator.totalCostLabel")}: ${formatTl(result.totalCostMin)} – ${formatTl(result.totalCostMax)} ₺`,
+      `${t("costEstimator.averageUnitPriceLabel")}: ${formatTl(result.averageUnitPrice)} ₺/m²`,
+    ].join("\n");
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: projectName || t("costEstimator.heading"), text });
+      } catch {
+        // kullanıcı paylaşımı iptal etti
+      }
+      return;
+    }
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(text);
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2000);
+    }
+  }
+
   const guard = useRoleGuard("COMPANY", t("costEstimator.roleGuard"));
   if (guard) return guard;
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-2 text-2xl font-semibold text-silver-300">{t("costEstimator.heading")}</h1>
+      <div className="mb-2 flex items-start justify-between gap-3">
+        <h1 className="text-2xl font-semibold text-silver-300">{t("costEstimator.heading")}</h1>
+        <Link href="/cost-estimator/arsiv" className="print:hidden whitespace-nowrap text-sm text-silver-500 hover:text-gold-400">
+          {t("costEstimator.archiveLink")}
+        </Link>
+      </div>
       <p className="mb-6 text-sm text-silver-500">{t("costEstimator.subheading")}</p>
 
       <div className="print:hidden space-y-4 rounded-xl border border-ink-700 bg-ink-900 p-6">
+        <Field label={t("costEstimator.projectNameLabel")}>
+          <input required value={projectName} onChange={(e) => setProjectName(e.target.value)} className={inputClass} />
+        </Field>
+
         <Field label={t("costEstimator.cityLabel")}>
           <select value={city} onChange={(e) => setCity(e.target.value)} className={selectClass}>
             {TURKISH_PROVINCES.map((p) => (
@@ -236,16 +351,36 @@ export default function CostEstimatorPage() {
 
       {result && (
         <div className="mt-6 space-y-3 rounded-xl border border-gold-500/30 bg-gold-500/5 p-6 print:border-0 print:bg-white print:p-0">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-semibold text-gold-400 print:text-black">{t("costEstimator.resultHeading")}</h2>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="print:hidden rounded-md border border-ink-700 px-3 py-1.5 text-sm font-medium text-silver-300 hover:border-gold-500 hover:text-gold-400"
-            >
-              {t("costEstimator.printButton")}
-            </button>
+            <div className="print:hidden flex flex-wrap items-center gap-2">
+              {shareCopied && <span className="text-xs text-gold-400">{t("costEstimator.shareCopied")}</span>}
+              <button
+                type="button"
+                onClick={handleShare}
+                className="rounded-md border border-ink-700 px-3 py-1.5 text-sm font-medium text-silver-300 hover:border-gold-500 hover:text-gold-400"
+              >
+                {t("costEstimator.shareButton")}
+              </button>
+              <button
+                type="button"
+                onClick={handleArchive}
+                disabled={isSaving}
+                className="rounded-md border border-ink-700 px-3 py-1.5 text-sm font-medium text-silver-300 hover:border-gold-500 hover:text-gold-400 disabled:opacity-60"
+              >
+                {t("costEstimator.archiveButton")}
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="rounded-md border border-ink-700 px-3 py-1.5 text-sm font-medium text-silver-300 hover:border-gold-500 hover:text-gold-400"
+              >
+                {t("costEstimator.printButton")}
+              </button>
+            </div>
           </div>
+          <FormError error={saveError} />
+          {projectName && <p className="text-sm font-medium text-silver-300 print:text-black">{projectName}</p>}
 
           <div className="space-y-1 border-b border-ink-700 pb-3">
             <h3 className="text-sm font-semibold text-silver-300 print:text-black">{t("costEstimator.enteredInfoHeading")}</h3>
