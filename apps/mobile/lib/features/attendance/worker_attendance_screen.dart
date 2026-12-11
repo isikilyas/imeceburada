@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
@@ -134,13 +136,72 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
     if (created == true) _load();
   }
 
+  Future<pw.Document> _buildPdf() async {
+    final t = context.read<LocaleStore>().t;
+    final worker = _worker!;
+    final isHourly = worker.payUnit == PayUnit.hourly;
+    final rows = [
+      [
+        isHourly ? t('attendance.totalHoursLabel') : t('attendance.effectiveDaysLabel'),
+        isHourly ? '${worker.summary.totalHours}' : '${worker.summary.effectiveDays}',
+      ],
+      [t('attendance.grossEntitlementLabel'), worker.summary.grossEntitlement != null ? '${worker.summary.grossEntitlement} ₺' : '—'],
+      [t('attendance.netEntitlementFinalLabel'), worker.summary.netEntitlement != null ? '${worker.summary.netEntitlement} ₺' : '—'],
+    ];
+    final doc = pw.Document();
+    doc.addPage(
+      pw.Page(
+        build: (context) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Text(widget.workerName, style: const pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+            pw.SizedBox(height: 4),
+            pw.Text(_month, style: const pw.TextStyle(fontSize: 11)),
+            pw.SizedBox(height: 12),
+            ...rows.map(
+              (row) => pw.Padding(
+                padding: const pw.EdgeInsets.symmetric(vertical: 3),
+                child: pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [pw.Text(row[0]), pw.Text(row[1], style: const pw.TextStyle(fontWeight: pw.FontWeight.bold))],
+                ),
+              ),
+            ),
+            pw.SizedBox(height: 12),
+            pw.Text(t('attendance.disclaimerBody'), style: const pw.TextStyle(fontSize: 9)),
+          ],
+        ),
+      ),
+    );
+    return doc;
+  }
+
+  Future<void> _printPdf() async {
+    final doc = await _buildPdf();
+    await Printing.layoutPdf(onLayout: (_) => doc.save());
+  }
+
+  Future<void> _sharePdf() async {
+    final doc = await _buildPdf();
+    final bytes = await doc.save();
+    await Printing.sharePdf(bytes: bytes, filename: 'puantaj-${widget.workerName.replaceAll(RegExp(r'\s+'), '-')}-$_month.pdf');
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.watch<LocaleStore>().t;
     final worker = _worker;
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.workerName)),
+      appBar: AppBar(
+        title: Text(widget.workerName),
+        actions: _worker == null
+            ? null
+            : [
+                IconButton(onPressed: _printPdf, icon: const Icon(Icons.print_outlined), tooltip: t('attendance.printButton')),
+                IconButton(onPressed: _sharePdf, icon: const Icon(Icons.share_outlined), tooltip: t('attendance.shareButton')),
+              ],
+      ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
