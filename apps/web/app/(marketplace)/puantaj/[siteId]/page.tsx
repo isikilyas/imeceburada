@@ -111,6 +111,10 @@ export default function SiteDetailPage() {
             </button>
           </div>
 
+          <Link href={`/puantaj/${siteId}/arsiv`} className="text-sm text-silver-500 hover:text-gold-400">
+            {t("attendance.archiveLink")}
+          </Link>
+
           <div className="flex items-center justify-between gap-3 rounded-lg border border-ink-800 bg-ink-900 p-4">
             <div>
               <p className="text-sm text-silver-500">{t("attendance.siteTotalHeading")}</p>

@@ -61,12 +61,18 @@ function computeSummary({ entries, advances, wageRate, payUnit }: SummaryInput) 
 export class AttendanceService {
   constructor(private prisma: PrismaService) {}
 
-  async listSites(user: RequestUser) {
+  async listSites(user: RequestUser, archived = false) {
     return this.prisma.constructionSite.findMany({
-      where: { ownerId: user.id, isArchived: false },
+      where: { ownerId: user.id, isArchived: archived },
       orderBy: { createdAt: "desc" },
       include: { _count: { select: { workers: { where: { isArchived: false } } } } },
     });
+  }
+
+  async deleteSite(user: RequestUser, siteId: string) {
+    await this.getOwnedSite(user, siteId);
+    await this.prisma.constructionSite.delete({ where: { id: siteId } });
+    return { success: true };
   }
 
   async createSite(user: RequestUser, dto: CreateSiteDto) {
@@ -115,6 +121,21 @@ export class AttendanceService {
   async createWorker(user: RequestUser, siteId: string, dto: CreateWorkerDto) {
     await this.getOwnedSite(user, siteId);
     return this.prisma.attendanceWorker.create({ data: { ...dto, siteId } });
+  }
+
+  /// Arşiv ekranı için — ay bağımsız, sade bir liste (hak ediş özeti olmadan).
+  async listWorkers(user: RequestUser, siteId: string, archived = false) {
+    await this.getOwnedSite(user, siteId);
+    return this.prisma.attendanceWorker.findMany({
+      where: { siteId, isArchived: archived },
+      orderBy: { createdAt: "asc" },
+    });
+  }
+
+  async deleteWorker(user: RequestUser, workerId: string) {
+    const worker = await this.getOwnedWorker(user, workerId);
+    await this.prisma.attendanceWorker.delete({ where: { id: worker.id } });
+    return { success: true };
   }
 
   async updateWorker(user: RequestUser, workerId: string, dto: UpdateWorkerDto) {

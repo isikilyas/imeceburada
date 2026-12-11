@@ -84,6 +84,7 @@ export default function WorkerAttendancePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingDay, setEditingDay] = useState<number | null>(null);
   const [hoursInput, setHoursInput] = useState("");
+  const [shareCopied, setShareCopied] = useState(false);
 
   const guard = useRoleGuard(["COMPANY", "SUBCONTRACTOR", "CANDIDATE"], t("attendance.roleGuard"));
   if (guard) return guard;
@@ -180,6 +181,39 @@ export default function WorkerAttendancePage() {
     URL.revokeObjectURL(url);
   }
 
+  function handlePrint() {
+    window.print();
+  }
+
+  async function handleShare() {
+    if (!worker) return;
+    const isHourly = worker.payUnit === "HOURLY";
+    const lines = [
+      `${worker.fullName} — ${worker.site.name}`,
+      month,
+      isHourly
+        ? `${t("attendance.totalHoursLabel")}: ${worker.summary.totalHours}`
+        : `${t("attendance.effectiveDaysLabel")}: ${worker.summary.effectiveDays}`,
+      `${t("attendance.netEntitlementFinalLabel")}: ${
+        worker.summary.netEntitlement != null ? `${worker.summary.netEntitlement.toLocaleString("tr-TR")} ₺` : "—"
+      }`,
+    ];
+    const text = lines.join("\n");
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: worker.fullName, text });
+      } catch {
+        // kullanıcı paylaşımı iptal etti
+      }
+      return;
+    }
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(text);
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2000);
+    }
+  }
+
   if (isLoading || !worker) return <ListSkeleton />;
 
   const isHourly = worker.payUnit === "HOURLY";
@@ -190,23 +224,26 @@ export default function WorkerAttendancePage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <Link href={`/puantaj/${siteId}`} className="text-sm text-gold-400 hover:underline">
+      <Link href={`/puantaj/${siteId}`} className="print:hidden text-sm text-gold-400 hover:underline">
         {t("attendance.backToSiteLink")}
       </Link>
 
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-silver-300">{worker.fullName}</h1>
-          {worker.tradeCategory && <p className="mt-1 text-sm text-silver-500">{worker.tradeCategory}</p>}
+          <h1 className="text-2xl font-semibold text-silver-300 print:text-black">{worker.fullName}</h1>
+          {worker.tradeCategory && <p className="mt-1 text-sm text-silver-500 print:text-black">{worker.tradeCategory}</p>}
         </div>
-        <MonthSwitcher month={month} onChange={setMonth} locale={locale} prevAriaLabel={t("attendance.monthPrevAria")} nextAriaLabel={t("attendance.monthNextAria")} />
+        <div className="print:hidden">
+          <MonthSwitcher month={month} onChange={setMonth} locale={locale} prevAriaLabel={t("attendance.monthPrevAria")} nextAriaLabel={t("attendance.monthNextAria")} />
+        </div>
+        <p className="hidden text-sm text-black print:block">{month}</p>
       </div>
 
-      <div className="rounded-lg border border-ink-800 bg-ink-900 p-4">
+      <div className="rounded-lg border border-ink-800 bg-ink-900 p-4 print:border-gray-300 print:bg-white">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-silver-500">{isHourly ? t("attendance.enterHoursLabel") : t("attendance.calendarHint")}</p>
+          <p className="text-sm text-silver-500 print:text-black">{isHourly ? t("attendance.enterHoursLabel") : t("attendance.calendarHint")}</p>
           {!isHourly && (
-            <div className="flex flex-wrap gap-3 text-xs text-silver-500">
+            <div className="flex flex-wrap gap-3 text-xs text-silver-500 print:text-black">
               {DAY_COUNT_OPTIONS.map((value) => (
                 <span key={value} className="flex items-center gap-1">
                   <i className={`inline-block h-2 w-2 rounded-full ${DAY_COUNT_DOT_CLASSES[value]}`} />
@@ -227,12 +264,12 @@ export default function WorkerAttendancePage() {
                   key={day}
                   type="button"
                   onClick={() => handleDayTap(day, hours)}
-                  className={`aspect-square rounded-md border text-xs font-semibold transition ${
+                  className={`aspect-square rounded-md border text-xs font-semibold transition print:text-black ${
                     isEditing
                       ? "border-gold-500 bg-gold-500/20 text-gold-300"
                       : hours
                         ? "border-green-500 bg-green-500/15 text-green-400"
-                        : "border-ink-700 bg-ink-800 text-silver-400 hover:border-gold-500/50"
+                        : "border-ink-700 bg-ink-800 text-silver-400 hover:border-gold-500/50 print:border-gray-300 print:bg-white"
                   }`}
                 >
                   <span className="block">{day}</span>
@@ -246,12 +283,12 @@ export default function WorkerAttendancePage() {
                 key={day}
                 type="button"
                 onClick={() => handleDayTap(day, null)}
-                className={`aspect-square rounded-md border text-sm font-semibold transition ${
+                className={`aspect-square rounded-md border text-sm font-semibold transition print:text-black ${
                   isEditing
                     ? "border-gold-500 bg-gold-500/20 text-gold-300"
                     : dayCount != null
                       ? DAY_COUNT_CLASSES[dayCount as AttendanceDayCount]
-                      : "border-ink-700 bg-ink-800 text-silver-400 hover:border-gold-500/50"
+                      : "border-ink-700 bg-ink-800 text-silver-400 hover:border-gold-500/50 print:border-gray-300 print:bg-white"
                 }`}
               >
                 <span className="block">{day}</span>
@@ -261,7 +298,7 @@ export default function WorkerAttendancePage() {
           })}
         </div>
         {editingDay != null && isHourly && (
-          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-gold-500/30 bg-gold-500/10 p-3">
+          <div className="print:hidden mt-3 flex flex-wrap items-center gap-3 rounded-md border border-gold-500/30 bg-gold-500/10 p-3">
             <span className="text-sm text-gold-200">
               {editingDay}. {t("attendance.enterHoursLabel")}
             </span>
@@ -287,7 +324,7 @@ export default function WorkerAttendancePage() {
           </div>
         )}
         {editingDay != null && !isHourly && (
-          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-md border border-gold-500/30 bg-gold-500/10 p-3">
+          <div className="print:hidden mt-3 flex flex-wrap items-center gap-2 rounded-md border border-gold-500/30 bg-gold-500/10 p-3">
             <span className="mr-1 text-sm text-gold-200">{editingDay}.</span>
             {DAY_COUNT_OPTIONS.map((value) => (
               <button
@@ -306,58 +343,77 @@ export default function WorkerAttendancePage() {
         )}
       </div>
 
-      <div className="rounded-lg border border-ink-800 bg-ink-900 p-4">
-        <h2 className="mb-3 text-lg font-semibold text-silver-300">{t("attendance.summaryHeading")}</h2>
+      <div className="rounded-lg border border-ink-800 bg-ink-900 p-4 print:border-0 print:bg-white print:p-0">
+        <h2 className="mb-3 text-lg font-semibold text-silver-300 print:text-black">{t("attendance.summaryHeading")}</h2>
         <div className="grid grid-cols-3 gap-3 text-center">
-          <div className="rounded-md bg-ink-800 p-3">
-            <p className="text-lg font-semibold text-silver-200">
+          <div className="rounded-md bg-ink-800 p-3 print:border print:border-gray-300 print:bg-white">
+            <p className="text-lg font-semibold text-silver-200 print:text-black">
               {isHourly ? worker.summary.totalHours : worker.summary.effectiveDays}
             </p>
-            <p className="text-xs text-silver-500">{isHourly ? t("attendance.totalHoursLabel") : t("attendance.effectiveDaysLabel")}</p>
+            <p className="text-xs text-silver-500 print:text-black">
+              {isHourly ? t("attendance.totalHoursLabel") : t("attendance.effectiveDaysLabel")}
+            </p>
           </div>
-          <div className="rounded-md bg-ink-800 p-3">
-            <p className="text-lg font-semibold text-silver-200">
+          <div className="rounded-md bg-ink-800 p-3 print:border print:border-gray-300 print:bg-white">
+            <p className="text-lg font-semibold text-silver-200 print:text-black">
               {worker.summary.grossEntitlement != null ? `${worker.summary.grossEntitlement.toLocaleString("tr-TR")} ₺` : "—"}
             </p>
-            <p className="text-xs text-silver-500">{t("attendance.grossEntitlementLabel")}</p>
+            <p className="text-xs text-silver-500 print:text-black">{t("attendance.grossEntitlementLabel")}</p>
           </div>
-          <div className="rounded-md bg-ink-800 p-3">
-            <p className="text-lg font-semibold text-gold-400">
+          <div className="rounded-md bg-ink-800 p-3 print:border print:border-gray-300 print:bg-white">
+            <p className="text-lg font-semibold text-gold-400 print:text-black">
               {worker.summary.netEntitlement != null ? `${worker.summary.netEntitlement.toLocaleString("tr-TR")} ₺` : "—"}
             </p>
-            <p className="text-xs text-silver-500">{t("attendance.netEntitlementFinalLabel")}</p>
+            <p className="text-xs text-silver-500 print:text-black">{t("attendance.netEntitlementFinalLabel")}</p>
           </div>
         </div>
-        <div className="mt-4 flex gap-2 rounded-md border border-gold-500/30 bg-gold-500/10 p-3 text-xs text-gold-200">
+        <div className="mt-4 flex gap-2 rounded-md border border-gold-500/30 bg-gold-500/10 p-3 text-xs text-gold-200 print:border-gray-300 print:text-black">
           <span>⚠️</span>
           <span>
-            <strong className="block text-gold-300">{t("attendance.disclaimerTitle")}</strong>
+            <strong className="block text-gold-300 print:text-black">{t("attendance.disclaimerTitle")}</strong>
             {t("attendance.disclaimerBody")}
           </span>
         </div>
-        <button
-          type="button"
-          onClick={handleExportCsv}
-          className="mt-4 rounded-md border border-ink-700 px-3 py-2 text-sm text-silver-300 hover:border-gold-500/50 hover:text-gold-400"
-        >
-          {t("attendance.exportCsvButton")}
-        </button>
+        <div className="print:hidden mt-4 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="rounded-md border border-ink-700 px-3 py-2 text-sm text-silver-300 hover:border-gold-500/50 hover:text-gold-400"
+          >
+            {t("attendance.exportCsvButton")}
+          </button>
+          <button
+            type="button"
+            onClick={handlePrint}
+            className="rounded-md border border-ink-700 px-3 py-2 text-sm text-silver-300 hover:border-gold-500/50 hover:text-gold-400"
+          >
+            {t("attendance.printButton")}
+          </button>
+          <button
+            type="button"
+            onClick={handleShare}
+            className="rounded-md border border-ink-700 px-3 py-2 text-sm text-silver-300 hover:border-gold-500/50 hover:text-gold-400"
+          >
+            {t("attendance.shareButton")}
+          </button>
+          {shareCopied && <span className="text-xs text-gold-400">{t("attendance.shareCopied")}</span>}
+        </div>
       </div>
 
-      <div className="rounded-lg border border-ink-800 bg-ink-900 p-4">
+      <div className="rounded-lg border border-ink-800 bg-ink-900 p-4 print:border-gray-300 print:bg-white">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-silver-300">{t("attendance.advancesHeading")}</h2>
+          <h2 className="text-lg font-semibold text-silver-300 print:text-black">{t("attendance.advancesHeading")}</h2>
           <button
             type="button"
             onClick={() => setShowAdvanceForm((v) => !v)}
-            className="whitespace-nowrap rounded-md bg-gold-500 px-3 py-1.5 text-sm font-medium text-ink-950 hover:bg-gold-400"
+            className="print:hidden whitespace-nowrap rounded-md bg-gold-500 px-3 py-1.5 text-sm font-medium text-ink-950 hover:bg-gold-400"
           >
             {t("attendance.addAdvanceButton")}
           </button>
         </div>
 
         {showAdvanceForm && (
-          <form onSubmit={handleAddAdvance} className="mb-4 space-y-3 rounded-md border border-ink-800 p-3">
+          <form onSubmit={handleAddAdvance} className="print:hidden mb-4 space-y-3 rounded-md border border-ink-800 p-3">
             <div className="grid grid-cols-2 gap-3">
               <Field label={t("attendance.advanceAmountLabel")}>
                 <CurrencyInput value={advanceAmount} onChange={setAdvanceAmount} />
@@ -390,15 +446,18 @@ export default function WorkerAttendancePage() {
         )}
 
         <div className="space-y-2">
-          {worker.advances.length === 0 && <p className="text-sm text-silver-500">{t("attendance.noAdvances")}</p>}
+          {worker.advances.length === 0 && <p className="text-sm text-silver-500 print:text-black">{t("attendance.noAdvances")}</p>}
           {worker.advances.map((advance) => (
-            <div key={advance.id} className="flex items-center justify-between gap-3 rounded-md bg-ink-800 px-3 py-2 text-sm">
+            <div
+              key={advance.id}
+              className="flex items-center justify-between gap-3 rounded-md bg-ink-800 px-3 py-2 text-sm print:border print:border-gray-300 print:bg-white"
+            >
               <div>
-                <span className="font-medium text-silver-200">{advance.amount.toLocaleString("tr-TR")} ₺</span>
-                <span className="ml-2 text-silver-500">{advance.date.slice(0, 10)}</span>
-                {advance.note && <span className="ml-2 text-silver-500">· {advance.note}</span>}
+                <span className="font-medium text-silver-200 print:text-black">{advance.amount.toLocaleString("tr-TR")} ₺</span>
+                <span className="ml-2 text-silver-500 print:text-black">{advance.date.slice(0, 10)}</span>
+                {advance.note && <span className="ml-2 text-silver-500 print:text-black">· {advance.note}</span>}
               </div>
-              <button onClick={() => handleDeleteAdvance(advance.id)} className="text-silver-500 hover:text-red-400">
+              <button onClick={() => handleDeleteAdvance(advance.id)} className="print:hidden text-silver-500 hover:text-red-400">
                 {t("attendance.deleteButton")}
               </button>
             </div>
