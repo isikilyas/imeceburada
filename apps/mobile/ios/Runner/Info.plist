@@ -28,6 +28,8 @@
 		<true/>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>Profil fotoğrafı/logo yüklemek için galerinize erişim gerekiyor.</string>
+		<key>NSLocationWhenInUseUsageDescription</key>
+		<string>Şantiye Radarı'nda il/ilçe ve konumunu otomatik doldurmak için konumuna erişim gerekiyor.</string>
 		<key>UIApplicationSceneManifest</key>
 		<dict>
 			<key>UIApplicationSupportsMultipleScenes</key>
