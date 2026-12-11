@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
 import '../../core/constants.dart';
+import '../../core/geo_locate.dart';
 import '../../core/locale_store.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/equipment_category_picker.dart';
@@ -30,12 +31,34 @@ class _NewSiteRequestScreenState extends State<NewSiteRequestScreen> {
   String _district = '';
   int _neededCount = 1;
   LatLng? _picked;
+  String? _detectedPlace;
 
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
 
   bool _isSubmitting = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _detectLocation();
+  }
+
+  // Konum servisleri açık ve izin verilmişse il/ilçe/konumu otomatik doldurur;
+  // değilse formu olduğu gibi (tamamen manüel) bırakır.
+  Future<void> _detectLocation() async {
+    final result = await detectCurrentLocation();
+    if (!mounted || result == null) return;
+    setState(() {
+      _picked = LatLng(result.lat, result.lng);
+      if (result.province != null) {
+        _city = result.province!;
+        _district = result.district ?? '';
+        _detectedPlace = result.district != null ? '${result.province} / ${result.district}' : result.province;
+      }
+    });
+  }
 
   Future<void> _submit() async {
     final t = context.read<LocaleStore>().t;
@@ -137,9 +160,20 @@ class _NewSiteRequestScreenState extends State<NewSiteRequestScreen> {
             onCityChanged: (v) => setState(() {
               _city = v;
               _district = '';
+              _detectedPlace = null;
             }),
-            onDistrictChanged: (v) => setState(() => _district = v),
+            onDistrictChanged: (v) => setState(() {
+              _district = v;
+              _detectedPlace = null;
+            }),
           ),
+          if (_detectedPlace != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              t('siteRadar.newRequest.locationDetected', vars: {'place': _detectedPlace!}),
+              style: const TextStyle(color: AppColors.gold400, fontSize: 12),
+            ),
+          ],
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [

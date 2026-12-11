@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -15,6 +15,7 @@ import {
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { ApiError } from "@/lib/api-client";
+import { detectCurrentLocation } from "@/lib/geo-locate";
 import { Field, inputClass } from "@/components/form";
 import { FormError } from "@/components/form-error";
 import { SubmitButton } from "@/components/submit-button";
@@ -45,6 +46,24 @@ export default function NewSiteRequestPage() {
   const [location, setLocation] = useState<[number, number] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [detectedPlace, setDetectedPlace] = useState<string | null>(null);
+
+  // Konum servisleri açıksa il/ilçe/konumu otomatik doldur; izin yoksa veya
+  // eşleşme bulunamazsa form tamamen manüel kalır (sessiz vazgeçme).
+  useEffect(() => {
+    let cancelled = false;
+    detectCurrentLocation().then((result) => {
+      if (cancelled || !result) return;
+      setLocation([result.lat, result.lng]);
+      if (result.province) {
+        setForm((prev) => ({ ...prev, city: result.province!, district: result.district ?? prev.district }));
+        setDetectedPlace(result.district ? `${result.province} / ${result.district}` : result.province);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -136,10 +155,19 @@ export default function NewSiteRequestPage() {
         <ProvinceDistrictSelect
           city={form.city}
           district={form.district ?? ""}
-          onCityChange={(v) => setForm((prev) => ({ ...prev, city: v }))}
-          onDistrictChange={(v) => setForm((prev) => ({ ...prev, district: v }))}
+          onCityChange={(v) => {
+            setDetectedPlace(null);
+            setForm((prev) => ({ ...prev, city: v }));
+          }}
+          onDistrictChange={(v) => {
+            setDetectedPlace(null);
+            setForm((prev) => ({ ...prev, district: v }));
+          }}
           allowEmptyDistrict
         />
+        {detectedPlace && (
+          <p className="text-xs text-gold-400">{t("siteRadar.new.locationDetected", { place: detectedPlace })}</p>
+        )}
 
         <div className="grid grid-cols-2 gap-3">
           <Field label={t("siteRadar.new.neededCountLabel")}>
