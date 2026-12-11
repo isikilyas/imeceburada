@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -47,6 +47,11 @@ export default function NewSiteRequestPage() {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [detectedPlace, setDetectedPlace] = useState<string | null>(null);
+  // GPS/reverse-geocode isteği birkaç saniye sürebilir; bu sırada kullanıcı
+  // haritaya dokunur veya il/ilçeyi manuel değiştirirse, gecikmeli gelen
+  // otomatik sonucun bu manuel seçimi ezmemesi için izleniyor.
+  const locationTouchedRef = useRef(false);
+  const placeTouchedRef = useRef(false);
 
   // Konum servisleri açıksa il/ilçe/konumu otomatik doldur; izin yoksa veya
   // eşleşme bulunamazsa form tamamen manüel kalır (sessiz vazgeçme).
@@ -54,8 +59,8 @@ export default function NewSiteRequestPage() {
     let cancelled = false;
     detectCurrentLocation().then((result) => {
       if (cancelled || !result) return;
-      setLocation([result.lat, result.lng]);
-      if (result.province) {
+      if (!locationTouchedRef.current) setLocation([result.lat, result.lng]);
+      if (result.province && !placeTouchedRef.current) {
         setForm((prev) => ({ ...prev, city: result.province!, district: result.district ?? prev.district }));
         setDetectedPlace(result.district ? `${result.province} / ${result.district}` : result.province);
       }
@@ -156,10 +161,12 @@ export default function NewSiteRequestPage() {
           city={form.city}
           district={form.district ?? ""}
           onCityChange={(v) => {
+            placeTouchedRef.current = true;
             setDetectedPlace(null);
             setForm((prev) => ({ ...prev, city: v }));
           }}
           onDistrictChange={(v) => {
+            placeTouchedRef.current = true;
             setDetectedPlace(null);
             setForm((prev) => ({ ...prev, district: v }));
           }}
@@ -203,7 +210,10 @@ export default function NewSiteRequestPage() {
           <SiteMap
             markers={[]}
             pickedLocation={location}
-            onMapClick={(lat, lng) => setLocation([lat, lng])}
+            onMapClick={(lat, lng) => {
+              locationTouchedRef.current = true;
+              setLocation([lat, lng]);
+            }}
             height="18rem"
           />
         </Field>

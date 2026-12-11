@@ -1,10 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CostEstimateRecordDto } from "@imeceburada/shared";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
+import { ApiError } from "@/lib/api-client";
+import { FormError } from "@/components/form-error";
 import { ListSkeleton } from "@/components/list-skeleton";
 import { useRoleGuard } from "@/lib/use-role-guard";
 
@@ -22,13 +25,24 @@ export default function CostEstimateArchivePage() {
     queryFn: () => authFetch<CostEstimateRecordDto[]>("/cost-estimator/estimates"),
   });
 
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
   const guard = useRoleGuard("COMPANY", t("costEstimator.roleGuard"));
   if (guard) return guard;
 
   async function handleDelete(id: string) {
-    if (!window.confirm(t("costEstimator.deleteEstimateConfirm"))) return;
-    await authFetch(`/cost-estimator/estimates/${id}`, { method: "DELETE" });
-    queryClient.invalidateQueries({ queryKey: ["cost-estimates"] });
+    if (deletingId || !window.confirm(t("costEstimator.deleteEstimateConfirm"))) return;
+    setActionError(null);
+    setDeletingId(id);
+    try {
+      await authFetch(`/cost-estimator/estimates/${id}`, { method: "DELETE" });
+      queryClient.invalidateQueries({ queryKey: ["cost-estimates"] });
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : t("costEstimator.saveFailed"));
+    } finally {
+      setDeletingId(null);
+    }
   }
 
   return (
@@ -38,6 +52,8 @@ export default function CostEstimateArchivePage() {
       </Link>
 
       <h1 className="text-2xl font-semibold text-silver-300">{t("costEstimator.archivedHeading")}</h1>
+
+      <FormError error={actionError} />
 
       <div className="space-y-3">
         {isLoading && <ListSkeleton />}
@@ -51,7 +67,12 @@ export default function CostEstimateArchivePage() {
                 {formatTl(estimate.result.totalCostMin)} – {formatTl(estimate.result.totalCostMax)} ₺
               </p>
             </Link>
-            <button type="button" onClick={() => handleDelete(estimate.id)} className="text-sm text-silver-500 hover:text-red-400">
+            <button
+              type="button"
+              onClick={() => handleDelete(estimate.id)}
+              disabled={deletingId === estimate.id}
+              className="text-sm text-silver-500 hover:text-red-400 disabled:opacity-50"
+            >
               {t("costEstimator.deleteButton")}
             </button>
           </div>

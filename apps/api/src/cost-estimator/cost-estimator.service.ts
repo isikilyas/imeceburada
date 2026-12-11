@@ -279,6 +279,7 @@ export class CostEstimatorService {
     return this.prisma.costEstimate.findMany({
       where: { ownerId: user.id },
       orderBy: { createdAt: "desc" },
+      take: 200,
       select: { id: true, projectName: true, result: true, createdAt: true },
     });
   }

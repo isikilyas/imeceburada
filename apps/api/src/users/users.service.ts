@@ -174,6 +174,17 @@ export class UsersService {
 
   async updateCandidateProfile(user: RequestUser, dto: UpdateCandidateProfileDto) {
     if (user.role !== "CANDIDATE") throw new BadRequestException("Sadece adaylar profil güncelleyebilir");
+    if (dto.expectedSalaryMin != null || dto.expectedSalaryMax != null) {
+      const current = await this.prisma.candidateProfile.findUnique({
+        where: { userId: user.id },
+        select: { expectedSalaryMin: true, expectedSalaryMax: true },
+      });
+      const min = dto.expectedSalaryMin ?? current?.expectedSalaryMin ?? null;
+      const max = dto.expectedSalaryMax ?? current?.expectedSalaryMax ?? null;
+      if (min != null && max != null && min > max) {
+        throw new BadRequestException("Beklenen ücret alt sınırı üst sınırdan büyük olamaz");
+      }
+    }
     const primaryTradeCategory = dto.primaryTradeCategory
       ? await this.taxonomyService.resolveOrQueueTerm("TRADE_PROFESSION", dto.primaryTradeCategory, user.id)
       : undefined;

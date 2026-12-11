@@ -1,9 +1,10 @@
-import { IsBoolean, IsOptional, IsString, MinLength } from "class-validator";
+import { IsBoolean, IsOptional, IsString, MaxLength, MinLength } from "class-validator";
 
 export class UpdateSiteDto {
   @IsOptional()
   @IsString()
   @MinLength(2)
+  @MaxLength(100)
   name?: string;
 
   @IsOptional()
@@ -12,10 +13,12 @@ export class UpdateSiteDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(100)
   district?: string;
 
   @IsOptional()
   @IsString()
+  @MaxLength(200)
   address?: string;
 
   @IsOptional()
