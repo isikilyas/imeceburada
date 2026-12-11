@@ -86,3 +86,15 @@ export interface CostEstimateResult {
   liveWageSampleSize: number;
   liveWageAverage: number | null;
 }
+
+export interface CostEstimateRecordDto {
+  id: string;
+  projectName: string;
+  result: CostEstimateResult;
+  createdAt: string;
+}
+
+export interface CostEstimateDetailDto extends CostEstimateRecordDto {
+  input: CostEstimateInput;
+  updatedAt: string;
+}
