@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -40,6 +40,15 @@ const COMMERCIAL_TYPE_LABEL_KEYS: Record<CommercialType, string> = {
 };
 
 export default function CostEstimatorPage() {
+  const { t } = useLocale();
+  return (
+    <Suspense fallback={<p className="text-silver-500">{t("common.loading")}</p>}>
+      <CostEstimatorPageContent />
+    </Suspense>
+  );
+}
+
+function CostEstimatorPageContent() {
   const { authFetch } = useAuth();
   const { t } = useLocale();
   const router = useRouter();
