@@ -6,6 +6,7 @@ import '../../core/locale_store.dart';
 import '../../models/attendance.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/month_switcher.dart';
+import 'archived_workers_screen.dart';
 import 'new_worker_screen.dart';
 import 'worker_attendance_screen.dart';
 
@@ -56,7 +57,7 @@ class _SiteDetailScreenState extends State<SiteDetailScreen> {
         content: Text(t('attendance.archiveSiteConfirm')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t('attendance.cancelButton'))),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t('attendance.deleteButton'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t('attendance.archiveButton'))),
         ],
       ),
     );
@@ -73,7 +74,7 @@ class _SiteDetailScreenState extends State<SiteDetailScreen> {
         content: Text(t('attendance.archiveWorkerConfirm')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t('attendance.cancelButton'))),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t('attendance.deleteButton'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t('attendance.archiveButton'))),
         ],
       ),
     );
@@ -97,7 +98,18 @@ class _SiteDetailScreenState extends State<SiteDetailScreen> {
     final hasAnyWage = site?.workers.any((w) => w.summary.netEntitlement != null) ?? false;
 
     return Scaffold(
-      appBar: AppBar(title: Text(site?.name ?? '')),
+      appBar: AppBar(
+        title: Text(site?.name ?? ''),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ArchivedWorkersScreen(siteId: widget.siteId)));
+              _load();
+            },
+            child: Text(t('attendance.archiveLink')),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openNewWorker,
         backgroundColor: AppColors.gold500,
@@ -122,7 +134,7 @@ class _SiteDetailScreenState extends State<SiteDetailScreen> {
                               style: const TextStyle(color: AppColors.silver500),
                             ),
                           ),
-                          TextButton(onPressed: _archiveSite, child: Text(t('attendance.deleteButton'))),
+                          TextButton(onPressed: _archiveSite, child: Text(t('attendance.archiveButton'))),
                         ],
                       ),
                       const SizedBox(height: 12),

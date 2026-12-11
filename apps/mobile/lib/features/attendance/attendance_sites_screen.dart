@@ -5,6 +5,7 @@ import '../../core/auth_store.dart';
 import '../../core/locale_store.dart';
 import '../../models/attendance.dart';
 import '../../theme/app_theme.dart';
+import 'archived_sites_screen.dart';
 import 'new_site_screen.dart';
 import 'site_detail_screen.dart';
 
@@ -57,7 +58,18 @@ class _AttendanceSitesScreenState extends State<AttendanceSitesScreen> {
   Widget build(BuildContext context) {
     final t = context.watch<LocaleStore>().t;
     return Scaffold(
-      appBar: AppBar(title: Text(t('attendance.sitesScreenTitle'))),
+      appBar: AppBar(
+        title: Text(t('attendance.sitesScreenTitle')),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ArchivedSitesScreen()));
+              _load();
+            },
+            child: Text(t('attendance.archiveLink')),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openNewSite,
         backgroundColor: AppColors.gold500,
