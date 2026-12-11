@@ -167,13 +167,18 @@ export const LISTING_INTENT_VALUES = LISTING_INTENTS.map((l) => l.value) as [str
 /** PERSONNEL/TEAM ilanlarına aday, diğerlerine (taşeron/uzman firma/hizmet) taşeron firma başvurur. */
 export const CANDIDATE_LISTING_TYPES: ListingIntent[] = ["PERSONNEL", "TEAM"];
 
-/** Puantaj Defteri'nde bir çalışan/ekip için tek bir günün işaretlenmiş durumu. */
-export type AttendanceStatus = "PRESENT" | "HALF_DAY" | "ABSENT";
+/**
+ * Puantaj Defteri'nde bir çalışan/ekip için tek bir günün yevmiye çarpanı —
+ * 0: gelmedi, 0,5: yarım gün, 1: tam gün, 1,5/2: fazla mesai/çift yevmiye.
+ */
+export type AttendanceDayCount = 0 | 0.5 | 1 | 1.5 | 2;
 
-export const ATTENDANCE_STATUSES: { value: AttendanceStatus; label: string }[] = [
-  { value: "PRESENT", label: "Geldi" },
-  { value: "HALF_DAY", label: "Yarım Gün" },
-  { value: "ABSENT", label: "Gelmedi" },
+export const ATTENDANCE_DAY_COUNTS: { value: AttendanceDayCount; label: string }[] = [
+  { value: 0, label: "Gelmedi" },
+  { value: 0.5, label: "Yarım Gün" },
+  { value: 1, label: "Tam Gün" },
+  { value: 1.5, label: "1,5 Yevmiye" },
+  { value: 2, label: "Çift Yevmiye" },
 ];
 
 export type PayUnit = "DAILY" | "HOURLY";

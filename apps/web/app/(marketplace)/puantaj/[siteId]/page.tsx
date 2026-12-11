@@ -211,10 +211,10 @@ export default function SiteDetailPage() {
                   ) : (
                     <>
                       <span className="rounded-full bg-ink-800 px-2.5 py-1 text-silver-300">
-                        {t("attendance.presentDaysLabel")}: {worker.summary.presentDays}
+                        {t("attendance.effectiveDaysLabel")}: {worker.summary.effectiveDays}
                       </span>
                       <span className="rounded-full bg-ink-800 px-2.5 py-1 text-silver-300">
-                        {t("attendance.halfDaysLabel")}: {worker.summary.halfDays}
+                        {t("attendance.workedDaysLabel")}: {worker.summary.workedDays}
                       </span>
                       <span className="rounded-full bg-ink-800 px-2.5 py-1 text-silver-300">
                         {t("attendance.absentDaysLabel")}: {worker.summary.absentDays}

@@ -150,14 +150,6 @@ enum MaterialListingStatus {
   INACTIVE
 }
 
-/// Puantaj Defteri'ndeki bir çalışan/ekip için tek bir günün işaretlenmiş durumu.
-/// Sadece PayUnit.DAILY olan kayıtlarda kullanılır (HOURLY'de AttendanceEntry.hours kullanılır).
-enum AttendanceStatus {
-  PRESENT
-  HALF_DAY
-  ABSENT
-}
-
 /// Bir çalışan/ekip kaydının ücretlendirme birimi — günlük yevmiye mi, saatlik mi
 /// (iş makinesi operatörü gibi). Aynı şantiyedeki farklı kayıtlar farklı birimde
 /// olabilir; aynı kişi/ekip farklı işverenlerde (ayrı ConstructionSite kayıtlarında)
@@ -945,17 +937,19 @@ model AttendanceWorker {
 
 /// Bir çalışan/ekip için tek bir güne ait puantaj işareti — her tarih için en
 /// fazla bir kayıt olabilir (takvimde bir güne tekrar dokunmak var olanı günceller).
-/// worker.payUnit == DAILY ise `status` kullanılır; HOURLY ise `hours` kullanılır.
+/// worker.payUnit == DAILY ise `dayCount` kullanılır (0 / 0,5 / 1 / 1,5 / 2 yevmiye —
+/// yarım gün, tam gün, bir buçuk ve çift/fazla mesai yevmiyesini tek bir ondalık
+/// çarpanla ifade eder); HOURLY ise `hours` kullanılır.
 model AttendanceEntry {
-  id        String            @id @default(uuid())
+  id        String           @id @default(uuid())
   workerId  String
-  worker    AttendanceWorker  @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  worker    AttendanceWorker @relation(fields: [workerId], references: [id], onDelete: Cascade)
   date      DateTime
-  status    AttendanceStatus?
+  dayCount  Float?
   hours     Float?
   note      String?
-  createdAt DateTime          @default(now())
-  updatedAt DateTime          @updatedAt
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
 
   @@unique([workerId, date])
   @@index([workerId, date])

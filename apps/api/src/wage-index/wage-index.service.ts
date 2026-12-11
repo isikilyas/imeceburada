@@ -193,7 +193,7 @@ export class WageIndexService {
             WHERE aw."isArchived" = false
               AND aw."tradeCategory" IS NOT NULL
               AND aw."wageRate" IS NOT NULL
-              AND (ae.status IN ('PRESENT', 'HALF_DAY') OR ae.hours > 0)
+              AND (ae."dayCount" > 0 OR ae.hours > 0)
           )
           SELECT
             to_char(date_trunc('month', combined."occurredAt"), 'YYYY-MM') as "month",
@@ -232,7 +232,7 @@ export class WageIndexService {
             WHERE aw."isArchived" = false
               AND aw."tradeCategory" IS NOT NULL
               AND aw."wageRate" IS NOT NULL
-              AND (ae.status IN ('PRESENT', 'HALF_DAY') OR ae.hours > 0)
+              AND (ae."dayCount" > 0 OR ae.hours > 0)
           )
           SELECT
             to_char(date_trunc('month', combined."occurredAt"), 'YYYY-MM') as "month",
@@ -295,7 +295,7 @@ export class WageIndexService {
         WHERE aw."isArchived" = false
           AND aw."tradeCategory" IS NOT NULL
           AND aw."wageRate" IS NOT NULL
-          AND (ae.status IN ('PRESENT', 'HALF_DAY') OR ae.hours > 0)
+          AND (ae."dayCount" > 0 OR ae.hours > 0)
       )
       SELECT
         combined."tradeCategory" as "tradeCategory",
@@ -353,7 +353,7 @@ export class WageIndexService {
             WHERE aw."isArchived" = false
               AND aw."tradeCategory" IS NOT NULL
               AND aw."wageRate" IS NOT NULL
-              AND (ae.status IN ('PRESENT', 'HALF_DAY') OR ae.hours > 0)
+              AND (ae."dayCount" > 0 OR ae.hours > 0)
           )
           SELECT
             combined."tradeCategory" as "tradeCategory",
@@ -393,7 +393,7 @@ export class WageIndexService {
             WHERE aw."isArchived" = false
               AND aw."tradeCategory" IS NOT NULL
               AND aw."wageRate" IS NOT NULL
-              AND (ae.status IN ('PRESENT', 'HALF_DAY') OR ae.hours > 0)
+              AND (ae."dayCount" > 0 OR ae.hours > 0)
           )
           SELECT
             combined."tradeCategory" as "tradeCategory",

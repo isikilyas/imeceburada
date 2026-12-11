@@ -35,25 +35,26 @@ function parseDateOnly(date: string): Date {
 }
 
 interface SummaryInput {
-  entries: { status: string | null; hours: number | null }[];
+  entries: { dayCount: number | null; hours: number | null }[];
   advances: { amount: number }[];
   wageRate: number | null;
   payUnit: string;
 }
 
 /// payUnit === HOURLY ise gün sayımı yapılmaz, sadece toplam saat üzerinden hak
-/// ediş hesaplanır; DAILY ise saat toplanmaz, gün sayımı üzerinden hesaplanır.
+/// ediş hesaplanır; DAILY ise saat toplanmaz, dayCount'ların toplamı (0,5/1/1,5/2
+/// yevmiye çarpanları dahil) üzerinden hesaplanır.
 function computeSummary({ entries, advances, wageRate, payUnit }: SummaryInput) {
-  const presentDays = entries.filter((e) => e.status === "PRESENT").length;
-  const halfDays = entries.filter((e) => e.status === "HALF_DAY").length;
-  const absentDays = entries.filter((e) => e.status === "ABSENT").length;
-  const effectiveDays = presentDays + halfDays * 0.5;
+  const dayCounts = entries.map((e) => e.dayCount).filter((d): d is number => d != null);
+  const workedDays = dayCounts.filter((d) => d > 0).length;
+  const absentDays = dayCounts.filter((d) => d === 0).length;
+  const effectiveDays = dayCounts.reduce((sum, d) => sum + d, 0);
   const totalHours = entries.reduce((sum, e) => sum + (e.hours ?? 0), 0);
   const totalAdvances = advances.reduce((sum, a) => sum + a.amount, 0);
   const grossEntitlement =
     wageRate == null ? null : Math.round((payUnit === "HOURLY" ? totalHours : effectiveDays) * wageRate);
   const netEntitlement = grossEntitlement != null ? grossEntitlement - totalAdvances : null;
-  return { presentDays, halfDays, absentDays, effectiveDays, totalHours, totalAdvances, grossEntitlement, netEntitlement };
+  return { workedDays, absentDays, effectiveDays, totalHours, totalAdvances, grossEntitlement, netEntitlement };
 }
 
 @Injectable()
@@ -142,15 +143,15 @@ export class AttendanceService {
     const day = parseDateOnly(date);
     if (worker.payUnit === "HOURLY") {
       if (dto.hours == null) throw new BadRequestException("Saatlik kayıtlarda saat girilmesi gerekiyor");
-    } else if (dto.status == null) {
-      throw new BadRequestException("Günlük kayıtlarda durum (geldi/yarım gün/gelmedi) girilmesi gerekiyor");
+    } else if (dto.dayCount == null) {
+      throw new BadRequestException("Günlük kayıtlarda yevmiye (0,5/1/1,5/2) girilmesi gerekiyor");
     }
-    const status = worker.payUnit === "HOURLY" ? null : dto.status;
+    const dayCount = worker.payUnit === "HOURLY" ? null : dto.dayCount;
     const hours = worker.payUnit === "HOURLY" ? dto.hours : null;
     return this.prisma.attendanceEntry.upsert({
       where: { workerId_date: { workerId, date: day } },
-      update: { status, hours, note: dto.note ?? null },
-      create: { workerId, date: day, status, hours, note: dto.note ?? null },
+      update: { dayCount, hours, note: dto.note ?? null },
+      create: { workerId, date: day, dayCount, hours, note: dto.note ?? null },
     });
   }
 
