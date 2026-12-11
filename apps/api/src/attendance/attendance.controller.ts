@@ -24,8 +24,8 @@ export class AttendanceController {
   constructor(private attendanceService: AttendanceService) {}
 
   @Get("sites")
-  listSites(@CurrentUser() user: RequestUser) {
-    return this.attendanceService.listSites(user);
+  listSites(@CurrentUser() user: RequestUser, @Query("archived") archived?: string) {
+    return this.attendanceService.listSites(user, archived === "true");
   }
 
   @Post("sites")
@@ -43,9 +43,19 @@ export class AttendanceController {
     return this.attendanceService.updateSite(user, id, dto);
   }
 
+  @Delete("sites/:id")
+  deleteSite(@CurrentUser() user: RequestUser, @Param("id") id: string) {
+    return this.attendanceService.deleteSite(user, id);
+  }
+
   @Post("sites/:id/workers")
   createWorker(@CurrentUser() user: RequestUser, @Param("id") id: string, @Body() dto: CreateWorkerDto) {
     return this.attendanceService.createWorker(user, id, dto);
+  }
+
+  @Get("sites/:id/workers")
+  listWorkers(@CurrentUser() user: RequestUser, @Param("id") id: string, @Query("archived") archived?: string) {
+    return this.attendanceService.listWorkers(user, id, archived === "true");
   }
 
   @Get("workers/:id")
@@ -56,6 +66,11 @@ export class AttendanceController {
   @Patch("workers/:id")
   updateWorker(@CurrentUser() user: RequestUser, @Param("id") id: string, @Body() dto: UpdateWorkerDto) {
     return this.attendanceService.updateWorker(user, id, dto);
+  }
+
+  @Delete("workers/:id")
+  deleteWorker(@CurrentUser() user: RequestUser, @Param("id") id: string) {
+    return this.attendanceService.deleteWorker(user, id);
   }
 
   @Put("workers/:id/entries/:date")

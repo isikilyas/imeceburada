@@ -67,13 +67,18 @@ export default function AttendanceSitesPage() {
           <h1 className="text-2xl font-semibold text-silver-300">{t("attendance.pageHeading")}</h1>
           <p className="mt-1 text-sm text-silver-500">{t("attendance.pageSubheading")}</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowForm((v) => !v)}
-          className="whitespace-nowrap rounded-md bg-gold-500 px-3 py-2 text-sm font-medium text-ink-950 hover:bg-gold-400"
-        >
-          {t("attendance.newSiteButton")}
-        </button>
+        <div className="flex shrink-0 items-center gap-3">
+          <Link href="/puantaj/arsiv" className="whitespace-nowrap text-sm text-silver-500 hover:text-gold-400">
+            {t("attendance.archiveLink")}
+          </Link>
+          <button
+            type="button"
+            onClick={() => setShowForm((v) => !v)}
+            className="whitespace-nowrap rounded-md bg-gold-500 px-3 py-2 text-sm font-medium text-ink-950 hover:bg-gold-400"
+          >
+            {t("attendance.newSiteButton")}
+          </button>
+        </div>
       </div>
 
       {showForm && (
