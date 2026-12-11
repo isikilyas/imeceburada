@@ -120,8 +120,12 @@ class _CostEstimatorScreenState extends State<CostEstimatorScreen> {
         _poolAreaController.text = _fieldText(input['poolArea']);
       });
       _scheduleCalculate();
-    } catch (_) {
-      // sessizce yoksay — form boş kalır, kullanıcı baştan girebilir
+    } catch (err) {
+      // form boş kalır, kullanıcı baştan girebilir — ama neden boş kaldığını bilmeli
+      if (!mounted) return;
+      final t = context.read<LocaleStore>().t;
+      final message = err is ApiException ? err.message : t('costEstimator.saveFailed');
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     }
   }
 

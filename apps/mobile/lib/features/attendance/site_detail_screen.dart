@@ -23,6 +23,16 @@ class _SiteDetailScreenState extends State<SiteDetailScreen> {
   String? _error;
   ConstructionSiteDetail? _site;
   String _month = currentMonth();
+  bool _isArchivingSite = false;
+  String? _archivingWorkerId;
+
+  void _showActionError(Object err) {
+    final t = context.read<LocaleStore>().t;
+    final message = err is ApiException ? err.message : t('attendance.actionFailed');
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
 
   @override
   void initState() {
@@ -61,9 +71,15 @@ class _SiteDetailScreenState extends State<SiteDetailScreen> {
         ],
       ),
     );
-    if (confirmed != true || !mounted) return;
-    await context.read<AuthStore>().authorizedPatch('/attendance/sites/${widget.siteId}', body: {'isArchived': true});
-    if (mounted) Navigator.of(context).pop();
+    if (confirmed != true || !mounted || _isArchivingSite) return;
+    setState(() => _isArchivingSite = true);
+    try {
+      await context.read<AuthStore>().authorizedPatch('/attendance/sites/${widget.siteId}', body: {'isArchived': true});
+      if (mounted) Navigator.of(context).pop();
+    } catch (err) {
+      _showActionError(err);
+      if (mounted) setState(() => _isArchivingSite = false);
+    }
   }
 
   Future<void> _archiveWorker(String workerId) async {
@@ -78,9 +94,16 @@ class _SiteDetailScreenState extends State<SiteDetailScreen> {
         ],
       ),
     );
-    if (confirmed != true || !mounted) return;
-    await context.read<AuthStore>().authorizedPatch('/attendance/workers/$workerId', body: {'isArchived': true});
-    _load();
+    if (confirmed != true || !mounted || _archivingWorkerId != null) return;
+    setState(() => _archivingWorkerId = workerId);
+    try {
+      await context.read<AuthStore>().authorizedPatch('/attendance/workers/$workerId', body: {'isArchived': true});
+      await _load();
+    } catch (err) {
+      _showActionError(err);
+    } finally {
+      if (mounted) setState(() => _archivingWorkerId = null);
+    }
   }
 
   Future<void> _openNewWorker() async {
@@ -134,7 +157,7 @@ class _SiteDetailScreenState extends State<SiteDetailScreen> {
                               style: const TextStyle(color: AppColors.silver500),
                             ),
                           ),
-                          TextButton(onPressed: _archiveSite, child: Text(t('attendance.archiveButton'))),
+                          TextButton(onPressed: _isArchivingSite ? null : _archiveSite, child: Text(t('attendance.archiveButton'))),
                         ],
                       ),
                       const SizedBox(height: 12),
@@ -192,7 +215,7 @@ class _SiteDetailScreenState extends State<SiteDetailScreen> {
                                       ),
                                     ),
                                     IconButton(
-                                      onPressed: () => _archiveWorker(worker.id),
+                                      onPressed: _archivingWorkerId == worker.id ? null : () => _archiveWorker(worker.id),
                                       icon: const Icon(Icons.archive_outlined, color: AppColors.silver500, size: 20),
                                     ),
                                   ],

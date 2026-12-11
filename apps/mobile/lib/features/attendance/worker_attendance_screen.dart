@@ -45,6 +45,16 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
   String _month = currentMonth();
   String? _editingDate;
   final _hoursController = TextEditingController();
+  bool _isDayActionPending = false;
+  String? _deletingAdvanceId;
+
+  void _showActionError(Object err) {
+    final t = context.read<LocaleStore>().t;
+    final message = err is ApiException ? err.message : t('attendance.actionFailed');
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
 
   @override
   void dispose() {
@@ -89,27 +99,51 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
   }
 
   Future<void> _selectDayCount(String dateStr, double value) async {
-    await context.read<AuthStore>().authorizedPut('/attendance/workers/${widget.workerId}/entries/$dateStr', body: {'dayCount': value});
-    setState(() => _editingDate = null);
-    _load();
+    if (_isDayActionPending) return;
+    setState(() => _isDayActionPending = true);
+    try {
+      await context.read<AuthStore>().authorizedPut('/attendance/workers/${widget.workerId}/entries/$dateStr', body: {'dayCount': value});
+      if (mounted) setState(() => _editingDate = null);
+      await _load();
+    } catch (err) {
+      _showActionError(err);
+    } finally {
+      if (mounted) setState(() => _isDayActionPending = false);
+    }
   }
 
   Future<void> _saveHours() async {
+    if (_isDayActionPending) return;
     final date = _editingDate;
     if (date == null) return;
     final hours = double.tryParse(_hoursController.text.trim());
     if (hours == null) return;
-    await context.read<AuthStore>().authorizedPut('/attendance/workers/${widget.workerId}/entries/$date', body: {'hours': hours});
-    setState(() => _editingDate = null);
-    _load();
+    setState(() => _isDayActionPending = true);
+    try {
+      await context.read<AuthStore>().authorizedPut('/attendance/workers/${widget.workerId}/entries/$date', body: {'hours': hours});
+      if (mounted) setState(() => _editingDate = null);
+      await _load();
+    } catch (err) {
+      _showActionError(err);
+    } finally {
+      if (mounted) setState(() => _isDayActionPending = false);
+    }
   }
 
   Future<void> _clearDay() async {
+    if (_isDayActionPending) return;
     final date = _editingDate;
     if (date == null) return;
-    await context.read<AuthStore>().authorizedDelete('/attendance/workers/${widget.workerId}/entries/$date');
-    setState(() => _editingDate = null);
-    _load();
+    setState(() => _isDayActionPending = true);
+    try {
+      await context.read<AuthStore>().authorizedDelete('/attendance/workers/${widget.workerId}/entries/$date');
+      if (mounted) setState(() => _editingDate = null);
+      await _load();
+    } catch (err) {
+      _showActionError(err);
+    } finally {
+      if (mounted) setState(() => _isDayActionPending = false);
+    }
   }
 
   Future<void> _deleteAdvance(String advanceId) async {
@@ -124,9 +158,16 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
         ],
       ),
     );
-    if (confirmed != true || !mounted) return;
-    await context.read<AuthStore>().authorizedDelete('/attendance/advances/$advanceId');
-    _load();
+    if (confirmed != true || !mounted || _deletingAdvanceId != null) return;
+    setState(() => _deletingAdvanceId = advanceId);
+    try {
+      await context.read<AuthStore>().authorizedDelete('/attendance/advances/$advanceId');
+      await _load();
+    } catch (err) {
+      _showActionError(err);
+    } finally {
+      if (mounted) setState(() => _deletingAdvanceId = null);
+    }
   }
 
   Future<void> _openNewAdvance() async {
@@ -322,8 +363,8 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  FilledButton(onPressed: _saveHours, child: Text(t('attendance.saveButton'))),
-                  TextButton(onPressed: _clearDay, child: Text(t('attendance.clearDayButton'))),
+                  FilledButton(onPressed: _isDayActionPending ? null : _saveHours, child: Text(t('attendance.saveButton'))),
+                  TextButton(onPressed: _isDayActionPending ? null : _clearDay, child: Text(t('attendance.clearDayButton'))),
                 ],
               ),
             ),
@@ -348,10 +389,10 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
                         foregroundColor: _dayCountColor(value),
                         side: BorderSide(color: _dayCountColor(value)),
                       ),
-                      onPressed: () => _selectDayCount(_editingDate!, value),
+                      onPressed: _isDayActionPending ? null : () => _selectDayCount(_editingDate!, value),
                       child: Text(_formatDayCount(value)),
                     ),
-                  TextButton(onPressed: _clearDay, child: Text(t('attendance.clearDayButton'))),
+                  TextButton(onPressed: _isDayActionPending ? null : _clearDay, child: Text(t('attendance.clearDayButton'))),
                 ],
               ),
             ),
@@ -449,7 +490,7 @@ class _WorkerAttendanceScreenState extends State<WorkerAttendanceScreen> {
                       ),
                     ),
                     IconButton(
-                      onPressed: () => _deleteAdvance(a.id),
+                      onPressed: _deletingAdvanceId == a.id ? null : () => _deleteAdvance(a.id),
                       icon: const Icon(Icons.delete_outline, color: AppColors.silver500, size: 18),
                     ),
                   ],

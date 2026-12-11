@@ -75,6 +75,7 @@ const Map<String, Map<String, String>> attendanceDict = {
     'attendance.deleteButton': 'Sil',
     'attendance.deleteAdvanceConfirm': 'Bu avans kaydını silmek istediğine emin misin?',
     'attendance.createFailed': 'Kayıt oluşturulamadı',
+    'attendance.actionFailed': 'İşlem gerçekleştirilemedi. Lütfen tekrar deneyin.',
     'attendance.connectionError': 'Bağlantı hatası, tekrar deneyin',
   },
   'en': {
@@ -152,6 +153,7 @@ const Map<String, Map<String, String>> attendanceDict = {
     'attendance.deleteButton': 'Delete',
     'attendance.deleteAdvanceConfirm': 'Delete this advance record?',
     'attendance.createFailed': "Couldn't create record",
+    'attendance.actionFailed': 'Action failed. Please try again.',
     'attendance.connectionError': 'Connection error, try again',
   },
   'de': {
@@ -230,6 +232,7 @@ const Map<String, Map<String, String>> attendanceDict = {
     'attendance.deleteButton': 'Löschen',
     'attendance.deleteAdvanceConfirm': 'Diesen Vorschuss löschen?',
     'attendance.createFailed': 'Eintrag konnte nicht erstellt werden',
+    'attendance.actionFailed': 'Aktion fehlgeschlagen. Bitte versuchen Sie es erneut.',
     'attendance.connectionError': 'Verbindungsfehler, bitte erneut versuchen',
   },
   'ru': {
@@ -308,6 +311,7 @@ const Map<String, Map<String, String>> attendanceDict = {
     'attendance.deleteButton': 'Удалить',
     'attendance.deleteAdvanceConfirm': 'Удалить эту запись об авансе?',
     'attendance.createFailed': 'Не удалось создать запись',
+    'attendance.actionFailed': 'Действие не выполнено. Попробуйте снова.',
     'attendance.connectionError': 'Ошибка соединения, попробуйте снова',
   },
   'ar': {
@@ -384,6 +388,7 @@ const Map<String, Map<String, String>> attendanceDict = {
     'attendance.deleteButton': 'حذف',
     'attendance.deleteAdvanceConfirm': 'حذف سجل هذه السلفة؟',
     'attendance.createFailed': 'تعذر إنشاء السجل',
+    'attendance.actionFailed': 'فشلت العملية. حاول مرة أخرى.',
     'attendance.connectionError': 'خطأ في الاتصال، حاول مرة أخرى',
   },
   'es': {
@@ -462,6 +467,7 @@ const Map<String, Map<String, String>> attendanceDict = {
     'attendance.deleteButton': 'Eliminar',
     'attendance.deleteAdvanceConfirm': '¿Eliminar este registro de anticipo?',
     'attendance.createFailed': 'No se pudo crear el registro',
+    'attendance.actionFailed': 'La acción falló. Inténtalo de nuevo.',
     'attendance.connectionError': 'Error de conexión, intenta de nuevo',
   },
   'fr': {
@@ -540,6 +546,7 @@ const Map<String, Map<String, String>> attendanceDict = {
     'attendance.deleteButton': 'Supprimer',
     'attendance.deleteAdvanceConfirm': 'Supprimer cette avance ?',
     'attendance.createFailed': "Impossible de créer l'enregistrement",
+    'attendance.actionFailed': "L'action a échoué. Veuillez réessayer.",
     'attendance.connectionError': 'Erreur de connexion, réessayez',
   },
 };
