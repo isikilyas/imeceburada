@@ -19,6 +19,8 @@ class AppColors {
 
   static const red400 = Color(0xFFF87171);
   static const green400 = Color(0xFF4ADE80);
+  static const blue400 = Color(0xFF60A5FA);
+  static const purple400 = Color(0xFFC084FC);
 }
 
 ThemeData buildAppTheme() {

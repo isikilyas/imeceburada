@@ -1,6 +1,10 @@
+/// worker.payUnit == DAILY ise günlük giriş 0 / 0,5 / 1 / 1,5 / 2 yevmiye
+/// çarpanıyla yapılır — yarım gün, tam gün, bir buçuk ve çift/fazla mesai
+/// yevmiyesini tek bir ondalık değerle ifade eder.
+const List<double> attendanceDayCountOptions = [0, 0.5, 1, 1.5, 2];
+
 class AttendanceSummary {
-  final int presentDays;
-  final int halfDays;
+  final int workedDays;
   final int absentDays;
   final double effectiveDays;
   final double totalHours;
@@ -9,8 +13,7 @@ class AttendanceSummary {
   final int? netEntitlement;
 
   const AttendanceSummary({
-    required this.presentDays,
-    required this.halfDays,
+    required this.workedDays,
     required this.absentDays,
     required this.effectiveDays,
     required this.totalHours,
@@ -20,8 +23,7 @@ class AttendanceSummary {
   });
 
   factory AttendanceSummary.fromJson(Map<String, dynamic> json) => AttendanceSummary(
-        presentDays: json['presentDays'] as int,
-        halfDays: json['halfDays'] as int,
+        workedDays: json['workedDays'] as int,
         absentDays: json['absentDays'] as int,
         effectiveDays: (json['effectiveDays'] as num).toDouble(),
         totalHours: (json['totalHours'] as num?)?.toDouble() ?? 0,
@@ -127,15 +129,15 @@ class ConstructionSiteDetail {
 
 class AttendanceEntry {
   final String date; // "YYYY-MM-DD..." ISO
-  final String? status; // PRESENT | HALF_DAY | ABSENT — sadece DAILY'de
+  final double? dayCount; // 0 / 0.5 / 1 / 1.5 / 2 — sadece DAILY'de
   final double? hours; // sadece HOURLY'de
   final String? note;
 
-  const AttendanceEntry({required this.date, this.status, this.hours, this.note});
+  const AttendanceEntry({required this.date, this.dayCount, this.hours, this.note});
 
   factory AttendanceEntry.fromJson(Map<String, dynamic> json) => AttendanceEntry(
         date: json['date'] as String,
-        status: json['status'] as String?,
+        dayCount: (json['dayCount'] as num?)?.toDouble(),
         hours: (json['hours'] as num?)?.toDouble(),
         note: json['note'] as String?,
       );

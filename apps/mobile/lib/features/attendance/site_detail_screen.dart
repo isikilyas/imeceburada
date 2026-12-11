@@ -192,8 +192,8 @@ class _SiteDetailScreenState extends State<SiteDetailScreen> {
                                   children: worker.payUnit == PayUnit.hourly
                                       ? [_Badge(text: '${t('attendance.totalHoursLabel')}: ${worker.summary.totalHours}')]
                                       : [
-                                          _Badge(text: '${t('attendance.presentDaysLabel')}: ${worker.summary.presentDays}'),
-                                          _Badge(text: '${t('attendance.halfDaysLabel')}: ${worker.summary.halfDays}'),
+                                          _Badge(text: '${t('attendance.effectiveDaysLabel')}: ${worker.summary.effectiveDays}'),
+                                          _Badge(text: '${t('attendance.workedDaysLabel')}: ${worker.summary.workedDays}'),
                                           _Badge(text: '${t('attendance.absentDaysLabel')}: ${worker.summary.absentDays}'),
                                         ],
                                 ),
