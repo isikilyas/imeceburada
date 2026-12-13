@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { CANDIDATE_LISTING_TYPES, JobMatchDto, ListingIntent } from "@imeceburada/shared";
 import { PrismaService } from "../prisma/prisma.service";
 import { UsersService } from "../users/users.service";
@@ -12,6 +12,11 @@ import { SearchJobsDto } from "./dto/search-jobs.dto";
 /** Puanlanan havuzu makul boyutta tutmak için — sıralama sonrası zaten en iyi MAX_MATCH_RESULTS gösterilir. */
 const MATCH_CANDIDATE_POOL_SIZE = 50;
 const MAX_MATCH_RESULTS = 20;
+
+const JOB_POSTER_INCLUDE = {
+  company: true,
+  postingSubcontractor: true,
+} as const;
 
 @Injectable()
 export class JobsService {
@@ -27,7 +32,10 @@ export class JobsService {
 
     const baseWhere = {
       status: "ACTIVE" as const,
-      company: { user: { deactivatedAt: null } },
+      OR: [
+        { companyId: { not: null }, company: { user: { deactivatedAt: null } } },
+        { postingSubcontractorId: { not: null }, postingSubcontractor: { user: { deactivatedAt: null } } },
+      ],
       ...(query.listingType ? { listingType: query.listingType } : {}),
       ...(query.tradeCategory ? { tradeCategory: query.tradeCategory } : {}),
       ...(query.city ? { city: query.city } : {}),
@@ -38,9 +46,13 @@ export class JobsService {
       ...baseWhere,
       ...(query.q
         ? {
-            OR: [
-              { title: { contains: query.q, mode: "insensitive" as const } },
-              { description: { contains: query.q, mode: "insensitive" as const } },
+            AND: [
+              {
+                OR: [
+                  { title: { contains: query.q, mode: "insensitive" as const } },
+                  { description: { contains: query.q, mode: "insensitive" as const } },
+                ],
+              },
             ],
           }
         : {}),
@@ -49,7 +61,7 @@ export class JobsService {
     let [items, total] = await Promise.all([
       this.prisma.jobPosting.findMany({
         where,
-        include: { company: true },
+        include: JOB_POSTER_INCLUDE,
         orderBy: [{ isUrgent: "desc" }, { createdAt: "desc" }],
         skip: (page - 1) * pageSize,
         take: pageSize,
@@ -61,7 +73,7 @@ export class JobsService {
     if (items.length === 0 && query.q) {
       const pool = await this.prisma.jobPosting.findMany({
         where: baseWhere,
-        include: { company: true },
+        include: JOB_POSTER_INCLUDE,
         orderBy: { createdAt: "desc" },
         take: FUZZY_SEARCH_POOL_SIZE,
       });
@@ -70,11 +82,11 @@ export class JobsService {
       resultPage = 1;
     }
 
-    const reviewByUserId = await this.getReviewSummariesByUserId(items.map((i) => i.company.userId));
+    const reviewByUserId = await this.getReviewSummariesByUserId(items.map((i) => this.posterUserId(i)));
     return {
       items: items.map((item) => ({
         ...this.toDto(item),
-        ...(reviewByUserId.get(item.company.userId) ?? { averageRating: null, reviewCount: 0 }),
+        ...(reviewByUserId.get(this.posterUserId(item)) ?? { averageRating: null, reviewCount: 0 }),
       })),
       total,
       page: resultPage,
@@ -85,12 +97,16 @@ export class JobsService {
   async findOne(id: string) {
     const job = await this.prisma.jobPosting.findUnique({
       where: { id },
-      include: { company: { include: { user: true, portfolioItems: { orderBy: { createdAt: "desc" } } } } },
+      include: {
+        company: { include: { user: true, portfolioItems: { orderBy: { createdAt: "desc" } } } },
+        postingSubcontractor: { include: { user: true, portfolioItems: { orderBy: { createdAt: "desc" } } } },
+      },
     });
-    if (!job || job.company.user.deactivatedAt) throw new NotFoundException("İlan bulunamadı");
+    const poster = job ? (job.company ?? job.postingSubcontractor) : null;
+    if (!job || !poster || poster.user.deactivatedAt) throw new NotFoundException("İlan bulunamadı");
 
     const reviewAggregate = await this.prisma.review.aggregate({
-      where: { targetUserId: job.company.userId },
+      where: { targetUserId: poster.userId },
       _avg: { rating: true },
       _count: true,
     });
@@ -98,7 +114,7 @@ export class JobsService {
       ...this.toDto(job),
       averageRating: reviewAggregate._avg.rating,
       reviewCount: reviewAggregate._count,
-      companyPortfolioItems: job.company.portfolioItems.map((p) => ({
+      companyPortfolioItems: poster.portfolioItems.map((p) => ({
         id: p.id,
         title: p.title,
         photoUrls: p.photoUrls,
@@ -123,35 +139,72 @@ export class JobsService {
     return new Map(groups.map((g) => [g.targetUserId, { averageRating: g._avg.rating, reviewCount: g._count }]));
   }
 
+  private posterUserId(job: { company: { userId: string } | null; postingSubcontractor: { userId: string } | null }): string {
+    return (job.company ?? job.postingSubcontractor)?.userId ?? "";
+  }
+
   async findMine(user: RequestUser) {
+    if (user.role === "SUBCONTRACTOR") {
+      const postingSubcontractorId = await this.usersService.getSubcontractorProfileIdForUser(user.id);
+      const jobs = await this.prisma.jobPosting.findMany({
+        where: { postingSubcontractorId },
+        include: JOB_POSTER_INCLUDE,
+        orderBy: { createdAt: "desc" },
+      });
+      return jobs.map(this.toDto);
+    }
     const companyId = await this.usersService.getCompanyProfileIdForUser(user.id);
     const jobs = await this.prisma.jobPosting.findMany({
       where: { companyId },
-      include: { company: true },
+      include: JOB_POSTER_INCLUDE,
       orderBy: { createdAt: "desc" },
     });
     return jobs.map(this.toDto);
   }
 
   async create(user: RequestUser, dto: CreateJobDto) {
-    const companyId = await this.usersService.getCompanyProfileIdForUser(user.id);
     const tradeCategory = await this.taxonomyService.resolveOrQueueTerm(
       "TRADE_PROFESSION",
       dto.tradeCategory,
       user.id,
     );
+
+    if (user.role === "SUBCONTRACTOR") {
+      if (!CANDIDATE_LISTING_TYPES.includes(dto.listingType)) {
+        throw new BadRequestException(
+          "Taşeron firmalar sadece kendi ekibi için Personel/Ekip Arıyorum ilanı açabilir",
+        );
+      }
+      const postingSubcontractorId = await this.usersService.getSubcontractorProfileIdForUser(user.id);
+      const job = await this.prisma.jobPosting.create({
+        data: { ...dto, tradeCategory, postingSubcontractorId },
+        include: JOB_POSTER_INCLUDE,
+      });
+      return this.toDto(job);
+    }
+
+    const companyId = await this.usersService.getCompanyProfileIdForUser(user.id);
     const job = await this.prisma.jobPosting.create({
       data: { ...dto, tradeCategory, companyId },
-      include: { company: true },
+      include: JOB_POSTER_INCLUDE,
     });
     return this.toDto(job);
   }
 
   async update(user: RequestUser, id: string, dto: UpdateJobDto) {
-    const companyId = await this.usersService.getCompanyProfileIdForUser(user.id);
     const job = await this.prisma.jobPosting.findUnique({ where: { id } });
     if (!job) throw new NotFoundException("İlan bulunamadı");
-    if (job.companyId !== companyId) throw new ForbiddenException("Bu ilanı düzenleme yetkiniz yok");
+    await this.assertOwnership(user, job);
+
+    if (
+      user.role === "SUBCONTRACTOR" &&
+      dto.listingType &&
+      !CANDIDATE_LISTING_TYPES.includes(dto.listingType)
+    ) {
+      throw new BadRequestException(
+        "Taşeron firmalar sadece kendi ekibi için Personel/Ekip Arıyorum ilanı açabilir",
+      );
+    }
 
     const tradeCategory = dto.tradeCategory
       ? await this.taxonomyService.resolveOrQueueTerm("TRADE_PROFESSION", dto.tradeCategory, user.id)
@@ -159,19 +212,34 @@ export class JobsService {
     const updated = await this.prisma.jobPosting.update({
       where: { id },
       data: { ...dto, ...(tradeCategory ? { tradeCategory } : {}) },
-      include: { company: true },
+      include: JOB_POSTER_INCLUDE,
     });
     return this.toDto(updated);
   }
 
   async remove(user: RequestUser, id: string) {
-    const companyId = await this.usersService.getCompanyProfileIdForUser(user.id);
     const job = await this.prisma.jobPosting.findUnique({ where: { id } });
     if (!job) throw new NotFoundException("İlan bulunamadı");
-    if (job.companyId !== companyId) throw new ForbiddenException("Bu ilanı silme yetkiniz yok");
+    await this.assertOwnership(user, job);
 
     await this.prisma.jobPosting.update({ where: { id }, data: { status: "CLOSED" } });
     return { success: true };
+  }
+
+  /** İlanın sahibi (COMPANY ya da kendi ekibi için açan SUBCONTRACTOR) çağıran kullanıcı mı — update/remove/getMatches ortak kontrolü. */
+  private async assertOwnership(
+    user: RequestUser,
+    job: { companyId: string | null; postingSubcontractorId: string | null },
+  ): Promise<void> {
+    if (user.role === "SUBCONTRACTOR") {
+      const postingSubcontractorId = await this.usersService.getSubcontractorProfileIdForUser(user.id);
+      if (job.postingSubcontractorId !== postingSubcontractorId) {
+        throw new ForbiddenException("Bu ilan üzerinde yetkiniz yok");
+      }
+      return;
+    }
+    const companyId = await this.usersService.getCompanyProfileIdForUser(user.id);
+    if (job.companyId !== companyId) throw new ForbiddenException("Bu ilan üzerinde yetkiniz yok");
   }
 
   /**
@@ -181,10 +249,9 @@ export class JobsService {
    * kullanmaz, sonuç anında ve açıklanabilir (her eşleşme "neden" etiketleriyle gelir).
    */
   async getMatches(user: RequestUser, jobId: string): Promise<JobMatchDto[]> {
-    const companyId = await this.usersService.getCompanyProfileIdForUser(user.id);
     const job = await this.prisma.jobPosting.findUnique({ where: { id: jobId } });
     if (!job) throw new NotFoundException("İlan bulunamadı");
-    if (job.companyId !== companyId) throw new ForbiddenException("Bu ilanın eşleşmelerini görme yetkiniz yok");
+    await this.assertOwnership(user, job);
 
     const isCandidateListing = CANDIDATE_LISTING_TYPES.includes(job.listingType as ListingIntent);
 
@@ -326,7 +393,8 @@ export class JobsService {
 
   private toDto = (job: {
     id: string;
-    companyId: string;
+    companyId: string | null;
+    postingSubcontractorId: string | null;
     title: string;
     listingType: string;
     tradeCategory: string;
@@ -339,23 +407,28 @@ export class JobsService {
     description: string;
     status: string;
     createdAt: Date;
-    company: { companyName: string; phoneVerifiedAt: Date | null };
-  }) => ({
-    id: job.id,
-    companyId: job.companyId,
-    companyName: job.company.companyName,
-    companyVerified: !!job.company.phoneVerifiedAt,
-    title: job.title,
-    listingType: job.listingType,
-    tradeCategory: job.tradeCategory,
-    city: job.city,
-    district: job.district,
-    employmentType: job.employmentType,
-    salaryMin: job.salaryMin,
-    salaryMax: job.salaryMax,
-    isUrgent: job.isUrgent,
-    description: job.description,
-    status: job.status,
-    createdAt: job.createdAt.toISOString(),
-  });
+    company: { companyName: string; phoneVerifiedAt: Date | null } | null;
+    postingSubcontractor: { companyName: string; phoneVerifiedAt: Date | null } | null;
+  }) => {
+    const poster = job.company ?? job.postingSubcontractor;
+    return {
+      id: job.id,
+      companyId: (job.companyId ?? job.postingSubcontractorId) as string,
+      companyName: poster?.companyName ?? "",
+      companyVerified: !!poster?.phoneVerifiedAt,
+      posterType: (job.company ? "COMPANY" : "SUBCONTRACTOR") as "COMPANY" | "SUBCONTRACTOR",
+      title: job.title,
+      listingType: job.listingType,
+      tradeCategory: job.tradeCategory,
+      city: job.city,
+      district: job.district,
+      employmentType: job.employmentType,
+      salaryMin: job.salaryMin,
+      salaryMax: job.salaryMax,
+      isUrgent: job.isUrgent,
+      description: job.description,
+      status: job.status,
+      createdAt: job.createdAt.toISOString(),
+    };
+  };
 }

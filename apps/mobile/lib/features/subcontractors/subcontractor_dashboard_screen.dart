@@ -13,6 +13,7 @@ import '../../widgets/photo_uploader.dart';
 import '../../widgets/portfolio_section.dart';
 import '../../widgets/province_district_picker.dart';
 import '../../widgets/trade_category_picker.dart';
+import '../jobs/company_jobs_screen.dart';
 import '../membership/membership_screen.dart';
 
 class SubcontractorDashboardScreen extends StatefulWidget {
@@ -127,6 +128,14 @@ class _SubcontractorDashboardScreenState extends State<SubcontractorDashboardScr
       appBar: AppBar(
         title: Text(t('subcontractors.dashboard.title')),
         actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => const CompanyJobsScreen(listingTypeOptions: subcontractorListingIntents),
+              ),
+            ),
+            child: Text(t('subcontractors.dashboard.myJobsButton')),
+          ),
           TextButton(
             onPressed: () =>
                 Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MembershipScreen())),

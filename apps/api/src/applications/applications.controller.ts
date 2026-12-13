@@ -26,7 +26,7 @@ export class ApplicationsController {
     return this.applicationsService.findMine(user);
   }
 
-  @Roles("COMPANY")
+  @Roles("COMPANY", "SUBCONTRACTOR")
   @Get("job/:jobId")
   findForJob(@CurrentUser() user: RequestUser, @Param("jobId") jobId: string) {
     return this.applicationsService.findForJob(user, jobId);
@@ -45,7 +45,7 @@ export class ApplicationsController {
     res.download(filePath, fileName);
   }
 
-  @Roles("COMPANY")
+  @Roles("COMPANY", "SUBCONTRACTOR")
   @Patch(":id/status")
   updateStatus(
     @CurrentUser() user: RequestUser,

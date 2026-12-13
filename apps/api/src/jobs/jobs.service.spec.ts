@@ -37,4 +37,23 @@ describe("JobsService.toDto", () => {
 
     expect(dto.companyVerified).toBe(false);
   });
+
+  it("resolves name/verified/posterType from postingSubcontractor when the job has no company (taşeron kendi ekibi için açtığı ilan)", () => {
+    const dto = (
+      service as unknown as {
+        toDto: (j: unknown) => { companyId: string; companyName: string; companyVerified: boolean; posterType: string };
+      }
+    ).toDto({
+      ...baseJob,
+      companyId: null,
+      postingSubcontractorId: "subcontractor-1",
+      company: null,
+      postingSubcontractor: { companyName: "Taşeron A.Ş.", phoneVerifiedAt: new Date() },
+    });
+
+    expect(dto.companyId).toBe("subcontractor-1");
+    expect(dto.companyName).toBe("Taşeron A.Ş.");
+    expect(dto.companyVerified).toBe(true);
+    expect(dto.posterType).toBe("SUBCONTRACTOR");
+  });
 });

@@ -24,6 +24,8 @@ export class SiteRequestsController {
     return this.siteRequestsService.findMine(user);
   }
 
+  /** Detay — misafir kullanıcı içerik göremesin diye giriş zorunlu. */
+  @UseGuards(JwtAuthGuard)
   @Get(":id")
   findOne(@Param("id") id: string) {
     return this.siteRequestsService.findOne(id);

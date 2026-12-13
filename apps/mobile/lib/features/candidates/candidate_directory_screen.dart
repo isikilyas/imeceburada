@@ -9,6 +9,7 @@ import '../../models/candidate_directory.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/directory_filter_bar.dart';
 import '../../widgets/star_rating.dart';
+import '../auth/login_screen.dart';
 import 'candidate_detail_screen.dart';
 
 class CandidateDirectoryScreen extends StatefulWidget {
@@ -48,6 +49,25 @@ class _CandidateDirectoryScreenState extends State<CandidateDirectoryScreen> {
     _skillDebounce = Timer(const Duration(milliseconds: 400), _load);
   }
 
+  Future<void> _openCandidate(String id) async {
+    final t = context.read<LocaleStore>().t;
+    var role = context.read<AuthStore>().user?.role;
+    if (role == null) {
+      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
+      if (!mounted) return;
+      if (!context.read<AuthStore>().isAuthenticated) return;
+      role = context.read<AuthStore>().user?.role;
+    }
+    if (role != 'COMPANY' && role != 'SUBCONTRACTOR') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(t('candidates.directory.companyOnlyNotice'))),
+      );
+      return;
+    }
+    if (!mounted) return;
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => CandidateDetailScreen(id: id)));
+  }
+
   Future<void> _load() async {
     setState(() {
       _isLoading = true;
@@ -77,7 +97,6 @@ class _CandidateDirectoryScreenState extends State<CandidateDirectoryScreen> {
   @override
   Widget build(BuildContext context) {
     final t = context.watch<LocaleStore>().t;
-    final userRole = context.watch<AuthStore>().user?.role;
     final candidateAccountCategories = accountCategoriesForRole('CANDIDATE');
     return Scaffold(
       appBar: AppBar(title: Text(t('candidates.directory.title'))),
@@ -176,17 +195,7 @@ class _CandidateDirectoryScreenState extends State<CandidateDirectoryScreen> {
                   tradeCategories.labelFor(c.primaryTradeCategory ?? ''),
                   style: const TextStyle(color: AppColors.gold400, fontSize: 12),
                 ),
-                onTap: () {
-                  if (userRole != 'COMPANY') {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(t('candidates.directory.companyOnlyNotice'))),
-                    );
-                    return;
-                  }
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => CandidateDetailScreen(id: c.id)),
-                  );
-                },
+                onTap: () => _openCandidate(c.id),
               ),
             ),
           ),

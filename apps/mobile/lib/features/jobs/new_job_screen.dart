@@ -10,7 +10,8 @@ import '../../widgets/province_district_picker.dart';
 import '../../widgets/trade_category_picker.dart';
 
 class NewJobScreen extends StatefulWidget {
-  const NewJobScreen({super.key});
+  final List<Option> listingTypeOptions;
+  const NewJobScreen({super.key, this.listingTypeOptions = listingIntents});
 
   @override
   State<NewJobScreen> createState() => _NewJobScreenState();
@@ -22,7 +23,7 @@ class _NewJobScreenState extends State<NewJobScreen> {
   final _salaryMinController = TextEditingController();
   final _salaryMaxController = TextEditingController();
 
-  String _listingType = listingIntents.first.value;
+  late String _listingType = widget.listingTypeOptions.first.value;
   String _tradeCategory = tradeFields.first.branches.first.professions.first.value;
   String _city = turkishProvinces.first;
   String _district = '';
@@ -76,7 +77,7 @@ class _NewJobScreenState extends State<NewJobScreen> {
           AppDropdown(
             label: t('jobs.new.listingTypeLabel'),
             value: _listingType,
-            options: listingIntents,
+            options: widget.listingTypeOptions,
             onChanged: (v) => setState(() => _listingType = v),
           ),
           TradeCategoryPicker(

@@ -16,8 +16,9 @@ export class CandidatesController {
     return this.candidatesService.search(query);
   }
 
+  /** Detay (telefon dahil) — COMPANY'nin yanında, kendi ekibine eleman arayan SUBCONTRACTOR firmalar da görebilir. */
   @UseGuards(JwtAuthGuard, RolesGuard, MembershipGuard)
-  @Roles("COMPANY")
+  @Roles("COMPANY", "SUBCONTRACTOR")
   @Get(":id")
   findOne(@Param("id") id: string) {
     return this.candidatesService.findOne(id);

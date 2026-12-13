@@ -10,7 +10,8 @@ import 'job_applications_screen.dart';
 import 'new_job_screen.dart';
 
 class CompanyJobsScreen extends StatefulWidget {
-  const CompanyJobsScreen({super.key});
+  final List<Option> listingTypeOptions;
+  const CompanyJobsScreen({super.key, this.listingTypeOptions = listingIntents});
 
   @override
   State<CompanyJobsScreen> createState() => _CompanyJobsScreenState();
@@ -56,7 +57,7 @@ class _CompanyJobsScreenState extends State<CompanyJobsScreen> {
 
   Future<void> _openNewJob() async {
     final created = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const NewJobScreen()),
+      MaterialPageRoute(builder: (_) => NewJobScreen(listingTypeOptions: widget.listingTypeOptions)),
     );
     if (created == true) _load();
   }

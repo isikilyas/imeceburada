@@ -129,7 +129,7 @@ export default function CandidateDirectoryPage() {
               if (!user) {
                 e.preventDefault();
                 setPendingCandidateId(c.id);
-              } else if (user.role !== "COMPANY") {
+              } else if (user.role !== "COMPANY" && user.role !== "SUBCONTRACTOR") {
                 e.preventDefault();
                 setCompanyOnlyNotice(true);
               }

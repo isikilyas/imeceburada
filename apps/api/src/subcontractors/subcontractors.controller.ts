@@ -16,8 +16,9 @@ export class SubcontractorsController {
     return this.subcontractorsService.search(query);
   }
 
+  /** Detay (telefon dahil) — COMPANY'nin yanında, alt taşeron/partner arayan SUBCONTRACTOR firmalar da görebilir. */
   @UseGuards(JwtAuthGuard, RolesGuard, MembershipGuard)
-  @Roles("COMPANY")
+  @Roles("COMPANY", "SUBCONTRACTOR")
   @Get(":id")
   findOne(@Param("id") id: string) {
     return this.subcontractorsService.findOne(id);

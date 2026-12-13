@@ -41,6 +41,8 @@ export class MaterialListingsController {
     return this.materialListingsService.findMine(user);
   }
 
+  /** Detay — misafir kullanıcı içerik/iletişim göremesin diye giriş zorunlu. */
+  @UseGuards(JwtAuthGuard)
   @Get(":id")
   findOne(@Param("id") id: string) {
     return this.materialListingsService.findOne(id);

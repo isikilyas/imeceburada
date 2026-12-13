@@ -2,6 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { SubcontractorDirectoryDetailDto, TRADE_CATEGORIES } from "@imeceburada/shared";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
@@ -13,14 +14,29 @@ import { API_ORIGIN } from "@/lib/api-client";
 
 export default function SubcontractorDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { authFetch } = useAuth();
+  const { user, isLoading: authLoading, authFetch } = useAuth();
   const { t } = useLocale();
 
   const { data: subcontractor, isLoading, error } = useQuery({
     queryKey: ["subcontractor", id],
     queryFn: () => authFetch<SubcontractorDirectoryDetailDto>(`/subcontractors/${id}`),
+    enabled: !!user,
   });
 
+  if (authLoading) return <DetailSkeleton />;
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-xl rounded-lg border border-gold-500/30 bg-ink-900 p-6 text-center">
+        <p className="text-silver-300">Bu taşeron profilini görmek için giriş yapmalısın.</p>
+        <Link
+          href="/login"
+          className="mt-3 inline-block rounded-md bg-gold-500 px-5 py-2.5 text-sm font-semibold text-ink-950 transition hover:bg-gold-400"
+        >
+          Giriş Yap
+        </Link>
+      </div>
+    );
+  }
   if (isLoading) return <DetailSkeleton />;
   if (error) return <p className="text-red-400">{(error as Error).message}</p>;
   if (!subcontractor) return null;
@@ -39,7 +55,7 @@ export default function SubcontractorDetailPage() {
         {subcontractor.district ? ` / ${subcontractor.district}` : ""}
       </p>
 
-      {subcontractor.phone && (
+      {subcontractor.phone ? (
         <div className="mt-3 flex flex-wrap gap-2">
           <PhoneCallButton
             phone={subcontractor.phone}
@@ -51,6 +67,10 @@ export default function SubcontractorDetailPage() {
             className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-500 sm:flex-none"
           />
         </div>
+      ) : (
+        <p className="mt-3 text-sm text-silver-500">
+          Bu taşeron iletişim numarasını paylaşmamış — mesajlaşmak için platformdaki başvuru/teklif akışını kullanman gerekebilir.
+        </p>
       )}
 
       <div className="mt-3 flex flex-wrap gap-2">

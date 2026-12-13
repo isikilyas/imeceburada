@@ -487,6 +487,9 @@ model SubcontractorProfile {
   applications   Application[]
   conversations  Conversation[]
   portfolioItems PortfolioItem[]
+  /// Kendi ekibi için açtığı iş ilanları (PERSONNEL/TEAM) — bkz. JobPosting.postingSubcontractorId.
+  postedJobs             JobPosting[]   @relation("JobPostingsBySubcontractor")
+  postedJobConversations Conversation[] @relation("ConversationsPostedBySubcontractor")
 
   @@index([isPublic, city, district])
   @@index([phone])
@@ -579,9 +582,14 @@ model MembershipSubscription {
 }
 
 model JobPosting {
-  id             String         @id @default(uuid())
-  companyId      String
-  company        CompanyProfile @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  id        String          @id @default(uuid())
+  companyId String?
+  company   CompanyProfile? @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  /// Taşeron firmanın kendi ekibi için açtığı ilanda companyId yerine dolu olur —
+  /// tam olarak biri (companyId ya da postingSubcontractorId) dolu olmalıdır,
+  /// bkz. JobsService. Bu durumda listingType sadece PERSONNEL/TEAM olabilir.
+  postingSubcontractorId String?
+  postingSubcontractor   SubcontractorProfile? @relation("JobPostingsBySubcontractor", fields: [postingSubcontractorId], references: [id], onDelete: Cascade)
   title          String
   listingType    String         @default("PERSONNEL")
   tradeCategory  String
@@ -600,6 +608,7 @@ model JobPosting {
 
   @@index([tradeCategory, city, status])
   @@index([isUrgent])
+  @@index([postingSubcontractorId])
   @@map("job_postings")
 }
 
@@ -672,8 +681,11 @@ model Conversation {
   candidate       CandidateProfile?     @relation(fields: [candidateId], references: [id], onDelete: Cascade)
   subcontractorId String?
   subcontractor   SubcontractorProfile? @relation(fields: [subcontractorId], references: [id], onDelete: Cascade)
-  companyId       String
-  company         CompanyProfile        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  companyId       String?
+  company         CompanyProfile?       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  /// İlanı açan taraf taşeron firmaysa (companyId yerine) dolu olur — bkz. JobPosting.postingSubcontractorId.
+  postingSubcontractorId String?
+  postingSubcontractor   SubcontractorProfile? @relation("ConversationsPostedBySubcontractor", fields: [postingSubcontractorId], references: [id], onDelete: Cascade)
   createdAt       DateTime              @default(now())
   updatedAt       DateTime              @updatedAt
 
@@ -682,6 +694,7 @@ model Conversation {
   @@index([candidateId])
   @@index([subcontractorId])
   @@index([companyId])
+  @@index([postingSubcontractorId])
   @@map("conversations")
 }
 

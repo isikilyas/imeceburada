@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { JobPostingDto, TRADE_CATEGORIES } from "@imeceburada/shared";
-import { apiFetch, ApiError } from "@/lib/api-client";
+import { ApiError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { ShareButton } from "@/components/share-button";
@@ -30,7 +30,8 @@ export function JobDetailClient() {
     refetch,
   } = useQuery({
     queryKey: ["job", id],
-    queryFn: () => apiFetch<JobPostingDto>(`/jobs/${id}`),
+    queryFn: () => authFetch<JobPostingDto>(`/jobs/${id}`),
+    enabled: !!user,
   });
 
   async function handleApply() {
@@ -48,6 +49,20 @@ export function JobDetailClient() {
     }
   }
 
+  if (authLoading) return <DetailSkeleton />;
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-xl rounded-lg border border-gold-500/30 bg-ink-900 p-6 text-center">
+        <p className="text-silver-300">İlan detayını ve iletişim bilgilerini görmek için giriş yapmalısın.</p>
+        <Link
+          href="/login"
+          className="mt-3 inline-block rounded-md bg-gold-500 px-5 py-2.5 text-sm font-semibold text-ink-950 transition hover:bg-gold-400"
+        >
+          Giriş Yap
+        </Link>
+      </div>
+    );
+  }
   if (isLoading) return <DetailSkeleton />;
   if (isError)
     return (
@@ -143,16 +158,7 @@ export function JobDetailClient() {
       )}
 
       <div className="mt-8">
-        {!authLoading && !user && (
-          <p className="text-sm text-silver-500">
-            Başvurmak için{" "}
-            <Link href="/login" className="text-gold-400 hover:underline">
-              giriş yapmalısın
-            </Link>
-            .
-          </p>
-        )}
-        {!authLoading && user && !canApply && (
+        {!canApply && (
           <p className="text-sm text-silver-500">
             {isCandidateListing
               ? "Bu ilana yalnızca personel hesapları başvurabilir."

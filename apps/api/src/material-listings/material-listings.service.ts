@@ -95,9 +95,10 @@ export class MaterialListingsService {
       resultPage = 1;
     }
 
-    return { items: items.map(this.toDto), total, page: resultPage, pageSize };
+    return { items: items.map(this.toSummaryDto), total, page: resultPage, pageSize };
   }
 
+  /** Detay — misafir kullanıcı iletişim bilgisi göremesin diye giriş zorunlu (controller'da JwtAuthGuard). */
   async findOne(id: string) {
     const listing = await this.prisma.materialListing.findUnique({
       where: { id },
@@ -192,12 +193,11 @@ export class MaterialListingsService {
     return this.toDto(updated);
   }
 
-  private toDto = (listing: ListingWithSupplier) => ({
+  /** Liste (arama) sonuçlarında gösterilen özet — misafire de açık olduğundan iletişim bilgisi İÇERMEZ. */
+  private toSummaryDto = (listing: ListingWithSupplier) => ({
     id: listing.id,
     supplierId: listing.supplierId,
     supplierName: listing.supplier.companyName,
-    supplierPhone: listing.supplier.phoneVisible ? listing.supplier.phone : null,
-    supplierEmail: listing.supplier.companyEmail,
     supplierVerified: !!listing.supplier.phoneVerifiedAt,
     materialType: listing.materialType,
     unit: listing.unit,
@@ -208,5 +208,13 @@ export class MaterialListingsService {
     description: listing.description,
     status: listing.status,
     createdAt: listing.createdAt.toISOString(),
+  });
+
+  /** Detay — sadece giriş yapmış kullanıcıya gösterilir, iletişim bilgisini içerir. Tedarikçi telefonunu
+   * gizlerse (phoneVisible=false) e-postası da aynı tercihle birlikte gizlenir — tutarlı tek "iletişim gizle" anahtarı. */
+  private toDto = (listing: ListingWithSupplier) => ({
+    ...this.toSummaryDto(listing),
+    supplierPhone: listing.supplier.phoneVisible ? listing.supplier.phone : null,
+    supplierEmail: listing.supplier.phoneVisible ? listing.supplier.companyEmail : null,
   });
 }

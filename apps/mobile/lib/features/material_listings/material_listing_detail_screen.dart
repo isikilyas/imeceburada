@@ -7,6 +7,7 @@ import '../../core/locale_store.dart';
 import '../../core/phone.dart';
 import '../../models/material_listing.dart';
 import '../../theme/app_theme.dart';
+import '../auth/login_screen.dart';
 import '../../widgets/email_contact_button.dart';
 import '../../widgets/favorite_toggle_button.dart';
 import '../../widgets/whatsapp_contact_button.dart';
@@ -24,7 +25,6 @@ class MaterialListingDetailScreen extends StatefulWidget {
 }
 
 class _MaterialListingDetailScreenState extends State<MaterialListingDetailScreen> {
-  final _api = ApiClient();
   bool _isLoading = true;
   String? _error;
   MaterialListing? _listing;
@@ -36,8 +36,17 @@ class _MaterialListingDetailScreenState extends State<MaterialListingDetailScree
   }
 
   Future<void> _load() async {
+    final auth = context.read<AuthStore>();
+    if (!auth.isAuthenticated) {
+      setState(() => _isLoading = false);
+      return;
+    }
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
     try {
-      final json = await _api.get('/material-listings/${widget.id}');
+      final json = await auth.authorizedGet('/material-listings/${widget.id}');
       setState(() => _listing = MaterialListing.fromJson(json as Map<String, dynamic>));
     } on ApiException catch (e) {
       setState(() => _error = e.message);
@@ -48,9 +57,16 @@ class _MaterialListingDetailScreenState extends State<MaterialListingDetailScree
     }
   }
 
+  Future<void> _login() async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
+    if (!mounted) return;
+    if (context.read<AuthStore>().isAuthenticated) _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.watch<LocaleStore>().t;
+    final isAuthenticated = context.watch<AuthStore>().isAuthenticated;
     final listing = _listing;
     return Scaffold(
       appBar: AppBar(
@@ -68,11 +84,29 @@ class _MaterialListingDetailScreenState extends State<MaterialListingDetailScree
           ],
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.gold500))
-          : _error != null
-              ? Center(child: Text(_error!, style: const TextStyle(color: AppColors.red400)))
-              : _buildContent(t),
+      body: !isAuthenticated
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      t('common.loginRequiredDetail'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppColors.silver300),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(onPressed: _login, child: Text(t('auth.loginButton'))),
+                  ],
+                ),
+              ),
+            )
+          : _isLoading
+              ? const Center(child: CircularProgressIndicator(color: AppColors.gold500))
+              : _error != null
+                  ? Center(child: Text(_error!, style: const TextStyle(color: AppColors.red400)))
+                  : _buildContent(t),
     );
   }
 

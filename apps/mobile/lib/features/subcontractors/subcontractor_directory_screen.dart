@@ -8,6 +8,7 @@ import '../../core/locale_store.dart';
 import '../../models/subcontractor.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/directory_filter_bar.dart';
+import '../auth/login_screen.dart';
 import 'subcontractor_detail_screen.dart';
 
 class SubcontractorDirectoryScreen extends StatefulWidget {
@@ -47,6 +48,25 @@ class _SubcontractorDirectoryScreenState extends State<SubcontractorDirectoryScr
     _qDebounce = Timer(const Duration(milliseconds: 400), _load);
   }
 
+  Future<void> _openSubcontractor(String id) async {
+    final t = context.read<LocaleStore>().t;
+    var role = context.read<AuthStore>().user?.role;
+    if (role == null) {
+      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
+      if (!mounted) return;
+      if (!context.read<AuthStore>().isAuthenticated) return;
+      role = context.read<AuthStore>().user?.role;
+    }
+    if (role != 'COMPANY' && role != 'SUBCONTRACTOR') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(t('subcontractors.directory.companyOnlyNotice'))),
+      );
+      return;
+    }
+    if (!mounted) return;
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => SubcontractorDetailScreen(id: id)));
+  }
+
   Future<void> _load() async {
     setState(() {
       _isLoading = true;
@@ -77,7 +97,6 @@ class _SubcontractorDirectoryScreenState extends State<SubcontractorDirectoryScr
   @override
   Widget build(BuildContext context) {
     final t = context.watch<LocaleStore>().t;
-    final userRole = context.watch<AuthStore>().user?.role;
     final subcontractorAccountCategories = accountCategoriesForRole('SUBCONTRACTOR');
     return Scaffold(
       appBar: AppBar(title: Text(t('subcontractors.directory.title'))),
@@ -168,17 +187,7 @@ class _SubcontractorDirectoryScreenState extends State<SubcontractorDirectoryScr
                   s.tradeCategories.isNotEmpty ? tradeCategories.labelFor(s.tradeCategories.first) : '',
                   style: const TextStyle(color: AppColors.gold400, fontSize: 12),
                 ),
-                onTap: () {
-                  if (userRole != 'COMPANY') {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(t('subcontractors.directory.companyOnlyNotice'))),
-                    );
-                    return;
-                  }
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => SubcontractorDetailScreen(id: s.id)),
-                  );
-                },
+                onTap: () => _openSubcontractor(s.id),
               ),
             ),
           ),

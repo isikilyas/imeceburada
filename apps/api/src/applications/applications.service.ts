@@ -28,9 +28,14 @@ export class ApplicationsService {
   async create(user: RequestUser, dto: CreateApplicationDto) {
     const job = await this.prisma.jobPosting.findUnique({
       where: { id: dto.jobId },
-      include: { company: { include: { user: true } } },
+      include: {
+        company: { include: { user: true } },
+        postingSubcontractor: { include: { user: true } },
+      },
     });
     if (!job || job.status !== "ACTIVE") throw new NotFoundException("İlan bulunamadı veya kapalı");
+    const poster = job.company ?? job.postingSubcontractor;
+    if (!poster) throw new NotFoundException("İlan bulunamadı veya kapalı");
 
     const isCandidateListing = CANDIDATE_LISTING_TYPES.includes(job.listingType as ListingIntent);
     if (user.role === "CANDIDATE" && !isCandidateListing) {
@@ -68,9 +73,9 @@ export class ApplicationsService {
       throw err;
     }
 
-    if (job.company.notifyByEmail) {
+    if (poster.notifyByEmail) {
       await this.emailService
-        .sendNewApplicationNotification(job.company.user.email, job.title, this.applicantName(application))
+        .sendNewApplicationNotification(poster.user.email, job.title, this.applicantName(application))
         .catch(() => undefined);
     }
 
@@ -81,10 +86,10 @@ export class ApplicationsService {
   async findOne(user: RequestUser, id: string) {
     const application = await this.prisma.application.findUnique({
       where: { id },
-      include: { job: true, candidate: true, subcontractor: true },
+      include: { job: { include: { company: true, postingSubcontractor: true } }, candidate: true, subcontractor: true },
     });
     if (!application) throw new NotFoundException("Başvuru bulunamadı");
-    await this.assertApplicationAccess(user, application);
+    this.assertApplicationAccess(user, application);
     const hasResume = application.candidate
       ? Boolean(await this.prisma.candidateResume.findUnique({ where: { userId: application.candidate.userId } }))
       : false;
@@ -95,10 +100,10 @@ export class ApplicationsService {
   async getResumeFilePath(user: RequestUser, id: string): Promise<{ filePath: string; fileName: string }> {
     const application = await this.prisma.application.findUnique({
       where: { id },
-      include: { job: true, candidate: true, subcontractor: true },
+      include: { job: { include: { company: true, postingSubcontractor: true } }, candidate: true, subcontractor: true },
     });
     if (!application) throw new NotFoundException("Başvuru bulunamadı");
-    await this.assertApplicationAccess(user, application);
+    this.assertApplicationAccess(user, application);
 
     if (!application.candidate) throw new NotFoundException("Bu başvuru türü için özgeçmiş bulunmuyor");
     const resume = await this.prisma.candidateResume.findUnique({ where: { userId: application.candidate.userId } });
@@ -107,20 +112,20 @@ export class ApplicationsService {
     return { filePath: join(RESUMES_DIR, resume.storedFilename), fileName: resume.fileName };
   }
 
-  /** findOne ve getResumeFilePath'in paylaştığı erişim kontrolü — sadece başvurunun tarafı ya da ilanı açan firma. */
-  private async assertApplicationAccess(
+  /** findOne ve getResumeFilePath'in paylaştığı erişim kontrolü — sadece başvurunun tarafı ya da ilanı açan taraf (firma/taşeron). */
+  private assertApplicationAccess(
     user: RequestUser,
     application: {
-      job: { companyId: string };
+      job: { company: { userId: string } | null; postingSubcontractor: { userId: string } | null };
       candidate: { userId: string } | null;
       subcontractor: { userId: string } | null;
     },
-  ): Promise<void> {
+  ): void {
     const isApplicant =
       application.candidate?.userId === user.id || application.subcontractor?.userId === user.id;
-    const isCompany =
-      user.role === "COMPANY" && application.job.companyId === (await this.usersService.getCompanyProfileIdForUser(user.id));
-    if (!isApplicant && !isCompany) throw new ForbiddenException("Bu başvuruya erişemezsiniz");
+    const poster = application.job.company ?? application.job.postingSubcontractor;
+    const isPoster = poster?.userId === user.id;
+    if (!isApplicant && !isPoster) throw new ForbiddenException("Bu başvuruya erişemezsiniz");
   }
 
   async findMine(user: RequestUser) {
@@ -137,10 +142,13 @@ export class ApplicationsService {
   }
 
   async findForJob(user: RequestUser, jobId: string) {
-    const companyId = await this.usersService.getCompanyProfileIdForUser(user.id);
-    const job = await this.prisma.jobPosting.findUnique({ where: { id: jobId } });
+    const job = await this.prisma.jobPosting.findUnique({
+      where: { id: jobId },
+      include: { company: true, postingSubcontractor: true },
+    });
     if (!job) throw new NotFoundException("İlan bulunamadı");
-    if (job.companyId !== companyId) throw new ForbiddenException("Bu ilanın başvurularını görme yetkiniz yok");
+    const poster = job.company ?? job.postingSubcontractor;
+    if (poster?.userId !== user.id) throw new ForbiddenException("Bu ilanın başvurularını görme yetkiniz yok");
 
     const applications = await this.prisma.application.findMany({
       where: { jobId },
@@ -159,13 +167,17 @@ export class ApplicationsService {
   }
 
   async updateStatus(user: RequestUser, id: string, dto: UpdateApplicationStatusDto) {
-    const companyId = await this.usersService.getCompanyProfileIdForUser(user.id);
     const application = await this.prisma.application.findUnique({
       where: { id },
-      include: { job: true, candidate: { include: { user: true } }, subcontractor: { include: { user: true } } },
+      include: {
+        job: { include: { company: true, postingSubcontractor: true } },
+        candidate: { include: { user: true } },
+        subcontractor: { include: { user: true } },
+      },
     });
     if (!application) throw new NotFoundException("Başvuru bulunamadı");
-    if (application.job.companyId !== companyId) throw new ForbiddenException("Bu başvuruyu güncelleme yetkiniz yok");
+    const poster = application.job.company ?? application.job.postingSubcontractor;
+    if (poster?.userId !== user.id) throw new ForbiddenException("Bu başvuruyu güncelleme yetkiniz yok");
 
     const updated = await this.prisma.application.update({
       where: { id },

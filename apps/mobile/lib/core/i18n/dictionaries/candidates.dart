@@ -10,6 +10,8 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.detail.contactMessage':
         'Merhaba, platformunuzdaki {{trade}} profilinizi gördüm. Görüşmek isterseniz müsait misiniz?',
     'candidates.detail.notAvailable': 'Şu an iş aramıyor',
+    'candidates.detail.noContact':
+        'Bu aday iletişim numarasını paylaşmamış — mesajlaşmak için platformdaki başvuru/teklif akışını kullanman gerekebilir.',
     'candidates.directory.title': 'Personel Bul',
     'candidates.directory.tradeLabel': 'Meslek',
     'candidates.directory.allTrades': 'Tüm Meslekler',
@@ -19,7 +21,7 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.directory.skillPlaceholder': 'Örn. TIG kaynağı, kalıp söküm...',
     'candidates.directory.noResults': 'Sonuç bulunamadı.',
     'candidates.directory.itemSubtitle': '{{location}} · {{years}} yıl deneyim',
-    'candidates.directory.companyOnlyNotice': 'Aday detaylarını görüntülemek sadece firma hesapları için geçerlidir.',
+    'candidates.directory.companyOnlyNotice': 'Aday detaylarını görüntülemek sadece firma ve taşeron hesapları için geçerlidir.',
   },
   'en': {
     'candidates.connectionError': 'Connection error, please try again',
@@ -32,6 +34,8 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.detail.contactMessage':
         "Hello, I saw your {{trade}} profile on the platform. Are you available if you'd like to talk?",
     'candidates.detail.notAvailable': 'Not looking for work right now',
+    'candidates.detail.noContact':
+        'This candidate has not shared a contact number — you may need to use the application/offer flow on the platform to message them.',
     'candidates.directory.title': 'Tradesperson / Candidate Directory',
     'candidates.directory.tradeLabel': 'Profession',
     'candidates.directory.allTrades': 'All Professions',
@@ -41,7 +45,7 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.directory.skillPlaceholder': 'E.g. TIG welding, formwork stripping...',
     'candidates.directory.noResults': 'No results found.',
     'candidates.directory.itemSubtitle': '{{location}} · {{years}} years of experience',
-    'candidates.directory.companyOnlyNotice': 'Viewing candidate details is only available to company accounts.',
+    'candidates.directory.companyOnlyNotice': 'Viewing candidate details is only available to company and subcontractor accounts.',
   },
   'de': {
     'candidates.connectionError': 'Verbindungsfehler, bitte erneut versuchen',
@@ -54,6 +58,8 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.detail.contactMessage':
         'Hallo, ich habe Ihr Profil als {{trade}} auf der Plattform gesehen. Hätten Sie Zeit für ein Gespräch?',
     'candidates.detail.notAvailable': 'Sucht derzeit keine Arbeit',
+    'candidates.detail.noContact':
+        'Dieser Kandidat hat keine Kontaktnummer angegeben — nutze eventuell den Bewerbungs-/Angebotsablauf der Plattform, um ihn zu kontaktieren.',
     'candidates.directory.title': 'Facharbeiter-/Kandidatenverzeichnis',
     'candidates.directory.tradeLabel': 'Beruf',
     'candidates.directory.allTrades': 'Alle Berufe',
@@ -63,7 +69,7 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.directory.skillPlaceholder': 'Z.B. WIG-Schweißen, Schalungsabbau...',
     'candidates.directory.noResults': 'Keine Ergebnisse gefunden.',
     'candidates.directory.itemSubtitle': '{{location}} · {{years}} Jahre Erfahrung',
-    'candidates.directory.companyOnlyNotice': 'Das Ansehen von Kandidatendetails ist nur für Unternehmenskonten möglich.',
+    'candidates.directory.companyOnlyNotice': 'Das Ansehen von Kandidatendetails ist nur für Unternehmens- und Subunternehmerkonten möglich.',
   },
   'ru': {
     'candidates.connectionError': 'Ошибка соединения, попробуйте снова',
@@ -76,6 +82,8 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.detail.contactMessage':
         'Здравствуйте, я увидел ваш профиль {{trade}} на платформе. Могли бы вы уделить время для разговора?',
     'candidates.detail.notAvailable': 'Сейчас не ищет работу',
+    'candidates.detail.noContact':
+        'Этот кандидат не указал номер для связи — чтобы написать ему, возможно, потребуется использовать поток заявок/предложений на платформе.',
     'candidates.directory.title': 'Каталог мастеров / кандидатов',
     'candidates.directory.tradeLabel': 'Профессия',
     'candidates.directory.allTrades': 'Все профессии',
@@ -85,7 +93,7 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.directory.skillPlaceholder': 'Напр. сварка TIG, разборка опалубки...',
     'candidates.directory.noResults': 'Результатов не найдено.',
     'candidates.directory.itemSubtitle': '{{location}} · опыт {{years}} лет',
-    'candidates.directory.companyOnlyNotice': 'Просмотр данных кандидата доступен только для аккаунтов компаний.',
+    'candidates.directory.companyOnlyNotice': 'Просмотр данных кандидата доступен только для аккаунтов компаний и субподрядчиков.',
   },
   'ar': {
     'candidates.connectionError': 'خطأ في الاتصال، يرجى المحاولة مرة أخرى',
@@ -98,6 +106,8 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.detail.contactMessage':
         'مرحبًا، شاهدت ملفك الشخصي كـ {{trade}} على المنصة. هل أنت متاح للتحدث؟',
     'candidates.detail.notAvailable': 'لا يبحث عن عمل حاليًا',
+    'candidates.detail.noContact':
+        'لم يشارك هذا المرشح رقم تواصل — قد تحتاج إلى استخدام تدفق التقديم/العرض في المنصة للتواصل معه.',
     'candidates.directory.title': 'دليل الحرفيين / المرشحين',
     'candidates.directory.tradeLabel': 'المهنة',
     'candidates.directory.allTrades': 'جميع المهن',
@@ -107,7 +117,7 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.directory.skillPlaceholder': 'مثال: لحام TIG، فك الشدة...',
     'candidates.directory.noResults': 'لم يتم العثور على نتائج.',
     'candidates.directory.itemSubtitle': '{{location}} · {{years}} سنوات خبرة',
-    'candidates.directory.companyOnlyNotice': 'عرض تفاصيل المرشح متاح فقط لحسابات الشركات.',
+    'candidates.directory.companyOnlyNotice': 'عرض تفاصيل المرشح متاح فقط لحسابات الشركات ومقاولي الباطن.',
   },
   'es': {
     'candidates.connectionError': 'Error de conexión, inténtalo de nuevo',
@@ -120,6 +130,8 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.detail.contactMessage':
         'Hola, vi tu perfil de {{trade}} en la plataforma. ¿Estarías disponible si quieres hablar?',
     'candidates.detail.notAvailable': 'No está buscando trabajo ahora',
+    'candidates.detail.noContact':
+        'Este candidato no ha compartido un número de contacto — es posible que debas usar el flujo de solicitud/oferta de la plataforma para contactarlo.',
     'candidates.directory.title': 'Directorio de Oficiales / Candidatos',
     'candidates.directory.tradeLabel': 'Oficio',
     'candidates.directory.allTrades': 'Todos los Oficios',
@@ -129,7 +141,7 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.directory.skillPlaceholder': 'Ej. soldadura TIG, desencofrado...',
     'candidates.directory.noResults': 'No se encontraron resultados.',
     'candidates.directory.itemSubtitle': '{{location}} · {{years}} años de experiencia',
-    'candidates.directory.companyOnlyNotice': 'Ver los detalles de los candidatos solo está disponible para cuentas de empresa.',
+    'candidates.directory.companyOnlyNotice': 'Ver los detalles de los candidatos solo está disponible para cuentas de empresa y subcontratista.',
   },
   'fr': {
     'candidates.connectionError': 'Erreur de connexion, veuillez réessayer',
@@ -142,6 +154,8 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.detail.contactMessage':
         "Bonjour, j'ai vu votre profil {{trade}} sur la plateforme. Seriez-vous disponible pour échanger ?",
     'candidates.detail.notAvailable': 'Ne recherche pas de travail actuellement',
+    'candidates.detail.noContact':
+        "Ce candidat n'a pas partagé de numéro de contact — tu devras peut-être utiliser le flux de candidature/offre de la plateforme pour le contacter.",
     'candidates.directory.title': 'Annuaire des Ouvriers / Candidats',
     'candidates.directory.tradeLabel': 'Métier',
     'candidates.directory.allTrades': 'Tous les Métiers',
@@ -151,6 +165,6 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.directory.skillPlaceholder': 'Ex. soudure TIG, décoffrage...',
     'candidates.directory.noResults': 'Aucun résultat trouvé.',
     'candidates.directory.itemSubtitle': "{{location}} · {{years}} ans d'expérience",
-    'candidates.directory.companyOnlyNotice': "La consultation des détails des candidats est réservée aux comptes d'entreprise.",
+    'candidates.directory.companyOnlyNotice': "La consultation des détails des candidats est réservée aux comptes d'entreprise et de sous-traitant.",
   },
 };

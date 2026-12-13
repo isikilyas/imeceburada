@@ -10,21 +10,23 @@ export class ReviewsService {
   async createReview(user: RequestUser, applicationId: string, dto: CreateReviewDto) {
     const application = await this.prisma.application.findUnique({
       where: { id: applicationId },
-      include: { candidate: true, subcontractor: true, job: { include: { company: true } } },
+      include: { candidate: true, subcontractor: true, job: { include: { company: true, postingSubcontractor: true } } },
     });
     if (!application) throw new NotFoundException("Başvuru bulunamadı");
 
     const applicant = application.candidate ?? application.subcontractor;
     if (!applicant) throw new NotFoundException("Başvuru bulunamadı");
+    const poster = application.job.company ?? application.job.postingSubcontractor;
+    if (!poster) throw new NotFoundException("Başvuru bulunamadı");
     const isApplicant = applicant.userId === user.id;
-    const isCompany = application.job.company.userId === user.id;
-    if (!isApplicant && !isCompany) throw new ForbiddenException("Bu başvuruya yorum bırakamazsınız");
+    const isPoster = poster.userId === user.id;
+    if (!isApplicant && !isPoster) throw new ForbiddenException("Bu başvuruya yorum bırakamazsınız");
 
     if (application.status !== "ACCEPTED") {
       throw new BadRequestException("Sadece kabul edilmiş başvurulara yorum bırakılabilir");
     }
 
-    const targetUserId = isApplicant ? application.job.company.userId : applicant.userId;
+    const targetUserId = isApplicant ? poster.userId : applicant.userId;
 
     const existing = await this.prisma.review.findUnique({
       where: { applicationId_authorId: { applicationId, authorId: user.id } },
@@ -40,15 +42,16 @@ export class ReviewsService {
   async listReviewsForApplication(user: RequestUser, applicationId: string) {
     const application = await this.prisma.application.findUnique({
       where: { id: applicationId },
-      include: { candidate: true, subcontractor: true, job: { include: { company: true } } },
+      include: { candidate: true, subcontractor: true, job: { include: { company: true, postingSubcontractor: true } } },
     });
     if (!application) throw new NotFoundException("Başvuru bulunamadı");
 
     const applicant = application.candidate ?? application.subcontractor;
     if (!applicant) throw new NotFoundException("Başvuru bulunamadı");
+    const poster = application.job.company ?? application.job.postingSubcontractor;
     const isApplicant = applicant.userId === user.id;
-    const isCompany = application.job.company.userId === user.id;
-    if (!isApplicant && !isCompany) throw new ForbiddenException("Bu başvurunun yorumlarına erişemezsiniz");
+    const isPoster = poster?.userId === user.id;
+    if (!isApplicant && !isPoster) throw new ForbiddenException("Bu başvurunun yorumlarına erişemezsiniz");
 
     const reviews = await this.prisma.review.findMany({
       where: { applicationId },

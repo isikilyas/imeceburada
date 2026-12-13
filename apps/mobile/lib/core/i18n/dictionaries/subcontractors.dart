@@ -3,6 +3,7 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.connectionError': 'Bağlantı hatası, tekrar deneyin',
     'subcontractors.dashboard.title': 'Taşeron Firma Profilim',
     'subcontractors.dashboard.membership': 'Üyelik',
+    'subcontractors.dashboard.myJobsButton': 'Personel İlanlarım',
     'subcontractors.dashboard.hint':
         'Dizinde görünmek ve firmaların size ulaşabilmesi için aktif üyeliğin ve doğrulanmış telefon numaran olmalı.',
     'subcontractors.dashboard.companyNameLabel': 'Firma Adı',
@@ -33,6 +34,7 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.detail.contactLabel': 'İletişim',
     'subcontractors.detail.contactMessage':
         'Merhaba, platformunuzdaki {{companyName}} profilinizi gördüm. Görüşmek isterseniz müsait misiniz?',
+    'subcontractors.detail.noContact': 'Bu taşeron iletişim numarasını paylaşmamış.',
     'subcontractors.directory.title': 'Taşeron Bul',
     'subcontractors.directory.hint':
         'Faturalı iş yapan taşeron firmaları meslek ve bölgeye göre bul.',
@@ -44,12 +46,13 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.directory.allAccountCategories': 'Tüm Üyelik Türleri',
     'subcontractors.directory.noResults': 'Sonuç bulunamadı.',
     'subcontractors.directory.companyOnlyNotice':
-        'Taşeron detaylarını görüntülemek sadece firma hesapları için geçerlidir.',
+        'Taşeron detaylarını görüntülemek sadece firma ve taşeron hesapları için geçerlidir.',
   },
   'en': {
     'subcontractors.connectionError': 'Connection error, please try again',
     'subcontractors.dashboard.title': 'My Subcontractor Company Profile',
     'subcontractors.dashboard.membership': 'Membership',
+    'subcontractors.dashboard.myJobsButton': 'My Personnel Listings',
     'subcontractors.dashboard.hint':
         'To appear in the directory and let companies reach you, you need an active membership and a verified phone number.',
     'subcontractors.dashboard.companyNameLabel': 'Company Name',
@@ -80,6 +83,7 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.detail.contactLabel': 'Contact',
     'subcontractors.detail.contactMessage':
         "Hello, I saw your {{companyName}} profile on the platform. Are you available if you'd like to talk?",
+    'subcontractors.detail.noContact': 'This subcontractor has not shared a contact number.',
     'subcontractors.directory.title': 'Subcontractor Directory',
     'subcontractors.directory.hint':
         'Find invoicing subcontractor companies by profession and region.',
@@ -91,13 +95,14 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.directory.allAccountCategories': 'All Membership Types',
     'subcontractors.directory.noResults': 'No results found.',
     'subcontractors.directory.companyOnlyNotice':
-        'Viewing subcontractor details is only available to company accounts.',
+        'Viewing subcontractor details is only available to company and subcontractor accounts.',
   },
   'de': {
     'subcontractors.connectionError':
         'Verbindungsfehler, bitte erneut versuchen',
     'subcontractors.dashboard.title': 'Mein Subunternehmer-Firmenprofil',
     'subcontractors.dashboard.membership': 'Mitgliedschaft',
+    'subcontractors.dashboard.myJobsButton': 'Meine Personalanzeigen',
     'subcontractors.dashboard.hint':
         'Um im Verzeichnis zu erscheinen und für Firmen erreichbar zu sein, benötigst du eine aktive Mitgliedschaft und eine verifizierte Telefonnummer.',
     'subcontractors.dashboard.companyNameLabel': 'Firmenname',
@@ -128,6 +133,7 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.detail.contactLabel': 'Kontakt',
     'subcontractors.detail.contactMessage':
         'Hallo, ich habe Ihr Profil {{companyName}} auf der Plattform gesehen. Hätten Sie Zeit für ein Gespräch?',
+    'subcontractors.detail.noContact': 'Dieser Subunternehmer hat keine Kontaktnummer angegeben.',
     'subcontractors.directory.title': 'Subunternehmer-Verzeichnis',
     'subcontractors.directory.hint':
         'Finde rechnungsfähige Subunternehmen nach Gewerk und Region.',
@@ -139,12 +145,13 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.directory.allAccountCategories': 'Alle Mitgliedschaftstypen',
     'subcontractors.directory.noResults': 'Keine Ergebnisse gefunden.',
     'subcontractors.directory.companyOnlyNotice':
-        'Das Ansehen von Subunternehmer-Details ist nur für Unternehmenskonten möglich.',
+        'Das Ansehen von Subunternehmer-Details ist nur für Unternehmens- und Subunternehmerkonten möglich.',
   },
   'ru': {
     'subcontractors.connectionError': 'Ошибка соединения, попробуйте снова',
     'subcontractors.dashboard.title': 'Профиль моей субподрядной компании',
     'subcontractors.dashboard.membership': 'Членство',
+    'subcontractors.dashboard.myJobsButton': 'Мои вакансии для персонала',
     'subcontractors.dashboard.hint':
         'Чтобы отображаться в каталоге и быть доступным для компаний, у вас должно быть активное членство и подтвержденный номер телефона.',
     'subcontractors.dashboard.companyNameLabel': 'Название компании',
@@ -175,6 +182,7 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.detail.contactLabel': 'Контакт',
     'subcontractors.detail.contactMessage':
         'Здравствуйте, я увидел ваш профиль {{companyName}} на платформе. Могли бы вы уделить время для разговора?',
+    'subcontractors.detail.noContact': 'Этот субподрядчик не указал номер для связи.',
     'subcontractors.directory.title': 'Каталог субподрядчиков',
     'subcontractors.directory.hint':
         'Найдите субподрядные компании, работающие по счетам, по профессии и региону.',
@@ -187,12 +195,13 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.directory.allAccountCategories': 'Все типы членства',
     'subcontractors.directory.noResults': 'Результатов не найдено.',
     'subcontractors.directory.companyOnlyNotice':
-        'Просмотр данных субподрядчика доступен только для аккаунтов компаний.',
+        'Просмотр данных субподрядчика доступен только для аккаунтов компаний и субподрядчиков.',
   },
   'ar': {
     'subcontractors.connectionError': 'خطأ في الاتصال، يرجى المحاولة مرة أخرى',
     'subcontractors.dashboard.title': 'ملف شركتي كمقاول من الباطن',
     'subcontractors.dashboard.membership': 'العضوية',
+    'subcontractors.dashboard.myJobsButton': 'إعلانات الموظفين الخاصة بي',
     'subcontractors.dashboard.hint':
         'لتظهر في الدليل وتتمكن الشركات من التواصل معك، يجب أن تمتلك عضوية نشطة ورقم هاتف موثّق.',
     'subcontractors.dashboard.companyNameLabel': 'اسم الشركة',
@@ -223,6 +232,7 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.detail.contactLabel': 'التواصل',
     'subcontractors.detail.contactMessage':
         'مرحبًا، شاهدت ملف شركتكم {{companyName}} على المنصة. هل أنتم متاحون للتحدث؟',
+    'subcontractors.detail.noContact': 'لم يشارك هذا المقاول من الباطن رقم تواصل.',
     'subcontractors.directory.title': 'دليل المقاولين من الباطن',
     'subcontractors.directory.hint':
         'ابحث عن شركات المقاولين من الباطن التي تصدر فواتير حسب المهنة والمنطقة.',
@@ -234,12 +244,13 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.directory.allAccountCategories': 'جميع أنواع العضوية',
     'subcontractors.directory.noResults': 'لم يتم العثور على نتائج.',
     'subcontractors.directory.companyOnlyNotice':
-        'عرض تفاصيل المقاول من الباطن متاح فقط لحسابات الشركات.',
+        'عرض تفاصيل المقاول من الباطن متاح فقط لحسابات الشركات ومقاولي الباطن.',
   },
   'es': {
     'subcontractors.connectionError': 'Error de conexión, inténtalo de nuevo',
     'subcontractors.dashboard.title': 'Mi Perfil de Empresa Subcontratista',
     'subcontractors.dashboard.membership': 'Membresía',
+    'subcontractors.dashboard.myJobsButton': 'Mis Ofertas de Personal',
     'subcontractors.dashboard.hint':
         'Para aparecer en el directorio y que las empresas puedan contactarte, necesitas una membresía activa y un número de teléfono verificado.',
     'subcontractors.dashboard.companyNameLabel': 'Nombre de la Empresa',
@@ -270,6 +281,7 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.detail.contactLabel': 'Contacto',
     'subcontractors.detail.contactMessage':
         'Hola, vi el perfil de {{companyName}} en la plataforma. ¿Estarías disponible si quieres hablar?',
+    'subcontractors.detail.noContact': 'Este subcontratista no ha compartido un número de contacto.',
     'subcontractors.directory.title': 'Directorio de Subcontratistas',
     'subcontractors.directory.hint':
         'Encuentra empresas subcontratistas que facturan, por oficio y región.',
@@ -282,12 +294,13 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.directory.allAccountCategories': 'Todos los Tipos de Membresía',
     'subcontractors.directory.noResults': 'No se encontraron resultados.',
     'subcontractors.directory.companyOnlyNotice':
-        'Ver los detalles del subcontratista solo está disponible para cuentas de empresa.',
+        'Ver los detalles del subcontratista solo está disponible para cuentas de empresa y subcontratista.',
   },
   'fr': {
     'subcontractors.connectionError': 'Erreur de connexion, veuillez réessayer',
     'subcontractors.dashboard.title': "Mon Profil d'Entreprise Sous-traitante",
     'subcontractors.dashboard.membership': 'Adhésion',
+    'subcontractors.dashboard.myJobsButton': 'Mes Offres de Personnel',
     'subcontractors.dashboard.hint':
         "Pour apparaître dans l'annuaire et être joignable par les entreprises, vous devez avoir un abonnement actif et un numéro de téléphone vérifié.",
     'subcontractors.dashboard.companyNameLabel': "Nom de l'Entreprise",
@@ -318,6 +331,7 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.detail.contactLabel': 'Contact',
     'subcontractors.detail.contactMessage':
         "Bonjour, j'ai vu votre profil {{companyName}} sur la plateforme. Seriez-vous disponible pour échanger ?",
+    'subcontractors.detail.noContact': "Ce sous-traitant n'a pas partagé de numéro de contact.",
     'subcontractors.directory.title': 'Annuaire des Sous-traitants',
     'subcontractors.directory.hint':
         'Trouvez des entreprises sous-traitantes facturées par métier et région.',
@@ -330,6 +344,6 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.directory.allAccountCategories': "Tous les Types d'Adhésion",
     'subcontractors.directory.noResults': 'Aucun résultat trouvé.',
     'subcontractors.directory.companyOnlyNotice':
-        "La consultation des détails du sous-traitant est réservée aux comptes d'entreprise.",
+        "La consultation des détails du sous-traitant est réservée aux comptes d'entreprise et de sous-traitant.",
   },
 };
