@@ -69,7 +69,7 @@ export default function SupplierDashboardPage() {
               <MultiPhotoUploader
                 endpoint={`/material-listings/${listing.id}/photos`}
                 photoUrls={listing.photoUrls}
-                max={4}
+                max={5}
                 invalidateKey={["my-material-listings"]}
               />
             </MyListingCard>

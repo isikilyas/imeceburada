@@ -15,7 +15,7 @@ const supplierInclude = { supplier: true };
 /** materialType DB'de "BETON_C30" gibi bir kod olarak tutulur — yakın arama için okunabilir etikete çevrilir. */
 const materialTypeLabelByValue = new Map(MATERIAL_TYPES.map((t) => [t.value, t.label]));
 
-export const MAX_MATERIAL_LISTING_PHOTOS = 4;
+export const MAX_MATERIAL_LISTING_PHOTOS = 5;
 
 interface ListingWithSupplier {
   id: string;

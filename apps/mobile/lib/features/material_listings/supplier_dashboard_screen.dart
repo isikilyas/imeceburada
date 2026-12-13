@@ -402,7 +402,7 @@ class _SupplierDashboardScreenState extends State<SupplierDashboardScreen> {
                     MultiPhotoUploader(
                       photoUrls: listing.photoUrls,
                       uploadPath: '/material-listings/${listing.id}/photos',
-                      max: 4,
+                      max: 5,
                       onChanged: (_) => _load(),
                     ),
                   ],
