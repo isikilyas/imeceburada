@@ -57,6 +57,7 @@ export class MaterialListingsService {
     const baseWhere = {
       status: "AVAILABLE" as const,
       supplier: { user: { deactivatedAt: null } },
+      photoUrls: { isEmpty: false },
       ...(query.materialType ? { materialType: query.materialType } : {}),
       ...(query.city ? { city: query.city } : {}),
       ...(query.district ? { district: query.district } : {}),

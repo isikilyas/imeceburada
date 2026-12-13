@@ -1,4 +1,6 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
@@ -37,6 +39,8 @@ class _SupplierDashboardScreenState extends State<SupplierDashboardScreen> {
   final _descriptionController = TextEditingController();
   bool _isSubmitting = false;
   String? _error;
+  final List<(List<int>, String)> _pickedPhotos = [];
+  String? _photoError;
 
   bool _isProfileLoading = true;
   String? _logoUrl;
@@ -187,26 +191,65 @@ class _SupplierDashboardScreenState extends State<SupplierDashboardScreen> {
     }
   }
 
+  Future<void> _pickPhotos() async {
+    final t = context.read<LocaleStore>().t;
+    final remaining = 5 - _pickedPhotos.length;
+    if (remaining <= 0) return;
+    final picked = await ImagePicker().pickMultiImage(imageQuality: 90);
+    if (picked.isEmpty) return;
+
+    final selected = picked.take(remaining).toList();
+    final newItems = <(List<int>, String)>[];
+    for (final p in selected) {
+      final bytes = await p.readAsBytes();
+      if (bytes.length > 5 * 1024 * 1024) {
+        setState(() => _photoError = t('formComponents.photoUploader.fileTooLarge', vars: {'size': '5'}));
+        return;
+      }
+      newItems.add((bytes, p.name));
+    }
+    setState(() {
+      _photoError = null;
+      _pickedPhotos.addAll(newItems);
+    });
+  }
+
+  void _removePickedPhoto(int index) {
+    setState(() => _pickedPhotos.removeAt(index));
+  }
+
   Future<void> _create() async {
+    final t = context.read<LocaleStore>().t;
+    final authStore = context.read<AuthStore>();
+    if (_pickedPhotos.isEmpty) {
+      setState(() => _error = t('materialListings.dashboard.photoRequiredError'));
+      return;
+    }
     setState(() {
       _isSubmitting = true;
       _error = null;
     });
     try {
-      await context.read<AuthStore>().authorizedPost('/material-listings', body: {
+      final created = await authStore.authorizedPost('/material-listings', body: {
         'materialType': _materialType,
         'city': _city,
         if (_district.isNotEmpty) 'district': _district,
         'price': int.tryParse(_priceController.text) ?? 0,
         'description': _descriptionController.text.trim(),
-      });
+      }) as Map<String, dynamic>;
+      await authStore.authorizedUploadMultiple(
+        '/material-listings/${created['id']}/photos',
+        fieldName: 'photos',
+        files: _pickedPhotos,
+      );
       _priceController.clear();
       _descriptionController.clear();
+      setState(() => _pickedPhotos.clear());
       await _load();
     } on ApiException catch (e) {
       setState(() => _error = e.message);
     } catch (_) {
-      setState(() => _error = context.read<LocaleStore>().t('materialListings.dashboard.submitError'));
+      setState(() => _error = t('materialListings.dashboard.submitError'));
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -458,6 +501,63 @@ class _SupplierDashboardScreenState extends State<SupplierDashboardScreen> {
             maxLines: 3,
             decoration: InputDecoration(labelText: t('materialListings.dashboard.descriptionLabel')),
           ),
+          const SizedBox(height: 12),
+          Text(t('materialListings.dashboard.photosLabel'), style: const TextStyle(color: AppColors.silver400, fontSize: 13)),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (var i = 0; i < _pickedPhotos.length; i++)
+                Stack(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.memory(
+                        Uint8List.fromList(_pickedPhotos[i].$1),
+                        width: 72,
+                        height: 72,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    Positioned(
+                      right: 2,
+                      top: 2,
+                      child: GestureDetector(
+                        onTap: () => _removePickedPhoto(i),
+                        child: Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+                          child: const Icon(Icons.close, size: 14, color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              if (_pickedPhotos.length < 5)
+                InkWell(
+                  onTap: _pickPhotos,
+                  child: Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColors.ink700),
+                    ),
+                    child: const Icon(Icons.add_a_photo_outlined, color: AppColors.silver500),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            t('formComponents.photoUploader.countHint', vars: {'count': '${_pickedPhotos.length}', 'max': '5'}),
+            style: const TextStyle(color: AppColors.silver500, fontSize: 11),
+          ),
+          if (_photoError != null) ...[
+            const SizedBox(height: 4),
+            Text(_photoError!, style: const TextStyle(color: AppColors.red400, fontSize: 11)),
+          ],
           if (_error != null) ...[
             const SizedBox(height: 12),
             Text(_error!, style: const TextStyle(color: AppColors.red400)),
