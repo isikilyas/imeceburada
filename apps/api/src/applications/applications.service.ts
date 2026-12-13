@@ -200,6 +200,15 @@ export class ApplicationsService {
     return application.candidate?.fullName ?? application.subcontractor?.companyName ?? "";
   }
 
+  /** Başvuranın telefonu — ilan sahibi doğrudan iletişime geçebilsin diye, başvuranın kendi phoneVisible rızası varsa döner. */
+  private applicantPhone(application: {
+    candidate: { phone: string | null; phoneVisible: boolean } | null;
+    subcontractor: { phone: string | null; phoneVisible: boolean } | null;
+  }): string | null {
+    const profile = application.candidate ?? application.subcontractor;
+    return profile?.phoneVisible ? (profile.phone ?? null) : null;
+  }
+
   private toDto = (application: {
     id: string;
     jobId: string;
@@ -210,8 +219,8 @@ export class ApplicationsService {
     offeredWage: number | null;
     createdAt: Date;
     job: { title: string };
-    candidate: { fullName: string } | null;
-    subcontractor: { companyName: string } | null;
+    candidate: { fullName: string; phone: string | null; phoneVisible: boolean } | null;
+    subcontractor: { companyName: string; phone: string | null; phoneVisible: boolean } | null;
   }, hasResume = false) => ({
     id: application.id,
     jobId: application.jobId,
@@ -219,6 +228,7 @@ export class ApplicationsService {
     applicantType: application.candidateId ? ("CANDIDATE" as const) : ("SUBCONTRACTOR" as const),
     applicantId: application.candidateId ?? application.subcontractorId ?? "",
     applicantName: this.applicantName(application),
+    applicantPhone: this.applicantPhone(application),
     status: application.status,
     expectedWage: application.expectedWage,
     offeredWage: application.offeredWage,

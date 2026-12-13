@@ -45,8 +45,6 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.directory.accountCategoryLabel': 'Üyelik Türü',
     'subcontractors.directory.allAccountCategories': 'Tüm Üyelik Türleri',
     'subcontractors.directory.noResults': 'Sonuç bulunamadı.',
-    'subcontractors.directory.companyOnlyNotice':
-        'Taşeron detaylarını görüntülemek sadece firma ve taşeron hesapları için geçerlidir.',
   },
   'en': {
     'subcontractors.connectionError': 'Connection error, please try again',
@@ -94,8 +92,6 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.directory.accountCategoryLabel': 'Membership Type',
     'subcontractors.directory.allAccountCategories': 'All Membership Types',
     'subcontractors.directory.noResults': 'No results found.',
-    'subcontractors.directory.companyOnlyNotice':
-        'Viewing subcontractor details is only available to company and subcontractor accounts.',
   },
   'de': {
     'subcontractors.connectionError':
@@ -144,8 +140,6 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.directory.accountCategoryLabel': 'Mitgliedschaftstyp',
     'subcontractors.directory.allAccountCategories': 'Alle Mitgliedschaftstypen',
     'subcontractors.directory.noResults': 'Keine Ergebnisse gefunden.',
-    'subcontractors.directory.companyOnlyNotice':
-        'Das Ansehen von Subunternehmer-Details ist nur für Unternehmens- und Subunternehmerkonten möglich.',
   },
   'ru': {
     'subcontractors.connectionError': 'Ошибка соединения, попробуйте снова',
@@ -194,8 +188,6 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.directory.accountCategoryLabel': 'Тип членства',
     'subcontractors.directory.allAccountCategories': 'Все типы членства',
     'subcontractors.directory.noResults': 'Результатов не найдено.',
-    'subcontractors.directory.companyOnlyNotice':
-        'Просмотр данных субподрядчика доступен только для аккаунтов компаний и субподрядчиков.',
   },
   'ar': {
     'subcontractors.connectionError': 'خطأ في الاتصال، يرجى المحاولة مرة أخرى',
@@ -243,8 +235,6 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.directory.accountCategoryLabel': 'نوع العضوية',
     'subcontractors.directory.allAccountCategories': 'جميع أنواع العضوية',
     'subcontractors.directory.noResults': 'لم يتم العثور على نتائج.',
-    'subcontractors.directory.companyOnlyNotice':
-        'عرض تفاصيل المقاول من الباطن متاح فقط لحسابات الشركات ومقاولي الباطن.',
   },
   'es': {
     'subcontractors.connectionError': 'Error de conexión, inténtalo de nuevo',
@@ -293,8 +283,6 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.directory.accountCategoryLabel': 'Tipo de Membresía',
     'subcontractors.directory.allAccountCategories': 'Todos los Tipos de Membresía',
     'subcontractors.directory.noResults': 'No se encontraron resultados.',
-    'subcontractors.directory.companyOnlyNotice':
-        'Ver los detalles del subcontratista solo está disponible para cuentas de empresa y subcontratista.',
   },
   'fr': {
     'subcontractors.connectionError': 'Erreur de connexion, veuillez réessayer',
@@ -343,7 +331,5 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.directory.accountCategoryLabel': "Type d'Adhésion",
     'subcontractors.directory.allAccountCategories': "Tous les Types d'Adhésion",
     'subcontractors.directory.noResults': 'Aucun résultat trouvé.',
-    'subcontractors.directory.companyOnlyNotice':
-        "La consultation des détails du sous-traitant est réservée aux comptes d'entreprise et de sous-traitant.",
   },
 };

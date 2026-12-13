@@ -140,9 +140,7 @@ const base = {
       candidatesCompanyOnly: "Usta dizini yalnızca firma hesapları içindir.",
       subcontractorsCompanyOnly: "Taşeron firma dizini yalnızca firma hesapları içindir.",
       subcontractorsIntro: "Faturalı iş yapan taşeron firmaları meslek ve bölgeye göre bul, doğrudan iletişime geç.",
-      subcontractorsCompanyOnlyNotice: "Taşeron detaylarını görüntülemek sadece firma ve taşeron hesapları için geçerlidir.",
       candidatesExperienceYears: "{{count}} yıl deneyim",
-      candidatesCompanyOnlyNotice: "Aday detaylarını görüntülemek sadece firma ve taşeron hesapları için geçerlidir.",
     },
     auth: {
       hidePassword: "Şifreyi gizle",
@@ -366,9 +364,7 @@ const base = {
       candidatesCompanyOnly: "The tradesperson directory is only for company accounts.",
       subcontractorsCompanyOnly: "The subcontractor directory is only for company accounts.",
       subcontractorsIntro: "Find invoiced subcontractor firms by trade and region, and contact them directly.",
-      subcontractorsCompanyOnlyNotice: "Viewing subcontractor details is only available to company and subcontractor accounts.",
       candidatesExperienceYears: "{{count}} years of experience",
-      candidatesCompanyOnlyNotice: "Viewing candidate details is only available to company and subcontractor accounts.",
     },
     auth: {
       hidePassword: "Hide password",
@@ -593,9 +589,7 @@ const base = {
       candidatesCompanyOnly: "Das Facharbeiter-Verzeichnis ist nur für Unternehmenskonten.",
       subcontractorsCompanyOnly: "Das Subunternehmer-Verzeichnis ist nur für Unternehmenskonten.",
       subcontractorsIntro: "Finde rechnungsfähige Subunternehmerfirmen nach Gewerk und Region und nimm direkt Kontakt auf.",
-      subcontractorsCompanyOnlyNotice: "Das Ansehen von Subunternehmer-Details ist nur für Unternehmens- und Subunternehmerkonten möglich.",
       candidatesExperienceYears: "{{count}} Jahre Erfahrung",
-      candidatesCompanyOnlyNotice: "Das Ansehen von Kandidatendetails ist nur für Unternehmens- und Subunternehmerkonten möglich.",
     },
     auth: {
       hidePassword: "Passwort ausblenden",
@@ -819,9 +813,7 @@ const base = {
       candidatesCompanyOnly: "Каталог мастеров доступен только для аккаунтов компаний.",
       subcontractorsCompanyOnly: "Каталог субподрядчиков доступен только для аккаунтов компаний.",
       subcontractorsIntro: "Находите субподрядные фирмы, работающие по счетам, по специализации и региону, и связывайтесь напрямую.",
-      subcontractorsCompanyOnlyNotice: "Просмотр данных субподрядчика доступен только для аккаунтов компаний и субподрядчиков.",
       candidatesExperienceYears: "Опыт: {{count}} г.",
-      candidatesCompanyOnlyNotice: "Просмотр данных кандидата доступен только для аккаунтов компаний и субподрядчиков.",
     },
     auth: {
       hidePassword: "Скрыть пароль",
@@ -1044,9 +1036,7 @@ const base = {
       candidatesCompanyOnly: "دليل الحرفيين مخصص لحسابات الشركات فقط.",
       subcontractorsCompanyOnly: "دليل المقاولين من الباطن مخصص لحسابات الشركات فقط.",
       subcontractorsIntro: "ابحث عن شركات المقاولين من الباطن العاملة بالفاتورة حسب المهنة والمنطقة، وتواصل معهم مباشرة.",
-      subcontractorsCompanyOnlyNotice: "عرض تفاصيل المقاول من الباطن متاح فقط لحسابات الشركات ومقاولي الباطن.",
       candidatesExperienceYears: "{{count}} سنة خبرة",
-      candidatesCompanyOnlyNotice: "عرض تفاصيل المرشح متاح فقط لحسابات الشركات ومقاولي الباطن.",
     },
     auth: {
       hidePassword: "إخفاء كلمة المرور",
@@ -1271,9 +1261,7 @@ const base = {
       candidatesCompanyOnly: "El directorio de maestros es solo para cuentas de empresa.",
       subcontractorsCompanyOnly: "El directorio de subcontratistas es solo para cuentas de empresa.",
       subcontractorsIntro: "Encuentra empresas subcontratistas que facturan por oficio y región, y contáctalas directamente.",
-      subcontractorsCompanyOnlyNotice: "Ver los detalles del subcontratista solo está disponible para cuentas de empresa y subcontratista.",
       candidatesExperienceYears: "{{count}} años de experiencia",
-      candidatesCompanyOnlyNotice: "Ver los detalles de los candidatos solo está disponible para cuentas de empresa y subcontratista.",
     },
     auth: {
       hidePassword: "Ocultar contraseña",
@@ -1498,9 +1486,7 @@ const base = {
       candidatesCompanyOnly: "L'annuaire des artisans est réservé aux comptes entreprise.",
       subcontractorsCompanyOnly: "L'annuaire des sous-traitants est réservé aux comptes entreprise.",
       subcontractorsIntro: "Trouve des entreprises sous-traitantes facturées par métier et région, et contacte-les directement.",
-      subcontractorsCompanyOnlyNotice: "La consultation des détails du sous-traitant est réservée aux comptes d'entreprise et de sous-traitant.",
       candidatesExperienceYears: "{{count}} ans d'expérience",
-      candidatesCompanyOnlyNotice: "La consultation des détails des candidats est réservée aux comptes d'entreprise et de sous-traitant.",
     },
     auth: {
       hidePassword: "Masquer le mot de passe",

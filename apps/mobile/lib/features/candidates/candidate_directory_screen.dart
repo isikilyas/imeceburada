@@ -50,19 +50,10 @@ class _CandidateDirectoryScreenState extends State<CandidateDirectoryScreen> {
   }
 
   Future<void> _openCandidate(String id) async {
-    final t = context.read<LocaleStore>().t;
-    var role = context.read<AuthStore>().user?.role;
-    if (role == null) {
+    if (!context.read<AuthStore>().isAuthenticated) {
       await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
       if (!mounted) return;
       if (!context.read<AuthStore>().isAuthenticated) return;
-      role = context.read<AuthStore>().user?.role;
-    }
-    if (role != 'COMPANY' && role != 'SUBCONTRACTOR') {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t('candidates.directory.companyOnlyNotice'))),
-      );
-      return;
     }
     if (!mounted) return;
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => CandidateDetailScreen(id: id)));

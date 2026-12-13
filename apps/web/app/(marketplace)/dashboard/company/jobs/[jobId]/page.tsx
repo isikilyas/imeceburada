@@ -9,6 +9,8 @@ import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { ListSkeleton } from "@/components/list-skeleton";
 import { useRoleGuard } from "@/lib/use-role-guard";
+import { WhatsAppContactButton } from "@/components/whatsapp-contact-button";
+import { PhoneCallButton } from "@/components/phone-call-button";
 
 export default function JobApplicationsPage() {
   const { jobId } = useParams<{ jobId: string }>();
@@ -72,6 +74,21 @@ export default function JobApplicationsPage() {
                 )}
                 {app.offeredWage != null && (
                   <p className="text-xs text-silver-400">Teklif ettiğiniz: {app.offeredWage.toLocaleString("tr-TR")} ₺/ay</p>
+                )}
+                {app.applicantPhone ? (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <PhoneCallButton
+                      phone={app.applicantPhone}
+                      className="inline-flex items-center gap-1.5 rounded-md bg-gold-500 px-3 py-1 text-xs font-semibold text-ink-950 transition hover:bg-gold-400"
+                    />
+                    <WhatsAppContactButton
+                      phone={app.applicantPhone}
+                      message={t("dashboard.companyJobDetail.contactMessage", { jobTitle: app.jobTitle })}
+                      className="inline-flex items-center gap-1.5 rounded-md bg-green-600 px-3 py-1 text-xs font-semibold text-white transition hover:bg-green-500"
+                    />
+                  </div>
+                ) : (
+                  <p className="mt-2 text-xs text-silver-500">{t("dashboard.companyJobDetail.noContact")}</p>
                 )}
               </div>
               <div className="flex flex-wrap gap-2 text-sm">

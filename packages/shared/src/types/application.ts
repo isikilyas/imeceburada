@@ -10,6 +10,8 @@ export interface ApplicationDto {
   applicantId: string;
   /** applicantType'a göre aday adı ya da firma adı. */
   applicantName: string;
+  /** Başvuranın telefonu — sadece ilanı açan taraf görür, başvuran kendi rızasıyla paylaşmışsa (phoneVisible) dolu gelir. */
+  applicantPhone: string | null;
   status: ApplicationStatus;
   /** Adayın başvuru sırasında belirttiği beklenen ücret (aylık, TL). */
   expectedWage?: number | null;
