@@ -20,9 +20,9 @@ export function BackButton() {
           router.push("/");
         }
       }}
-      className="mb-4 inline-flex items-center gap-1.5 text-sm text-silver-400 hover:text-gold-400"
+      className="mb-4 inline-flex items-center gap-1.5 rounded-md border border-ink-700 bg-ink-900 px-3 py-1.5 text-sm font-medium text-silver-200 transition hover:border-gold-500 hover:text-gold-400"
     >
-      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2}>
+      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.5}>
         <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       {t("components.backButton.label")}
