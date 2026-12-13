@@ -125,6 +125,8 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       newListingHeading: "Yeni Malzeme İlanı",
       publishHint:
         "İlan yayınlamak için aktif üyeliğin ve doğrulanmış telefon numaran olmalı (üyelik sayfasından tamamlayabilirsin).",
+      photosLabel: "Ürün Görselleri",
+      photoRequiredError: "İlan yayınlamak için en az 1 görsel eklemelisin",
       unitPriceLabel: "Birim Fiyat (₺)",
       descriptionLabel: "Açıklama",
     },
@@ -253,6 +255,8 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       newListingHeading: "New Material Listing",
       publishHint:
         "To publish a listing you need an active membership and a verified phone number (you can complete this from the membership page).",
+      photosLabel: "Product Photos",
+      photoRequiredError: "You must add at least 1 photo to publish a listing",
       unitPriceLabel: "Unit Price (₺)",
       descriptionLabel: "Description",
     },
@@ -381,6 +385,8 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       newListingHeading: "Neue Materialanzeige",
       publishHint:
         "Um eine Anzeige zu veröffentlichen, benötigst du eine aktive Mitgliedschaft und eine verifizierte Telefonnummer (kannst du auf der Mitgliedschaftsseite abschließen).",
+      photosLabel: "Produktfotos",
+      photoRequiredError: "Du musst mindestens 1 Foto hinzufügen, um eine Anzeige zu veröffentlichen",
       unitPriceLabel: "Stückpreis (₺)",
       descriptionLabel: "Beschreibung",
     },
@@ -509,6 +515,8 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       newListingHeading: "Новое объявление о материале",
       publishHint:
         "Чтобы опубликовать объявление, у вас должно быть активное членство и подтвержденный номер телефона (это можно завершить на странице членства).",
+      photosLabel: "Фотографии товара",
+      photoRequiredError: "Чтобы опубликовать объявление, нужно добавить хотя бы 1 фото",
       unitPriceLabel: "Цена за единицу (₺)",
       descriptionLabel: "Описание",
     },
@@ -637,6 +645,8 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       newListingHeading: "إعلان مواد جديد",
       publishHint:
         "لنشر إعلان، يجب أن تملك عضوية نشطة ورقم هاتف موثّق (يمكنك إكمال ذلك من صفحة العضوية).",
+      photosLabel: "صور المنتج",
+      photoRequiredError: "يجب إضافة صورة واحدة على الأقل لنشر الإعلان",
       unitPriceLabel: "سعر الوحدة (₺)",
       descriptionLabel: "الوصف",
     },
@@ -765,6 +775,8 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       newListingHeading: "Nuevo anuncio de material",
       publishHint:
         "Para publicar un anuncio, necesitas una membresía activa y un número de teléfono verificado (puedes completarlo desde la página de membresía).",
+      photosLabel: "Fotos del producto",
+      photoRequiredError: "Debes añadir al menos 1 foto para publicar un anuncio",
       unitPriceLabel: "Precio unitario (₺)",
       descriptionLabel: "Descripción",
     },
@@ -893,6 +905,8 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       newListingHeading: "Nouvelle annonce de matériau",
       publishHint:
         "Pour publier une annonce, vous devez disposer d'un abonnement actif et d'un numéro de téléphone vérifié (vous pouvez le faire depuis la page d'abonnement).",
+      photosLabel: "Photos du produit",
+      photoRequiredError: "Vous devez ajouter au moins 1 photo pour publier une annonce",
       unitPriceLabel: "Prix unitaire (₺)",
       descriptionLabel: "Description",
     },

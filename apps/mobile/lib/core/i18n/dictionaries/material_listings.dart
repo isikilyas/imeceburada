@@ -28,6 +28,9 @@ const Map<String, Map<String, String>> materialListingsDict = {
     'materialListings.dashboard.materialLabel': 'Malzeme',
     'materialListings.dashboard.priceLabel': 'Birim Fiyat (₺)',
     'materialListings.dashboard.descriptionLabel': 'Açıklama',
+    'materialListings.dashboard.photosLabel': 'Ürün Görselleri',
+    'materialListings.dashboard.photoRequiredError':
+        'İlan yayınlamak için en az 1 görsel eklemelisin',
     'materialListings.dashboard.submitError': 'İlan oluşturulamadı',
     'materialListings.dashboard.creating': 'Oluşturuluyor...',
     'materialListings.dashboard.publish': 'İlanı Yayınla',
@@ -61,6 +64,9 @@ const Map<String, Map<String, String>> materialListingsDict = {
     'materialListings.dashboard.materialLabel': 'Material',
     'materialListings.dashboard.priceLabel': 'Unit Price (₺)',
     'materialListings.dashboard.descriptionLabel': 'Description',
+    'materialListings.dashboard.photosLabel': 'Product Photos',
+    'materialListings.dashboard.photoRequiredError':
+        'You must add at least 1 photo to publish a listing',
     'materialListings.dashboard.submitError': 'Failed to create listing',
     'materialListings.dashboard.creating': 'Creating...',
     'materialListings.dashboard.publish': 'Publish Listing',
@@ -95,6 +101,9 @@ const Map<String, Map<String, String>> materialListingsDict = {
     'materialListings.dashboard.materialLabel': 'Material',
     'materialListings.dashboard.priceLabel': 'Stückpreis (₺)',
     'materialListings.dashboard.descriptionLabel': 'Beschreibung',
+    'materialListings.dashboard.photosLabel': 'Produktfotos',
+    'materialListings.dashboard.photoRequiredError':
+        'Du musst mindestens 1 Foto hinzufügen, um eine Anzeige zu veröffentlichen',
     'materialListings.dashboard.submitError':
         'Anzeige konnte nicht erstellt werden',
     'materialListings.dashboard.creating': 'Wird erstellt...',
@@ -129,6 +138,9 @@ const Map<String, Map<String, String>> materialListingsDict = {
     'materialListings.dashboard.materialLabel': 'Материал',
     'materialListings.dashboard.priceLabel': 'Цена за единицу (₺)',
     'materialListings.dashboard.descriptionLabel': 'Описание',
+    'materialListings.dashboard.photosLabel': 'Фотографии товара',
+    'materialListings.dashboard.photoRequiredError':
+        'Чтобы опубликовать объявление, нужно добавить хотя бы 1 фото',
     'materialListings.dashboard.submitError': 'Не удалось создать объявление',
     'materialListings.dashboard.creating': 'Создание...',
     'materialListings.dashboard.publish': 'Опубликовать объявление',
@@ -162,6 +174,9 @@ const Map<String, Map<String, String>> materialListingsDict = {
     'materialListings.dashboard.materialLabel': 'المادة',
     'materialListings.dashboard.priceLabel': 'سعر الوحدة (₺)',
     'materialListings.dashboard.descriptionLabel': 'الوصف',
+    'materialListings.dashboard.photosLabel': 'صور المنتج',
+    'materialListings.dashboard.photoRequiredError':
+        'يجب إضافة صورة واحدة على الأقل لنشر الإعلان',
     'materialListings.dashboard.submitError': 'تعذر إنشاء الإعلان',
     'materialListings.dashboard.creating': 'جارٍ الإنشاء...',
     'materialListings.dashboard.publish': 'نشر الإعلان',
@@ -196,6 +211,9 @@ const Map<String, Map<String, String>> materialListingsDict = {
     'materialListings.dashboard.materialLabel': 'Material',
     'materialListings.dashboard.priceLabel': 'Precio Unitario (₺)',
     'materialListings.dashboard.descriptionLabel': 'Descripción',
+    'materialListings.dashboard.photosLabel': 'Fotos del producto',
+    'materialListings.dashboard.photoRequiredError':
+        'Debes añadir al menos 1 foto para publicar un anuncio',
     'materialListings.dashboard.submitError': 'No se pudo crear el anuncio',
     'materialListings.dashboard.creating': 'Creando...',
     'materialListings.dashboard.publish': 'Publicar Anuncio',
@@ -232,6 +250,9 @@ const Map<String, Map<String, String>> materialListingsDict = {
     'materialListings.dashboard.materialLabel': 'Matériau',
     'materialListings.dashboard.priceLabel': 'Prix Unitaire (₺)',
     'materialListings.dashboard.descriptionLabel': 'Description',
+    'materialListings.dashboard.photosLabel': 'Photos du produit',
+    'materialListings.dashboard.photoRequiredError':
+        'Vous devez ajouter au moins 1 photo pour publier une annonce',
     'materialListings.dashboard.submitError': "Impossible de créer l'annonce",
     'materialListings.dashboard.creating': 'Création...',
     'materialListings.dashboard.publish': "Publier l'Annonce",

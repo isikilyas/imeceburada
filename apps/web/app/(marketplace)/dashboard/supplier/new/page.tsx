@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { CreateMaterialListingInput, MATERIAL_TYPES, TURKISH_PROVINCES } from "@imeceburada/shared";
@@ -14,11 +14,16 @@ import { FormError } from "@/components/form-error";
 import { SubmitButton } from "@/components/submit-button";
 import { useRoleGuard } from "@/lib/use-role-guard";
 
+const MAX_PHOTOS = 5;
+const MAX_SIZE_BYTES = 5 * 1024 * 1024;
+const MAX_SIZE_MB = MAX_SIZE_BYTES / (1024 * 1024);
+
 export default function NewSupplierListingPage() {
   const { authFetch } = useAuth();
   const { t } = useLocale();
   const queryClient = useQueryClient();
   const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [form, setForm] = useState<CreateMaterialListingInput>({
     materialType: MATERIAL_TYPES[0].value,
@@ -27,19 +32,54 @@ export default function NewSupplierListingPage() {
     price: 0,
     description: "",
   });
+  const [photos, setPhotos] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showCustomMaterialType, setShowCustomMaterialType] = useState(false);
 
+  function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (!files.length) return;
+
+    if (photos.length + files.length > MAX_PHOTOS) {
+      setError(t("formComponents.photoUploader.tooManyFiles", { max: MAX_PHOTOS }));
+      return;
+    }
+    for (const file of files) {
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        setError(t("formComponents.photoUploader.invalidFileType"));
+        return;
+      }
+      if (file.size > MAX_SIZE_BYTES) {
+        setError(t("formComponents.photoUploader.fileTooLarge", { size: MAX_SIZE_MB }));
+        return;
+      }
+    }
+    setError(null);
+    setPhotos((prev) => [...prev, ...files]);
+  }
+
+  function handleRemovePhoto(index: number) {
+    setPhotos((prev) => prev.filter((_, i) => i !== index));
+  }
+
   async function handleCreate(e: FormEvent) {
     e.preventDefault();
+    if (photos.length === 0) {
+      setError(t("dashboard.supplier.photoRequiredError"));
+      return;
+    }
     setError(null);
     setIsSubmitting(true);
     try {
-      await authFetch("/material-listings", {
+      const created = await authFetch<{ id: string }>("/material-listings", {
         method: "POST",
         body: JSON.stringify({ ...form, district: form.district || undefined }),
       });
+      const formData = new FormData();
+      photos.forEach((file) => formData.append("photos", file));
+      await authFetch(`/material-listings/${created.id}/photos`, { method: "POST", body: formData });
       queryClient.invalidateQueries({ queryKey: ["my-material-listings"] });
       router.push("/dashboard/supplier");
     } catch (err) {
@@ -115,6 +155,44 @@ export default function NewSupplierListingPage() {
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
             className={inputClass}
+          />
+        </Field>
+        <Field label={t("dashboard.supplier.photosLabel")}>
+          <div className="flex flex-wrap gap-2">
+            {photos.map((file, index) => (
+              <div key={`${file.name}-${index}`} className="group relative h-20 w-20 overflow-hidden rounded-md border border-ink-700">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={URL.createObjectURL(file)} alt="" className="h-full w-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => handleRemovePhoto(index)}
+                  className="absolute right-0.5 top-0.5 rounded-full bg-ink-950/80 px-1.5 text-xs text-silver-300 opacity-0 transition hover:text-red-400 group-hover:opacity-100"
+                  aria-label={t("formComponents.tradeCategory.remove")}
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+            {photos.length < MAX_PHOTOS && (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex h-20 w-20 items-center justify-center rounded-md border border-dashed border-ink-700 text-xs text-silver-500 transition hover:border-gold-500 hover:text-gold-400"
+              >
+                {`+ ${t("formComponents.photoUploader.uploadListing")}`}
+              </button>
+            )}
+          </div>
+          <p className="mt-1 text-xs text-silver-600">
+            {t("formComponents.photoUploader.countHint", { count: photos.length, max: MAX_PHOTOS })}
+          </p>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            onChange={handlePhotoChange}
+            className="hidden"
           />
         </Field>
         <FormError error={error} />
