@@ -2,9 +2,6 @@ import { Controller, Get, Param, Query, UseGuards } from "@nestjs/common";
 import { CandidatesService } from "./candidates.service";
 import { SearchCandidatesDto } from "./dto/search-candidates.dto";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
-import { RolesGuard } from "../auth/guards/roles.guard";
-import { Roles } from "../auth/decorators/roles.decorator";
-import { MembershipGuard } from "../membership/guards/membership.guard";
 
 @Controller("candidates")
 export class CandidatesController {
@@ -16,9 +13,8 @@ export class CandidatesController {
     return this.candidatesService.search(query);
   }
 
-  /** Detay (telefon dahil) — COMPANY'nin yanında, kendi ekibine eleman arayan SUBCONTRACTOR firmalar da görebilir. */
-  @UseGuards(JwtAuthGuard, RolesGuard, MembershipGuard)
-  @Roles("COMPANY", "SUBCONTRACTOR")
+  /** Detay (telefon dahil) — giriş yapan her üyelik türü görebilir; rol/üyelik bazlı yapay engel yok. */
+  @UseGuards(JwtAuthGuard)
   @Get(":id")
   findOne(@Param("id") id: string) {
     return this.candidatesService.findOne(id);

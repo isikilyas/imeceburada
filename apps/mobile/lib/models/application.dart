@@ -9,6 +9,9 @@ class JobApplication {
   final String applicantType;
   final String applicantId;
   final String applicantName;
+  // Başvuranın telefonu — sadece ilanı açan taraf görür, başvuran kendi
+  // rızasıyla paylaşmışsa (phoneVisible) dolu gelir.
+  final String? applicantPhone;
   final String status; // PENDING | REVIEWED | ACCEPTED | REJECTED
   final int? expectedWage;
   final int? offeredWage;
@@ -22,6 +25,7 @@ class JobApplication {
     required this.applicantType,
     required this.applicantId,
     required this.applicantName,
+    this.applicantPhone,
     required this.status,
     this.expectedWage,
     this.offeredWage,
@@ -36,6 +40,7 @@ class JobApplication {
         applicantType: json['applicantType'] as String,
         applicantId: json['applicantId'] as String,
         applicantName: json['applicantName'] as String,
+        applicantPhone: json['applicantPhone'] as String?,
         status: json['status'] as String,
         expectedWage: json['expectedWage'] as int?,
         offeredWage: json['offeredWage'] as int?,

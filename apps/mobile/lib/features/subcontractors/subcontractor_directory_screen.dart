@@ -49,19 +49,10 @@ class _SubcontractorDirectoryScreenState extends State<SubcontractorDirectoryScr
   }
 
   Future<void> _openSubcontractor(String id) async {
-    final t = context.read<LocaleStore>().t;
-    var role = context.read<AuthStore>().user?.role;
-    if (role == null) {
+    if (!context.read<AuthStore>().isAuthenticated) {
       await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
       if (!mounted) return;
       if (!context.read<AuthStore>().isAuthenticated) return;
-      role = context.read<AuthStore>().user?.role;
-    }
-    if (role != 'COMPANY' && role != 'SUBCONTRACTOR') {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t('subcontractors.directory.companyOnlyNotice'))),
-      );
-      return;
     }
     if (!mounted) return;
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => SubcontractorDetailScreen(id: id)));

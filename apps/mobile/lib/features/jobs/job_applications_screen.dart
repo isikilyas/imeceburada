@@ -7,6 +7,8 @@ import '../../core/auth_store.dart';
 import '../../core/locale_store.dart';
 import '../../models/application.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/phone_call_button.dart';
+import '../../widgets/whatsapp_contact_button.dart';
 import '../messages/message_thread_screen.dart';
 
 class JobApplicationsScreen extends StatefulWidget {
@@ -156,6 +158,29 @@ class _JobApplicationsScreenState extends State<JobApplicationsScreen> {
                                     ),
                                   ),
                                 const SizedBox(height: 10),
+                                if (app.applicantPhone != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 10),
+                                    child: Wrap(
+                                      spacing: 8,
+                                      runSpacing: 8,
+                                      children: [
+                                        PhoneCallButton(phone: app.applicantPhone!),
+                                        WhatsAppContactButton(
+                                          phone: app.applicantPhone!,
+                                          message: t('jobs.applicants.contactMessage', vars: {'jobTitle': app.jobTitle}),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                else
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 10),
+                                    child: Text(
+                                      t('jobs.applicants.noContact'),
+                                      style: const TextStyle(color: AppColors.silver500, fontSize: 12),
+                                    ),
+                                  ),
                                 Wrap(
                                   spacing: 8,
                                   runSpacing: 8,
