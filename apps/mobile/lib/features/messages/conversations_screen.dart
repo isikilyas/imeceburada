@@ -76,7 +76,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                                   separatorBuilder: (_, __) => const SizedBox(height: 8),
                                   itemBuilder: (context, i) {
                                     final c = _conversations[i];
-                                    final otherName = user.role == 'COMPANY' ? c.applicantName : c.companyName;
+                                    final otherName = c.isPoster ? c.applicantName : c.companyName;
                                     return Card(
                                       margin: EdgeInsets.zero,
                                       child: ListTile(

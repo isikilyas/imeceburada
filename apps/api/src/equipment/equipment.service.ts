@@ -11,11 +11,21 @@ import { UpdateEquipmentDto } from "./dto/update-equipment.dto";
 import { SearchEquipmentDto } from "./dto/search-equipment.dto";
 
 const ownerInclude = {
-  owner: { include: { candidateProfile: true, companyProfile: true } },
+  owner: {
+    include: { candidateProfile: true, companyProfile: true, subcontractorProfile: true, supplierProfile: true },
+  },
 };
 
 /** equipmentType DB'de "MINI_EKSKAVATOR" gibi bir kod olarak tutulur — yakın arama için okunabilir etikete çevrilir. */
 const equipmentTypeLabelByValue = new Map(EQUIPMENT_TYPES.map((t) => [t.value, t.label]));
+
+interface OwnerProfileLike {
+  companyName?: string;
+  fullName?: string;
+  phone: string | null;
+  phoneVisible: boolean;
+  phoneVerifiedAt: Date | null;
+}
 
 interface EquipmentWithOwner {
   id: string;
@@ -34,13 +44,10 @@ interface EquipmentWithOwner {
   createdAt: Date;
   owner: {
     deactivatedAt: Date | null;
-    candidateProfile: { fullName: string; phone: string | null; phoneVisible: boolean } | null;
-    companyProfile: {
-      companyName: string;
-      phone: string | null;
-      phoneVisible: boolean;
-      phoneVerifiedAt: Date | null;
-    } | null;
+    candidateProfile: OwnerProfileLike | null;
+    companyProfile: OwnerProfileLike | null;
+    subcontractorProfile: OwnerProfileLike | null;
+    supplierProfile: OwnerProfileLike | null;
   };
 }
 
@@ -96,9 +103,10 @@ export class EquipmentService {
       resultPage = 1;
     }
 
-    return { items: items.map(this.toDto), total, page: resultPage, pageSize };
+    return { items: items.map(this.toSummaryDto), total, page: resultPage, pageSize };
   }
 
+  /** Detay — misafir kullanıcı iletişim bilgisi göremesin diye giriş zorunlu (controller'da JwtAuthGuard). */
   async findOne(id: string) {
     const listing = await this.prisma.equipmentListing.findUnique({ where: { id }, include: ownerInclude });
     if (!listing || listing.owner.deactivatedAt) throw new NotFoundException("İlan bulunamadı");
@@ -181,16 +189,22 @@ export class EquipmentService {
     return this.toDto(updated);
   }
 
-  private toDto = (listing: EquipmentWithOwner) => ({
+  /** Dört hesap türünden (COMPANY/SUBCONTRACTOR/SUPPLIER/CANDIDATE) hangisi sahipse onun profilini döner. */
+  private ownerProfile(owner: EquipmentWithOwner["owner"]): OwnerProfileLike | null {
+    return owner.companyProfile ?? owner.subcontractorProfile ?? owner.supplierProfile ?? owner.candidateProfile ?? null;
+  }
+
+  private ownerName(owner: EquipmentWithOwner["owner"]): string {
+    const profile = this.ownerProfile(owner);
+    return profile?.companyName ?? profile?.fullName ?? "Kullanıcı";
+  }
+
+  /** Liste (arama) sonuçlarında gösterilen özet — misafire de açık olduğundan iletişim bilgisi İÇERMEZ. */
+  private toSummaryDto = (listing: EquipmentWithOwner) => ({
     id: listing.id,
     ownerId: listing.ownerId,
-    ownerName: listing.owner.companyProfile?.companyName ?? listing.owner.candidateProfile?.fullName ?? "Kullanıcı",
-    ownerPhone: listing.owner.companyProfile?.phoneVisible
-      ? listing.owner.companyProfile.phone
-      : listing.owner.candidateProfile?.phoneVisible
-        ? listing.owner.candidateProfile.phone
-        : null,
-    ownerVerified: !!listing.owner.companyProfile?.phoneVerifiedAt,
+    ownerName: this.ownerName(listing.owner),
+    ownerVerified: !!this.ownerProfile(listing.owner)?.phoneVerifiedAt,
     equipmentType: listing.equipmentType,
     capacity: listing.capacity,
     city: listing.city,
@@ -204,4 +218,13 @@ export class EquipmentService {
     status: listing.status,
     createdAt: listing.createdAt.toISOString(),
   });
+
+  /** Detay — sadece giriş yapmış kullanıcıya gösterilir, iletişim bilgisini içerir. */
+  private toDto = (listing: EquipmentWithOwner) => {
+    const profile = this.ownerProfile(listing.owner);
+    return {
+      ...this.toSummaryDto(listing),
+      ownerPhone: profile?.phoneVisible ? profile.phone : null,
+    };
+  };
 }

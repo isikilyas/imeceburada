@@ -2,8 +2,9 @@
 
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { MaterialListingDto } from "@imeceburada/shared";
-import { apiFetch } from "@/lib/api-client";
+import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { ShareButton } from "@/components/share-button";
 import { WhatsAppContactButton } from "@/components/whatsapp-contact-button";
@@ -17,6 +18,7 @@ import { maskPhone } from "@/lib/phone";
 export function MaterialListingDetailClient() {
   const { id } = useParams<{ id: string }>();
   const { t } = useLocale();
+  const { user, isLoading: authLoading, authFetch } = useAuth();
 
   const {
     data: listing,
@@ -25,9 +27,24 @@ export function MaterialListingDetailClient() {
     refetch,
   } = useQuery({
     queryKey: ["material-listing", id],
-    queryFn: () => apiFetch<MaterialListingDto>(`/material-listings/${id}`),
+    queryFn: () => authFetch<MaterialListingDto>(`/material-listings/${id}`),
+    enabled: !!user,
   });
 
+  if (authLoading) return <DetailSkeleton />;
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-xl rounded-lg border border-gold-500/30 bg-ink-900 p-6 text-center">
+        <p className="text-silver-300">İlan detayını ve iletişim bilgilerini görmek için giriş yapmalısın.</p>
+        <Link
+          href="/login"
+          className="mt-3 inline-block rounded-md bg-gold-500 px-5 py-2.5 text-sm font-semibold text-ink-950 transition hover:bg-gold-400"
+        >
+          Giriş Yap
+        </Link>
+      </div>
+    );
+  }
   if (isLoading) return <DetailSkeleton />;
   if (isError)
     return (

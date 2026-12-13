@@ -30,6 +30,7 @@ export const siteRadarDict: Record<Locale, Record<string, any>> = {
     },
     detail: {
       respondError: "Yanıt gönderilemedi",
+      viewLoginRequired: "Bu çağrının detayını görmek için giriş yapmalısın.",
       notFound: "Çağrı bulunamadı.",
       shareText: "🚨 Anlık Çağrı: {{title}} — {{city}} ({{count}} kişi gerekiyor)\nİmece Burada'da incele:",
       summaryLine: "{{name}} · {{city}} · {{count}} adet gerekiyor",
@@ -86,6 +87,7 @@ export const siteRadarDict: Record<Locale, Record<string, any>> = {
     },
     detail: {
       respondError: "Could not send the response",
+      viewLoginRequired: "You need to log in to view this request's details.",
       notFound: "Request not found.",
       shareText: "🚨 Instant Request: {{title}} — {{city}} ({{count}} people needed)\nCheck it out on İmece Burada:",
       summaryLine: "{{name}} · {{city}} · {{count}} needed",
@@ -142,6 +144,7 @@ export const siteRadarDict: Record<Locale, Record<string, any>> = {
     },
     detail: {
       respondError: "Antwort konnte nicht gesendet werden",
+      viewLoginRequired: "Du musst dich anmelden, um die Details dieser Anfrage zu sehen.",
       notFound: "Anfrage nicht gefunden.",
       shareText: "🚨 Sofortanfrage: {{title}} — {{city}} ({{count}} Personen benötigt)\nSchau es dir bei İmece Burada an:",
       summaryLine: "{{name}} · {{city}} · {{count}} benötigt",
@@ -198,6 +201,7 @@ export const siteRadarDict: Record<Locale, Record<string, any>> = {
     },
     detail: {
       respondError: "Не удалось отправить отклик",
+      viewLoginRequired: "Чтобы увидеть детали этого запроса, нужно войти в систему.",
       notFound: "Заявка не найдена.",
       shareText: "🚨 Срочная заявка: {{title}} — {{city}} (требуется {{count}} чел.)\nПосмотрите на İmece Burada:",
       summaryLine: "{{name}} · {{city}} · требуется {{count}}",
@@ -254,6 +258,7 @@ export const siteRadarDict: Record<Locale, Record<string, any>> = {
     },
     detail: {
       respondError: "تعذر إرسال الرد",
+      viewLoginRequired: "يجب تسجيل الدخول لعرض تفاصيل هذا الطلب.",
       notFound: "الطلب غير موجود.",
       shareText: "🚨 طلب فوري: {{title}} — {{city}} (يلزم {{count}} شخص)\nاطّلع عليه على İmece Burada:",
       summaryLine: "{{name}} · {{city}} · يلزم {{count}}",
@@ -310,6 +315,7 @@ export const siteRadarDict: Record<Locale, Record<string, any>> = {
     },
     detail: {
       respondError: "No se pudo enviar la respuesta",
+      viewLoginRequired: "Debes iniciar sesión para ver los detalles de esta solicitud.",
       notFound: "Solicitud no encontrada.",
       shareText: "🚨 Solicitud urgente: {{title}} — {{city}} (se necesitan {{count}} personas)\nMíralo en İmece Burada:",
       summaryLine: "{{name}} · {{city}} · se necesitan {{count}}",
@@ -366,6 +372,7 @@ export const siteRadarDict: Record<Locale, Record<string, any>> = {
     },
     detail: {
       respondError: "Impossible d'envoyer la réponse",
+      viewLoginRequired: "Tu dois te connecter pour voir les détails de cette demande.",
       notFound: "Demande introuvable.",
       shareText: "🚨 Demande urgente : {{title}} — {{city}} ({{count}} personnes recherchées)\nDécouvrez-le sur İmece Burada :",
       summaryLine: "{{name}} · {{city}} · {{count}} recherché(s)",

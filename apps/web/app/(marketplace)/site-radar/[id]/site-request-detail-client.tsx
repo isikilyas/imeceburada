@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { EQUIPMENT_TYPES, MATERIAL_CATEGORY_ITEMS, SiteRequestDto, TRADE_CATEGORIES } from "@imeceburada/shared";
-import { apiFetch, ApiError } from "@/lib/api-client";
+import { ApiError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { SiteMap } from "@/components/site-map";
@@ -22,7 +22,8 @@ export function SiteRequestDetailClient() {
 
   const { data: request, isLoading } = useQuery({
     queryKey: ["site-request", id],
-    queryFn: () => apiFetch<SiteRequestDto>(`/site-requests/${id}`),
+    queryFn: () => authFetch<SiteRequestDto>(`/site-requests/${id}`),
+    enabled: !!user,
   });
 
   async function handleRespond() {
@@ -40,6 +41,20 @@ export function SiteRequestDetailClient() {
     }
   }
 
+  if (authLoading) return <p className="text-silver-500">{t("common.loading")}</p>;
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-xl rounded-lg border border-gold-500/30 bg-ink-900 p-6 text-center">
+        <p className="text-silver-300">{t("siteRadar.detail.viewLoginRequired")}</p>
+        <Link
+          href="/login"
+          className="mt-3 inline-block rounded-md bg-gold-500 px-5 py-2.5 text-sm font-semibold text-ink-950 transition hover:bg-gold-400"
+        >
+          {t("auth.loginButton")}
+        </Link>
+      </div>
+    );
+  }
   if (isLoading) return <p className="text-silver-500">{t("common.loading")}</p>;
   if (!request) return <p className="text-silver-500">{t("siteRadar.detail.notFound")}</p>;
 
@@ -101,15 +116,7 @@ export function SiteRequestDetailClient() {
         </div>
       ) : (
         <div className="mt-8">
-          {!authLoading && !user && (
-            <p className="text-sm text-silver-500">
-              {t("siteRadar.detail.loginRequired")}{" "}
-              <Link href="/login" className="text-gold-400 hover:underline">
-                {t("auth.loginButton")}
-              </Link>
-            </p>
-          )}
-          {user && status !== "done" && (
+          {status !== "done" && (
             <div className="space-y-3">
               <textarea
                 placeholder={t("siteRadar.detail.messagePlaceholder")}

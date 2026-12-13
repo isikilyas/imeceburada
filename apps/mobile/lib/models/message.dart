@@ -5,6 +5,7 @@ class ConversationSummary {
   final String jobTitle;
   final String applicantName;
   final String companyName;
+  final bool isPoster;
   final String? lastMessageBody;
   final String? lastMessageAt;
   final int unreadCount;
@@ -17,6 +18,7 @@ class ConversationSummary {
     required this.jobTitle,
     required this.applicantName,
     required this.companyName,
+    required this.isPoster,
     this.lastMessageBody,
     this.lastMessageAt,
     required this.unreadCount,
@@ -30,6 +32,7 @@ class ConversationSummary {
         jobTitle: json['jobTitle'] as String,
         applicantName: json['applicantName'] as String,
         companyName: json['companyName'] as String,
+        isPoster: json['isPoster'] as bool,
         lastMessageBody: json['lastMessageBody'] as String?,
         lastMessageAt: json['lastMessageAt'] as String?,
         unreadCount: json['unreadCount'] as int,

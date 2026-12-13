@@ -21,8 +21,6 @@ class JobDetailScreen extends StatefulWidget {
 }
 
 class _JobDetailScreenState extends State<JobDetailScreen> {
-  final _api = ApiClient();
-
   bool _isLoading = true;
   String? _error;
   JobPosting? _job;
@@ -45,12 +43,17 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
   }
 
   Future<void> _load() async {
+    final auth = context.read<AuthStore>();
+    if (!auth.isAuthenticated) {
+      setState(() => _isLoading = false);
+      return;
+    }
     setState(() {
       _isLoading = true;
       _error = null;
     });
     try {
-      final json = await _api.get('/jobs/${widget.id}');
+      final json = await auth.authorizedGet('/jobs/${widget.id}');
       setState(() => _job = JobPosting.fromJson(json as Map<String, dynamic>));
     } on ApiException catch (e) {
       setState(() => _error = e.message);
@@ -61,14 +64,13 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
     }
   }
 
-  Future<void> _apply() async {
-    final auth = context.read<AuthStore>();
-    if (!auth.isAuthenticated) {
-      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
-      if (!mounted) return;
-      if (!context.read<AuthStore>().isAuthenticated) return;
-    }
+  Future<void> _login() async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
     if (!mounted) return;
+    if (context.read<AuthStore>().isAuthenticated) _load();
+  }
+
+  Future<void> _apply() async {
     setState(() {
       _isApplying = true;
       _applyError = null;
@@ -92,6 +94,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final job = _job;
+    final isAuthenticated = context.watch<AuthStore>().isAuthenticated;
     final user = context.watch<AuthStore>().user;
     final t = context.watch<LocaleStore>().t;
     final isCandidateListing = job == null || job.listingType == 'PERSONNEL' || job.listingType == 'TEAM';
@@ -114,7 +117,25 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
           ],
         ],
       ),
-      body: _isLoading
+      body: !isAuthenticated
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      t('jobs.detail.loginRequired'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppColors.silver300),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(onPressed: _login, child: Text(t('auth.loginButton'))),
+                  ],
+                ),
+              ),
+            )
+          : _isLoading
           ? const Center(child: CircularProgressIndicator(color: AppColors.gold500))
           : _error != null
               ? Center(child: Text(_error!, style: const TextStyle(color: AppColors.red400)))

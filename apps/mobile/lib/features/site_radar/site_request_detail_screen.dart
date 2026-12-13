@@ -21,7 +21,6 @@ class SiteRequestDetailScreen extends StatefulWidget {
 }
 
 class _SiteRequestDetailScreenState extends State<SiteRequestDetailScreen> {
-  final _api = ApiClient();
   final _messageController = TextEditingController();
 
   bool _isLoading = true;
@@ -39,12 +38,17 @@ class _SiteRequestDetailScreenState extends State<SiteRequestDetailScreen> {
   }
 
   Future<void> _load() async {
+    final auth = context.read<AuthStore>();
+    if (!auth.isAuthenticated) {
+      setState(() => _isLoading = false);
+      return;
+    }
     setState(() {
       _isLoading = true;
       _error = null;
     });
     try {
-      final json = await _api.get('/site-requests/${widget.id}');
+      final json = await auth.authorizedGet('/site-requests/${widget.id}');
       setState(() => _request = SiteRequest.fromJson(json as Map<String, dynamic>));
     } on ApiException catch (e) {
       setState(() => _error = e.message);
@@ -55,14 +59,13 @@ class _SiteRequestDetailScreenState extends State<SiteRequestDetailScreen> {
     }
   }
 
-  Future<void> _respond() async {
-    final auth = context.read<AuthStore>();
-    if (!auth.isAuthenticated) {
-      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
-      if (!mounted) return;
-      if (!context.read<AuthStore>().isAuthenticated) return;
-    }
+  Future<void> _login() async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
     if (!mounted) return;
+    if (context.read<AuthStore>().isAuthenticated) _load();
+  }
+
+  Future<void> _respond() async {
     setState(() {
       _isResponding = true;
       _respondError = null;
@@ -86,6 +89,7 @@ class _SiteRequestDetailScreenState extends State<SiteRequestDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final t = context.watch<LocaleStore>().t;
+    final isAuthenticated = context.watch<AuthStore>().isAuthenticated;
     final request = _request;
     return Scaffold(
       appBar: AppBar(
@@ -100,13 +104,31 @@ class _SiteRequestDetailScreenState extends State<SiteRequestDetailScreen> {
           ],
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.gold500))
-          : _error != null
-              ? Center(child: Text(_error!, style: const TextStyle(color: AppColors.red400)))
-              : request == null
-                  ? const SizedBox.shrink()
-                  : _buildContent(request, t),
+      body: !isAuthenticated
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      t('common.loginRequiredDetail'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppColors.silver300),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(onPressed: _login, child: Text(t('auth.loginButton'))),
+                  ],
+                ),
+              ),
+            )
+          : _isLoading
+              ? const Center(child: CircularProgressIndicator(color: AppColors.gold500))
+              : _error != null
+                  ? Center(child: Text(_error!, style: const TextStyle(color: AppColors.red400)))
+                  : request == null
+                      ? const SizedBox.shrink()
+                      : _buildContent(request, t),
     );
   }
 

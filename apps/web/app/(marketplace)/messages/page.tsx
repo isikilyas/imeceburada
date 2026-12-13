@@ -51,9 +51,7 @@ export default function MessagesPage() {
               className="flex items-center justify-between gap-4 rounded-lg border border-ink-800 bg-ink-900 p-4 hover:border-gold-500"
             >
               <div className="min-w-0">
-                <p className="font-medium text-silver-200">
-                  {user.role === "COMPANY" ? c.applicantName : c.companyName}
-                </p>
+                <p className="font-medium text-silver-200">{c.isPoster ? c.applicantName : c.companyName}</p>
                 <p className="text-xs text-silver-500">{c.jobTitle}</p>
                 {c.lastMessageBody && (
                   <p className="mt-1 truncate text-sm text-silver-400">{c.lastMessageBody}</p>

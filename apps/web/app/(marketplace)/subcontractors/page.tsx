@@ -89,7 +89,7 @@ export default function SubcontractorDirectoryPage() {
               if (!user) {
                 e.preventDefault();
                 setPendingSubcontractorId(s.id);
-              } else if (user.role !== "COMPANY") {
+              } else if (user.role !== "COMPANY" && user.role !== "SUBCONTRACTOR") {
                 e.preventDefault();
                 setCompanyOnlyNotice(true);
               }

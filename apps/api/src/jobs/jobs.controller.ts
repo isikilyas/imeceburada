@@ -20,40 +20,42 @@ export class JobsController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles("COMPANY")
+  @Roles("COMPANY", "SUBCONTRACTOR")
   @Get("mine")
   findMine(@CurrentUser() user: RequestUser) {
     return this.jobsService.findMine(user);
   }
 
+  /** İlan detayı — misafir kullanıcı içerik/iletişim göremesin diye giriş zorunlu. */
+  @UseGuards(JwtAuthGuard)
   @Get(":id")
   findOne(@Param("id") id: string) {
     return this.jobsService.findOne(id);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard, MembershipGuard)
-  @Roles("COMPANY")
+  @Roles("COMPANY", "SUBCONTRACTOR")
   @Get(":id/matches")
   getMatches(@CurrentUser() user: RequestUser, @Param("id") id: string) {
     return this.jobsService.getMatches(user, id);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard, MembershipGuard)
-  @Roles("COMPANY")
+  @Roles("COMPANY", "SUBCONTRACTOR")
   @Post()
   create(@CurrentUser() user: RequestUser, @Body() dto: CreateJobDto) {
     return this.jobsService.create(user, dto);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles("COMPANY")
+  @Roles("COMPANY", "SUBCONTRACTOR")
   @Patch(":id")
   update(@CurrentUser() user: RequestUser, @Param("id") id: string, @Body() dto: UpdateJobDto) {
     return this.jobsService.update(user, id, dto);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles("COMPANY")
+  @Roles("COMPANY", "SUBCONTRACTOR")
   @Delete(":id")
   remove(@CurrentUser() user: RequestUser, @Param("id") id: string) {
     return this.jobsService.remove(user, id);

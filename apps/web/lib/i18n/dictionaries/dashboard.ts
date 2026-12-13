@@ -96,6 +96,9 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       phoneVisibleHint:
         "Kapatırsan telefon numaran kaydedilmiş kalır ama başka kullanıcılara gösterilmez; açarsan sana ulaşmak isteyenler numarayı görebilir.",
       roleGuard: "Bu sayfa sadece taşeron firma hesapları içindir.",
+      myJobsHeading: "Personel İlanlarım",
+      noJobs: "Henüz personel/ekip ilanı açmadın.",
+      newJobHeading: "Personel/Ekip Arıyorum İlanı Aç",
       profileHeading: "Taşeron Firma Profilim",
       membershipStatusLink: "Üyelik Durumu",
       membershipHint:
@@ -219,6 +222,9 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       phoneVisibleHint:
         "If disabled, your phone number stays saved but isn't shown to other users; if enabled, anyone trying to reach you can see it.",
       roleGuard: "This page is only for subcontractor company accounts.",
+      myJobsHeading: "My Personnel Listings",
+      noJobs: "You haven't posted a personnel/team listing yet.",
+      newJobHeading: "Post a Personnel/Team Wanted Listing",
       profileHeading: "My Subcontractor Company Profile",
       membershipStatusLink: "Membership Status",
       membershipHint:
@@ -342,6 +348,9 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       phoneVisibleHint:
         "Wenn deaktiviert, bleibt deine Telefonnummer gespeichert, wird aber anderen Nutzern nicht angezeigt; wenn aktiviert, kann jeder, der dich erreichen möchte, sie sehen.",
       roleGuard: "Diese Seite ist nur für Subunternehmer-Firmenkonten.",
+      myJobsHeading: "Meine Personalanzeigen",
+      noJobs: "Du hast noch keine Personal-/Team-Anzeige aufgegeben.",
+      newJobHeading: "Personal/Team-gesucht-Anzeige aufgeben",
       profileHeading: "Mein Subunternehmer-Firmenprofil",
       membershipStatusLink: "Mitgliedschaftsstatus",
       membershipHint:
@@ -465,6 +474,9 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       phoneVisibleHint:
         "Если отключить, номер телефона останется сохранённым, но не будет виден другим пользователям; если включить, его увидит любой, кто попытается с вами связаться.",
       roleGuard: "Эта страница только для аккаунтов компаний-субподрядчиков.",
+      myJobsHeading: "Мои объявления о персонале",
+      noJobs: "Вы ещё не создали объявление о поиске персонала/бригады.",
+      newJobHeading: "Разместить объявление о поиске персонала/бригады",
       profileHeading: "Профиль моей субподрядной компании",
       membershipStatusLink: "Статус членства",
       membershipHint:
@@ -588,6 +600,9 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       phoneVisibleHint:
         "عند التعطيل، يبقى رقم هاتفك محفوظًا لكنه لا يظهر لباقي المستخدمين؛ وعند التفعيل، يمكن لأي شخص يحاول التواصل معك رؤيته.",
       roleGuard: "هذه الصفحة مخصصة فقط لحسابات شركات المقاولين من الباطن.",
+      myJobsHeading: "إعلانات الموظفين الخاصة بي",
+      noJobs: "لم تنشر بعد إعلان بحث عن موظفين/فريق.",
+      newJobHeading: "نشر إعلان بحث عن موظفين/فريق",
       profileHeading: "ملف شركة المقاولات من الباطن الخاصة بي",
       membershipStatusLink: "حالة العضوية",
       membershipHint:
@@ -711,6 +726,9 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       phoneVisibleHint:
         "Si lo desactivas, tu número de teléfono seguirá guardado pero no se mostrará a otros usuarios; si lo activas, cualquiera que quiera contactarte podrá verlo.",
       roleGuard: "Esta página es solo para cuentas de empresas subcontratistas.",
+      myJobsHeading: "Mis anuncios de personal",
+      noJobs: "Aún no has publicado un anuncio de personal/equipo.",
+      newJobHeading: "Publicar anuncio de búsqueda de personal/equipo",
       profileHeading: "Perfil de mi empresa subcontratista",
       membershipStatusLink: "Estado de membresía",
       membershipHint:
@@ -834,6 +852,9 @@ export const dashboardDict: Record<Locale, Record<string, any>> = {
       phoneVisibleHint:
         "Si désactivé, votre numéro de téléphone reste enregistré mais n'est pas affiché aux autres utilisateurs ; si activé, toute personne cherchant à vous contacter pourra le voir.",
       roleGuard: "Cette page est réservée aux comptes d'entreprises sous-traitantes.",
+      myJobsHeading: "Mes annonces de personnel",
+      noJobs: "Tu n'as pas encore publié d'annonce de personnel/équipe.",
+      newJobHeading: "Publier une annonce de recherche de personnel/équipe",
       profileHeading: "Profil de mon entreprise sous-traitante",
       membershipStatusLink: "Statut de l'abonnement",
       membershipHint:

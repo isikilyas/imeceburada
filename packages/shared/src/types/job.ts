@@ -3,9 +3,12 @@ import { PortfolioItemDto } from "./portfolio-item";
 
 export interface JobPostingDto {
   id: string;
+  /** İlanı açan tarafın profil id'si — COMPANY ya da (kendi ekibi için ilan açan) SUBCONTRACTOR profili. */
   companyId: string;
   companyName: string;
   companyVerified: boolean;
+  /** İlanı açan taraf — kendi ekibi için ilan açan taşeron firmalarda "SUBCONTRACTOR". */
+  posterType: "COMPANY" | "SUBCONTRACTOR";
   title: string;
   listingType: ListingIntent;
   tradeCategory: string;

@@ -24,6 +24,8 @@ export class EquipmentController {
     return this.equipmentService.findMine(user);
   }
 
+  /** Detay — misafir kullanıcı içerik/iletişim göremesin diye giriş zorunlu. */
+  @UseGuards(JwtAuthGuard)
   @Get(":id")
   findOne(@Param("id") id: string) {
     return this.equipmentService.findOne(id);

@@ -8,10 +8,27 @@ import { SearchSiteRequestsDto } from "./dto/search-site-requests.dto";
 import { CreateSiteRequestResponseDto } from "./dto/create-site-request-response.dto";
 import { UpdateSiteRequestResponseDto } from "./dto/update-site-request-response.dto";
 
+const PROFILE_INCLUDE = { candidateProfile: true, companyProfile: true, subcontractorProfile: true, supplierProfile: true };
+
 const creatorInclude = {
-  createdBy: { include: { candidateProfile: true, companyProfile: true } },
+  createdBy: { include: PROFILE_INCLUDE },
   _count: { select: { responses: true } },
 };
+
+function resolveName(profiles: {
+  candidateProfile: { fullName: string } | null;
+  companyProfile: { companyName: string } | null;
+  subcontractorProfile: { companyName: string } | null;
+  supplierProfile: { companyName: string } | null;
+}): string {
+  return (
+    profiles.companyProfile?.companyName ??
+    profiles.subcontractorProfile?.companyName ??
+    profiles.supplierProfile?.companyName ??
+    profiles.candidateProfile?.fullName ??
+    "Kullanıcı"
+  );
+}
 
 interface SiteRequestWithCreator {
   id: string;
@@ -33,6 +50,8 @@ interface SiteRequestWithCreator {
   createdBy: {
     candidateProfile: { fullName: string } | null;
     companyProfile: { companyName: string } | null;
+    subcontractorProfile: { companyName: string } | null;
+    supplierProfile: { companyName: string } | null;
   };
   _count: { responses: number };
 }
@@ -125,7 +144,7 @@ export class SiteRequestsService {
 
     const response = await this.prisma.siteRequestResponse.create({
       data: { siteRequestId, responderId: user.id, message: dto.message },
-      include: { responder: { include: { candidateProfile: true, companyProfile: true } } },
+      include: { responder: { include: PROFILE_INCLUDE } },
     });
     return this.responseToDto(response);
   }
@@ -137,7 +156,7 @@ export class SiteRequestsService {
 
     const responses = await this.prisma.siteRequestResponse.findMany({
       where: { siteRequestId },
-      include: { responder: { include: { candidateProfile: true, companyProfile: true } } },
+      include: { responder: { include: PROFILE_INCLUDE } },
       orderBy: { createdAt: "desc" },
     });
     return responses.map(this.responseToDto);
@@ -154,7 +173,7 @@ export class SiteRequestsService {
     const updated = await this.prisma.siteRequestResponse.update({
       where: { id: responseId },
       data: { status: dto.status },
-      include: { responder: { include: { candidateProfile: true, companyProfile: true } } },
+      include: { responder: { include: PROFILE_INCLUDE } },
     });
     return this.responseToDto(updated);
   }
@@ -162,8 +181,7 @@ export class SiteRequestsService {
   private toDto = (request: SiteRequestWithCreator) => ({
     id: request.id,
     createdById: request.createdById,
-    createdByName:
-      request.createdBy.companyProfile?.companyName ?? request.createdBy.candidateProfile?.fullName ?? "Kullanıcı",
+    createdByName: resolveName(request.createdBy),
     requestType: request.requestType,
     tradeCategory: request.tradeCategory,
     equipmentType: request.equipmentType,
@@ -191,13 +209,14 @@ export class SiteRequestsService {
     responder: {
       candidateProfile: { fullName: string } | null;
       companyProfile: { companyName: string } | null;
+      subcontractorProfile: { companyName: string } | null;
+      supplierProfile: { companyName: string } | null;
     };
   }) => ({
     id: response.id,
     siteRequestId: response.siteRequestId,
     responderId: response.responderId,
-    responderName:
-      response.responder.companyProfile?.companyName ?? response.responder.candidateProfile?.fullName ?? "Kullanıcı",
+    responderName: resolveName(response.responder),
     message: response.message,
     status: response.status,
     createdAt: response.createdAt.toISOString(),

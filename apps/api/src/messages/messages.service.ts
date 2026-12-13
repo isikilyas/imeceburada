@@ -7,10 +7,11 @@ interface ConversationContext {
   conversationId: string;
   /** Aday ya da taşeron firma — konuşmanın başvuran tarafı. */
   applicantUserId: string;
-  companyUserId: string;
+  /** İlanı açan taraf — firma ya da (kendi ekibi için ilan açan) taşeron. */
+  posterUserId: string;
   jobTitle: string;
   applicantNotifyByEmail: boolean;
-  companyNotifyByEmail: boolean;
+  posterNotifyByEmail: boolean;
 }
 
 @Injectable()
@@ -31,16 +32,18 @@ export class MessagesService {
       include: {
         candidate: true,
         subcontractor: true,
-        job: { include: { company: true } },
+        job: { include: { company: true, postingSubcontractor: true } },
       },
     });
     if (!application) throw new NotFoundException("Başvuru bulunamadı");
 
     const applicant = application.candidate ?? application.subcontractor;
     if (!applicant) throw new NotFoundException("Başvuru bulunamadı");
+    const poster = application.job.company ?? application.job.postingSubcontractor;
+    if (!poster) throw new NotFoundException("Başvuru bulunamadı");
     const isApplicant = applicant.userId === user.id;
-    const isCompany = application.job.company.userId === user.id;
-    if (!isApplicant && !isCompany) throw new ForbiddenException("Bu başvurunun mesajlarına erişemezsiniz");
+    const isPoster = poster.userId === user.id;
+    if (!isApplicant && !isPoster) throw new ForbiddenException("Bu başvurunun mesajlarına erişemezsiniz");
 
     const conversation = await this.prisma.conversation.upsert({
       where: { applicationId },
@@ -50,16 +53,17 @@ export class MessagesService {
         candidateId: application.candidateId,
         subcontractorId: application.subcontractorId,
         companyId: application.job.companyId,
+        postingSubcontractorId: application.job.postingSubcontractorId,
       },
     });
 
     return {
       conversationId: conversation.id,
       applicantUserId: applicant.userId,
-      companyUserId: application.job.company.userId,
+      posterUserId: poster.userId,
       jobTitle: application.job.title,
       applicantNotifyByEmail: applicant.notifyByEmail,
-      companyNotifyByEmail: application.job.company.notifyByEmail,
+      posterNotifyByEmail: poster.notifyByEmail,
     };
   }
 
@@ -75,8 +79,8 @@ export class MessagesService {
     });
 
     const recipientIsApplicant = user.id !== context.applicantUserId;
-    const recipientUserId = recipientIsApplicant ? context.applicantUserId : context.companyUserId;
-    const recipientNotifyByEmail = recipientIsApplicant ? context.applicantNotifyByEmail : context.companyNotifyByEmail;
+    const recipientUserId = recipientIsApplicant ? context.applicantUserId : context.posterUserId;
+    const recipientNotifyByEmail = recipientIsApplicant ? context.applicantNotifyByEmail : context.posterNotifyByEmail;
     if (recipientNotifyByEmail) {
       const recipient = await this.prisma.user.findUnique({ where: { id: recipientUserId } });
       if (recipient) {
@@ -120,10 +124,11 @@ export class MessagesService {
       user.role === "COMPANY" ? await this.prisma.companyProfile.findUnique({ where: { userId: user.id } }) : null;
     if (!candidateProfile && !subcontractorProfile && !companyProfile) return [];
 
+    /** SUBCONTRACTOR hem başvuran taraf (subcontractorId) hem de kendi ekibi için ilan açan taraf (postingSubcontractorId) olabilir. */
     const where = candidateProfile
       ? { candidateId: candidateProfile.id }
       : subcontractorProfile
-        ? { subcontractorId: subcontractorProfile.id }
+        ? { OR: [{ subcontractorId: subcontractorProfile.id }, { postingSubcontractorId: subcontractorProfile.id }] }
         : { companyId: companyProfile!.id };
 
     const conversations = await this.prisma.conversation.findMany({
@@ -133,6 +138,7 @@ export class MessagesService {
         candidate: true,
         subcontractor: true,
         company: true,
+        postingSubcontractor: true,
         messages: { orderBy: { createdAt: "desc" }, take: 1 },
       },
       orderBy: { updatedAt: "desc" },
@@ -156,7 +162,8 @@ export class MessagesService {
       jobId: c.application.jobId,
       jobTitle: c.application.job.title,
       applicantName: c.candidate?.fullName ?? c.subcontractor?.companyName ?? "",
-      companyName: c.company.companyName,
+      companyName: c.company?.companyName ?? c.postingSubcontractor?.companyName ?? "",
+      isPoster: !!companyProfile || (!!subcontractorProfile && c.postingSubcontractorId === subcontractorProfile.id),
       lastMessageBody: c.messages[0]?.body ?? null,
       lastMessageAt: c.messages[0]?.createdAt.toISOString() ?? null,
       unreadCount: unreadByConversation.get(c.id) ?? 0,

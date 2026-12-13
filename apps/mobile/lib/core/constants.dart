@@ -889,6 +889,12 @@ const List<Option> listingIntents = [
   Option('SERVICE', 'Hizmet Arıyorum'),
 ];
 
+/// Taşeron firmalar kendi ekibi için sadece Personel/Ekip ilanı açabilir.
+const List<Option> subcontractorListingIntents = [
+  Option('PERSONNEL', 'Personel Arıyorum'),
+  Option('TEAM', 'Ekip Arıyorum'),
+];
+
 const List<Option> employmentTypes = [
   Option('FULL_TIME', 'Tam Zamanlı'),
   Option('PART_TIME', 'Yarı Zamanlı'),
