@@ -1,50 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { JobPostingDto, TRADE_FIELDS, TURKISH_PROVINCES } from "@imeceburada/shared";
+import { JobPostingDto } from "@imeceburada/shared";
 import { apiFetch } from "@/lib/api-client";
 import { slugifyTurkish } from "@/lib/slug";
 import { JobCard } from "@/components/job-card";
-
-/** İnşaat işi arayanların en çok aradığı büyük şehirler — aynı meslek için çapraz bağlantılarda kullanılır. */
-const MAJOR_CITIES = [
-  "İstanbul",
-  "Ankara",
-  "İzmir",
-  "Bursa",
-  "Antalya",
-  "Adana",
-  "Konya",
-  "Gaziantep",
-  "Kocaeli",
-  "Mersin",
-];
-
-function resolveCity(slug: string): string | null {
-  return TURKISH_PROVINCES.find((p) => slugifyTurkish(p) === slug) ?? null;
-}
-
-function resolveTrade(slug: string): { value: string; label: string; branchLabel: string } | null {
-  for (const field of TRADE_FIELDS) {
-    for (const branch of field.branches) {
-      const found = branch.professions.find((p) => slugifyTurkish(p.value) === slug);
-      if (found) return { value: found.value, label: found.label, branchLabel: branch.label };
-    }
-  }
-  return null;
-}
-
-/** Aynı branştaki, mevcut meslek dışında birkaç meslek daha — "ilgili aramalar" çapraz linki için. */
-function siblingProfessions(tradeValue: string, limit = 5) {
-  for (const field of TRADE_FIELDS) {
-    for (const branch of field.branches) {
-      if (branch.professions.some((p) => p.value === tradeValue)) {
-        return branch.professions.filter((p) => p.value !== tradeValue).slice(0, limit);
-      }
-    }
-  }
-  return [];
-}
+import { MAJOR_CITIES, resolveCity, resolveTrade, siblingProfessions } from "@/lib/landing-helpers";
 
 async function getJobs(city: string, tradeCategory: string) {
   try {
