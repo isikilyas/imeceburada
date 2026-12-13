@@ -85,7 +85,12 @@ export class SubcontractorsService {
     };
   }
 
-  async findOne(id: string) {
+  /**
+   * viewerRole: iletişim bilgisi (telefon) sadece işe alabilecek taraflara (COMPANY/SUBCONTRACTOR)
+   * gösterilir — Tedarikçi bu pazarda sadece kendi ürünlerini tanıtan tek yönlü bir satıcı,
+   * işe alma kapasitesi yok; Aday ise zaten bir taşeron firmayı işe alamaz.
+   */
+  async findOne(id: string, viewerRole: string) {
     const subcontractor = await this.prisma.subcontractorProfile.findUnique({
       where: { id },
       include: { user: true, portfolioItems: { orderBy: { createdAt: "desc" } } },
@@ -93,6 +98,8 @@ export class SubcontractorsService {
     if (!subcontractor || !subcontractor.isPublic || subcontractor.user.deactivatedAt) {
       throw new NotFoundException("Taşeron bulunamadı");
     }
+
+    const canSeeContact = viewerRole === "COMPANY" || viewerRole === "SUBCONTRACTOR";
 
     return {
       id: subcontractor.id,
@@ -102,7 +109,8 @@ export class SubcontractorsService {
       tradeCategories: subcontractor.tradeCategories,
       accountCategory: subcontractor.accountCategory,
       description: subcontractor.description,
-      phone: subcontractor.phoneVisible ? subcontractor.phone : null,
+      phone: subcontractor.phoneVisible && canSeeContact ? subcontractor.phone : null,
+      phoneVisible: subcontractor.phoneVisible,
       portfolioItems: subcontractor.portfolioItems.map((p) => ({
         id: p.id,
         title: p.title,

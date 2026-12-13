@@ -12,7 +12,10 @@ export interface SubcontractorDirectoryEntryDto {
 }
 
 export interface SubcontractorDirectoryDetailDto extends SubcontractorDirectoryEntryDto {
+  /** Taşeronun kendi phoneVisible rızası VE görüntüleyenin üyelik türü (COMPANY/SUBCONTRACTOR) uygunsa dolu gelir. */
   phone?: string | null;
+  /** Taşeronun telefonunu paylaşmaya rıza gösterip göstermediği — phone null olsa da bu true olabilir (görüntüleyenin üyelik türü uygun değilse). */
+  phoneVisible: boolean;
   portfolioItems: PortfolioItemDto[];
 }
 

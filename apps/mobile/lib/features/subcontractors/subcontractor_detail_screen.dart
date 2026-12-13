@@ -206,7 +206,9 @@ class _SubcontractorDetailScreenState extends State<SubcontractorDetailScreen> {
         ] else ...[
           const SizedBox(height: 20),
           Text(
-            t('subcontractors.detail.noContact'),
+            subcontractor.phoneVisible
+                ? t('subcontractors.detail.contactRestricted')
+                : t('subcontractors.detail.noContact'),
             style: const TextStyle(color: AppColors.silver500, fontSize: 13),
           ),
         ],

@@ -220,7 +220,7 @@ class _CandidateDetailScreenState extends State<CandidateDetailScreen> {
         ] else ...[
           const SizedBox(height: 20),
           Text(
-            t('candidates.detail.noContact'),
+            candidate.phoneVisible ? t('candidates.detail.contactRestricted') : t('candidates.detail.noContact'),
             style: const TextStyle(color: AppColors.silver500, fontSize: 13),
           ),
         ],

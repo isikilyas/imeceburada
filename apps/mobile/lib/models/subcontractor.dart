@@ -32,6 +32,9 @@ class SubcontractorDirectoryEntry {
 
 class SubcontractorDirectoryDetail extends SubcontractorDirectoryEntry {
   final String? phone;
+  // Taşeronun telefonu paylaşmaya rıza gösterip göstermediği — phone null olsa da bu true
+  // olabilir (görüntüleyenin üyelik türü iletişim bilgisi görmeye uygun değilse).
+  final bool phoneVisible;
   final List<PortfolioItem> portfolioItems;
 
   const SubcontractorDirectoryDetail({
@@ -43,6 +46,7 @@ class SubcontractorDirectoryDetail extends SubcontractorDirectoryEntry {
     required super.accountCategory,
     super.description,
     this.phone,
+    this.phoneVisible = false,
     this.portfolioItems = const [],
   });
 
@@ -55,6 +59,7 @@ class SubcontractorDirectoryDetail extends SubcontractorDirectoryEntry {
         accountCategory: json['accountCategory'] as String,
         description: json['description'] as String?,
         phone: json['phone'] as String?,
+        phoneVisible: json['phoneVisible'] as bool? ?? false,
         portfolioItems: (json['portfolioItems'] as List?)
                 ?.map((e) => PortfolioItem.fromJson(e as Map<String, dynamic>))
                 .toList() ??

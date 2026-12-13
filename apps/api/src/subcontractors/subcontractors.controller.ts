@@ -2,6 +2,8 @@ import { Controller, Get, Param, Query, UseGuards } from "@nestjs/common";
 import { SubcontractorsService } from "./subcontractors.service";
 import { SearchSubcontractorsDto } from "./dto/search-subcontractors.dto";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
+import { CurrentUser } from "../auth/decorators/current-user.decorator";
+import { RequestUser } from "../auth/types/request-user";
 
 @Controller("subcontractors")
 export class SubcontractorsController {
@@ -13,10 +15,13 @@ export class SubcontractorsController {
     return this.subcontractorsService.search(query);
   }
 
-  /** Detay (telefon dahil) — giriş yapan her üyelik türü görebilir; rol/üyelik bazlı yapay engel yok. */
+  /**
+   * Detay — giriş yapan her üyelik türü görebilir; rol/üyelik bazlı yapay görüntüleme engeli yok.
+   * İletişim bilgisi (telefon) ise sadece COMPANY/SUBCONTRACTOR'a döner (bkz. subcontractorsService.findOne).
+   */
   @UseGuards(JwtAuthGuard)
   @Get(":id")
-  findOne(@Param("id") id: string) {
-    return this.subcontractorsService.findOne(id);
+  findOne(@CurrentUser() user: RequestUser, @Param("id") id: string) {
+    return this.subcontractorsService.findOne(id, user.role);
   }
 }
