@@ -12,6 +12,7 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.detail.notAvailable': 'Şu an iş aramıyor',
     'candidates.detail.noContact':
         'Bu aday iletişim numarasını paylaşmamış — mesajlaşmak için platformdaki başvuru/teklif akışını kullanman gerekebilir.',
+    'candidates.detail.contactRestricted': 'İletişim bilgisi sadece işveren hesaplarına (Şirket/Taşeron) açık.',
     'candidates.directory.title': 'Personel Bul',
     'candidates.directory.tradeLabel': 'Meslek',
     'candidates.directory.allTrades': 'Tüm Meslekler',
@@ -35,6 +36,7 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.detail.notAvailable': 'Not looking for work right now',
     'candidates.detail.noContact':
         'This candidate has not shared a contact number — you may need to use the application/offer flow on the platform to message them.',
+    'candidates.detail.contactRestricted': 'Contact information is only visible to employer accounts (Company/Subcontractor).',
     'candidates.directory.title': 'Tradesperson / Candidate Directory',
     'candidates.directory.tradeLabel': 'Profession',
     'candidates.directory.allTrades': 'All Professions',
@@ -58,6 +60,7 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.detail.notAvailable': 'Sucht derzeit keine Arbeit',
     'candidates.detail.noContact':
         'Dieser Kandidat hat keine Kontaktnummer angegeben — nutze eventuell den Bewerbungs-/Angebotsablauf der Plattform, um ihn zu kontaktieren.',
+    'candidates.detail.contactRestricted': 'Kontaktinformationen sind nur für Arbeitgeber-Konten (Firma/Subunternehmer) sichtbar.',
     'candidates.directory.title': 'Facharbeiter-/Kandidatenverzeichnis',
     'candidates.directory.tradeLabel': 'Beruf',
     'candidates.directory.allTrades': 'Alle Berufe',
@@ -81,6 +84,7 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.detail.notAvailable': 'Сейчас не ищет работу',
     'candidates.detail.noContact':
         'Этот кандидат не указал номер для связи — чтобы написать ему, возможно, потребуется использовать поток заявок/предложений на платформе.',
+    'candidates.detail.contactRestricted': 'Контактные данные видны только аккаунтам работодателей (Компания/Субподрядчик).',
     'candidates.directory.title': 'Каталог мастеров / кандидатов',
     'candidates.directory.tradeLabel': 'Профессия',
     'candidates.directory.allTrades': 'Все профессии',
@@ -104,6 +108,7 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.detail.notAvailable': 'لا يبحث عن عمل حاليًا',
     'candidates.detail.noContact':
         'لم يشارك هذا المرشح رقم تواصل — قد تحتاج إلى استخدام تدفق التقديم/العرض في المنصة للتواصل معه.',
+    'candidates.detail.contactRestricted': 'معلومات التواصل متاحة فقط لحسابات أصحاب العمل (شركة/مقاول من الباطن).',
     'candidates.directory.title': 'دليل الحرفيين / المرشحين',
     'candidates.directory.tradeLabel': 'المهنة',
     'candidates.directory.allTrades': 'جميع المهن',
@@ -127,6 +132,7 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.detail.notAvailable': 'No está buscando trabajo ahora',
     'candidates.detail.noContact':
         'Este candidato no ha compartido un número de contacto — es posible que debas usar el flujo de solicitud/oferta de la plataforma para contactarlo.',
+    'candidates.detail.contactRestricted': 'La información de contacto solo es visible para cuentas de empleador (Empresa/Subcontratista).',
     'candidates.directory.title': 'Directorio de Oficiales / Candidatos',
     'candidates.directory.tradeLabel': 'Oficio',
     'candidates.directory.allTrades': 'Todos los Oficios',
@@ -150,6 +156,7 @@ const Map<String, Map<String, String>> candidatesDict = {
     'candidates.detail.notAvailable': 'Ne recherche pas de travail actuellement',
     'candidates.detail.noContact':
         "Ce candidat n'a pas partagé de numéro de contact — tu devras peut-être utiliser le flux de candidature/offre de la plateforme pour le contacter.",
+    'candidates.detail.contactRestricted': 'Les coordonnées ne sont visibles que par les comptes employeurs (Entreprise/Sous-traitant).',
     'candidates.directory.title': 'Annuaire des Ouvriers / Candidats',
     'candidates.directory.tradeLabel': 'Métier',
     'candidates.directory.allTrades': 'Tous les Métiers',

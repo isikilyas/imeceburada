@@ -104,7 +104,12 @@ export class CandidatesService {
     };
   }
 
-  async findOne(id: string) {
+  /**
+   * viewerRole: iletişim bilgisi (telefon) sadece işe alabilecek taraflara (COMPANY/SUBCONTRACTOR)
+   * gösterilir — Tedarikçi bu pazarda sadece kendi ürünlerini tanıtan tek yönlü bir satıcı,
+   * işe alma kapasitesi yok; Aday ise zaten başka bir adayı işe alamaz.
+   */
+  async findOne(id: string, viewerRole: string) {
     const candidate = await this.prisma.candidateProfile.findUnique({
       where: { id },
       include: { user: true },
@@ -112,6 +117,8 @@ export class CandidatesService {
     if (!candidate || !candidate.isPublic || candidate.user.deactivatedAt) {
       throw new NotFoundException("Aday bulunamadı");
     }
+
+    const canSeeContact = viewerRole === "COMPANY" || viewerRole === "SUBCONTRACTOR";
 
     const reviewAggregate = await this.prisma.review.aggregate({
       where: { targetUserId: candidate.userId },
@@ -135,7 +142,8 @@ export class CandidatesService {
       machineSpecialties: candidate.machineSpecialties,
       availabilityStatus: candidate.availabilityStatus,
       availableFrom: candidate.availabilityStatus === "BUSY" ? candidate.availableFrom : null,
-      phone: candidate.phoneVisible ? candidate.phone : null,
+      phone: candidate.phoneVisible && canSeeContact ? candidate.phone : null,
+      phoneVisible: candidate.phoneVisible,
       photoUrl: candidate.photoVisible ? candidate.photoUrl : null,
       averageRating: reviewAggregate._avg.rating,
       reviewCount: reviewAggregate._count,

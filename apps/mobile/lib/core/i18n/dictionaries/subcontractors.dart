@@ -35,6 +35,7 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.detail.contactMessage':
         'Merhaba, platformunuzdaki {{companyName}} profilinizi gördüm. Görüşmek isterseniz müsait misiniz?',
     'subcontractors.detail.noContact': 'Bu taşeron iletişim numarasını paylaşmamış.',
+    'subcontractors.detail.contactRestricted': 'İletişim bilgisi sadece işveren hesaplarına (Şirket/Taşeron) açık.',
     'subcontractors.directory.title': 'Taşeron Bul',
     'subcontractors.directory.hint':
         'Faturalı iş yapan taşeron firmaları meslek ve bölgeye göre bul.',
@@ -82,6 +83,7 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.detail.contactMessage':
         "Hello, I saw your {{companyName}} profile on the platform. Are you available if you'd like to talk?",
     'subcontractors.detail.noContact': 'This subcontractor has not shared a contact number.',
+    'subcontractors.detail.contactRestricted': 'Contact information is only visible to employer accounts (Company/Subcontractor).',
     'subcontractors.directory.title': 'Subcontractor Directory',
     'subcontractors.directory.hint':
         'Find invoicing subcontractor companies by profession and region.',
@@ -130,6 +132,7 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.detail.contactMessage':
         'Hallo, ich habe Ihr Profil {{companyName}} auf der Plattform gesehen. Hätten Sie Zeit für ein Gespräch?',
     'subcontractors.detail.noContact': 'Dieser Subunternehmer hat keine Kontaktnummer angegeben.',
+    'subcontractors.detail.contactRestricted': 'Kontaktinformationen sind nur für Arbeitgeber-Konten (Firma/Subunternehmer) sichtbar.',
     'subcontractors.directory.title': 'Subunternehmer-Verzeichnis',
     'subcontractors.directory.hint':
         'Finde rechnungsfähige Subunternehmen nach Gewerk und Region.',
@@ -177,6 +180,7 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.detail.contactMessage':
         'Здравствуйте, я увидел ваш профиль {{companyName}} на платформе. Могли бы вы уделить время для разговора?',
     'subcontractors.detail.noContact': 'Этот субподрядчик не указал номер для связи.',
+    'subcontractors.detail.contactRestricted': 'Контактные данные видны только аккаунтам работодателей (Компания/Субподрядчик).',
     'subcontractors.directory.title': 'Каталог субподрядчиков',
     'subcontractors.directory.hint':
         'Найдите субподрядные компании, работающие по счетам, по профессии и региону.',
@@ -225,6 +229,7 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.detail.contactMessage':
         'مرحبًا، شاهدت ملف شركتكم {{companyName}} على المنصة. هل أنتم متاحون للتحدث؟',
     'subcontractors.detail.noContact': 'لم يشارك هذا المقاول من الباطن رقم تواصل.',
+    'subcontractors.detail.contactRestricted': 'معلومات التواصل متاحة فقط لحسابات أصحاب العمل (شركة/مقاول من الباطن).',
     'subcontractors.directory.title': 'دليل المقاولين من الباطن',
     'subcontractors.directory.hint':
         'ابحث عن شركات المقاولين من الباطن التي تصدر فواتير حسب المهنة والمنطقة.',
@@ -272,6 +277,7 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.detail.contactMessage':
         'Hola, vi el perfil de {{companyName}} en la plataforma. ¿Estarías disponible si quieres hablar?',
     'subcontractors.detail.noContact': 'Este subcontratista no ha compartido un número de contacto.',
+    'subcontractors.detail.contactRestricted': 'La información de contacto solo es visible para cuentas de empleador (Empresa/Subcontratista).',
     'subcontractors.directory.title': 'Directorio de Subcontratistas',
     'subcontractors.directory.hint':
         'Encuentra empresas subcontratistas que facturan, por oficio y región.',
@@ -320,6 +326,7 @@ const Map<String, Map<String, String>> subcontractorsDict = {
     'subcontractors.detail.contactMessage':
         "Bonjour, j'ai vu votre profil {{companyName}} sur la plateforme. Seriez-vous disponible pour échanger ?",
     'subcontractors.detail.noContact': "Ce sous-traitant n'a pas partagé de numéro de contact.",
+    'subcontractors.detail.contactRestricted': 'Les coordonnées ne sont visibles que par les comptes employeurs (Entreprise/Sous-traitant).',
     'subcontractors.directory.title': 'Annuaire des Sous-traitants',
     'subcontractors.directory.hint':
         'Trouvez des entreprises sous-traitantes facturées par métier et région.',

@@ -67,6 +67,10 @@ export default function SubcontractorDetailPage() {
             className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-500 sm:flex-none"
           />
         </div>
+      ) : subcontractor.phoneVisible ? (
+        <p className="mt-3 text-sm text-silver-500">
+          İletişim bilgisi sadece işveren hesaplarına (Şirket/Taşeron) açık.
+        </p>
       ) : (
         <p className="mt-3 text-sm text-silver-500">
           Bu taşeron iletişim numarasını paylaşmamış — mesajlaşmak için platformdaki başvuru/teklif akışını kullanman gerekebilir.

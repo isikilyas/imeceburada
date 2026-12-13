@@ -16,7 +16,10 @@ export interface CandidateDirectoryEntryDto {
 }
 
 export interface CandidateDirectoryDetailDto extends CandidateDirectoryEntryDto {
+  /** Adayın kendi phoneVisible rızası VE görüntüleyenin üyelik türü (COMPANY/SUBCONTRACTOR) uygunsa dolu gelir. */
   phone?: string | null;
+  /** Adayın telefonunu paylaşmaya rıza gösterip göstermediği — phone null olsa da bu true olabilir (görüntüleyenin üyelik türü uygun değilse). */
+  phoneVisible: boolean;
   expectedSalaryMin?: number | null;
   expectedSalaryPeriod?: ExpectedRatePeriod | null;
   averageRating?: number | null;

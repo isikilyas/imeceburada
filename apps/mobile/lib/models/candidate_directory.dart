@@ -9,6 +9,9 @@ class CandidateDirectoryEntry {
   final List<String> skills;
   final List<String> workPreferences;
   final String? phone;
+  // Adayın telefonu paylaşmaya rıza gösterip göstermediği — phone null olsa da bu true
+  // olabilir (görüntüleyenin üyelik türü iletişim bilgisi görmeye uygun değilse).
+  final bool phoneVisible;
   final String availabilityStatus;
   final int? expectedSalaryMin;
   final String? expectedSalaryPeriod;
@@ -26,6 +29,7 @@ class CandidateDirectoryEntry {
     required this.skills,
     required this.workPreferences,
     this.phone,
+    this.phoneVisible = false,
     this.availabilityStatus = 'AVAILABLE',
     this.expectedSalaryMin,
     this.expectedSalaryPeriod,
@@ -44,6 +48,7 @@ class CandidateDirectoryEntry {
         skills: (json['skills'] as List?)?.map((e) => e as String).toList() ?? [],
         workPreferences: (json['workPreferences'] as List?)?.map((e) => e as String).toList() ?? [],
         phone: json['phone'] as String?,
+        phoneVisible: json['phoneVisible'] as bool? ?? false,
         availabilityStatus: json['availabilityStatus'] as String? ?? 'AVAILABLE',
         expectedSalaryMin: json['expectedSalaryMin'] as int?,
         expectedSalaryPeriod: json['expectedSalaryPeriod'] as String?,
