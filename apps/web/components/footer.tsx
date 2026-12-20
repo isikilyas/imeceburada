@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLocale } from "@/lib/i18n/locale-context";
-import { GooglePlayBadge } from "@/components/store-badges";
+import { AppStoreBadge, GooglePlayBadge } from "@/components/store-badges";
 import Image from "next/image";
 
 export function Footer() {
@@ -49,6 +49,7 @@ export function Footer() {
           </span>
           <div className="flex items-stretch gap-2 sm:gap-3">
             <GooglePlayBadge href="https://play.google.com/store/apps/details?id=imeceburada.com" />
+            <AppStoreBadge href="https://apps.apple.com/app/id6849214657" />
           </div>
         </div>
 
