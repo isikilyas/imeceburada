@@ -44,10 +44,10 @@ export function Footer() {
         </div>
 
         <div className="mt-10 border-t border-ink-800 pt-8">
-          <span className="mb-3 block text-xs font-semibold uppercase tracking-wider text-silver-500">
+          <span className="mb-4 block text-xs font-semibold uppercase tracking-wider text-gold-400">
             Mobil Uygulamamızı İndirin
           </span>
-          <div className="flex items-stretch gap-2 sm:gap-3">
+          <div className="flex max-w-md items-stretch gap-3 sm:gap-4">
             <GooglePlayBadge href="https://play.google.com/store/apps/details?id=imeceburada.com" />
             <AppStoreBadge href="https://apps.apple.com/app/id6849214657" />
           </div>
