@@ -19,6 +19,7 @@ import '../favorites/favorites_screen.dart';
 import '../messages/conversations_screen.dart';
 import '../../widgets/password_field.dart';
 import '../../core/api_client.dart';
+import '../attendance/attendance_reminder_settings_screen.dart';
 import 'candidate_profile_screen.dart';
 import 'company_profile_screen.dart';
 import 'admin_account_screen.dart';
@@ -161,6 +162,12 @@ class ProfileScreen extends StatelessWidget {
                   onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                       builder: (_) => const ConversationsScreen())),
                   child: Text(t('messages.title')),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => const AttendanceReminderSettingsScreen())),
+                  child: Text(t('attendance.reminderSettingsMenuButton')),
                 ),
               ],
               const SizedBox(height: 12),

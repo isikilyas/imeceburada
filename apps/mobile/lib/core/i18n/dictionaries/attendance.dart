@@ -77,6 +77,12 @@ const Map<String, Map<String, String>> attendanceDict = {
     'attendance.createFailed': 'Kayıt oluşturulamadı',
     'attendance.actionFailed': 'İşlem gerçekleştirilemedi. Lütfen tekrar deneyin.',
     'attendance.connectionError': 'Bağlantı hatası, tekrar deneyin',
+    'attendance.reminderSettingsMenuButton': 'Yevmiye Hatırlatma Ayarları',
+    'attendance.reminderSettingsTitle': 'Yevmiye Hatırlatması',
+    'attendance.reminderToggleLabel': 'Günlük Hatırlatma',
+    'attendance.reminderToggleSubtitle':
+        'Açıksa, seçtiğin saatte o günün puantajı girilmemişse bildirim gönderilir.',
+    'attendance.reminderTimeLabel': 'Bildirim Saati',
   },
   'en': {
     'attendance.sitesScreenTitle': 'Attendance Ledger',
@@ -155,6 +161,12 @@ const Map<String, Map<String, String>> attendanceDict = {
     'attendance.createFailed': "Couldn't create record",
     'attendance.actionFailed': 'Action failed. Please try again.',
     'attendance.connectionError': 'Connection error, try again',
+    'attendance.reminderSettingsMenuButton': 'Attendance Reminder Settings',
+    'attendance.reminderSettingsTitle': 'Attendance Reminder',
+    'attendance.reminderToggleLabel': 'Daily Reminder',
+    'attendance.reminderToggleSubtitle':
+        "When on, you'll get a notification at the chosen time if today's attendance hasn't been logged yet.",
+    'attendance.reminderTimeLabel': 'Notification Time',
   },
   'de': {
     'attendance.sitesScreenTitle': 'Anwesenheitsbuch',
@@ -234,6 +246,12 @@ const Map<String, Map<String, String>> attendanceDict = {
     'attendance.createFailed': 'Eintrag konnte nicht erstellt werden',
     'attendance.actionFailed': 'Aktion fehlgeschlagen. Bitte versuchen Sie es erneut.',
     'attendance.connectionError': 'Verbindungsfehler, bitte erneut versuchen',
+    'attendance.reminderSettingsMenuButton': 'Erinnerungseinstellungen',
+    'attendance.reminderSettingsTitle': 'Anwesenheitserinnerung',
+    'attendance.reminderToggleLabel': 'Tägliche Erinnerung',
+    'attendance.reminderToggleSubtitle':
+        'Wenn aktiviert, erhältst du zur gewählten Zeit eine Benachrichtigung, falls die heutige Anwesenheit noch nicht erfasst wurde.',
+    'attendance.reminderTimeLabel': 'Benachrichtigungszeit',
   },
   'ru': {
     'attendance.sitesScreenTitle': 'Табель',
@@ -313,6 +331,12 @@ const Map<String, Map<String, String>> attendanceDict = {
     'attendance.createFailed': 'Не удалось создать запись',
     'attendance.actionFailed': 'Действие не выполнено. Попробуйте снова.',
     'attendance.connectionError': 'Ошибка соединения, попробуйте снова',
+    'attendance.reminderSettingsMenuButton': 'Настройки напоминания',
+    'attendance.reminderSettingsTitle': 'Напоминание о табеле',
+    'attendance.reminderToggleLabel': 'Ежедневное напоминание',
+    'attendance.reminderToggleSubtitle':
+        'Если включено, в выбранное время придёт уведомление, если табель за сегодня ещё не заполнен.',
+    'attendance.reminderTimeLabel': 'Время уведомления',
   },
   'ar': {
     'attendance.sitesScreenTitle': 'سجل الحضور',
@@ -390,6 +414,12 @@ const Map<String, Map<String, String>> attendanceDict = {
     'attendance.createFailed': 'تعذر إنشاء السجل',
     'attendance.actionFailed': 'فشلت العملية. حاول مرة أخرى.',
     'attendance.connectionError': 'خطأ في الاتصال، حاول مرة أخرى',
+    'attendance.reminderSettingsMenuButton': 'إعدادات التذكير',
+    'attendance.reminderSettingsTitle': 'تذكير الحضور',
+    'attendance.reminderToggleLabel': 'تذكير يومي',
+    'attendance.reminderToggleSubtitle':
+        'عند التفعيل، ستصلك إشعار في الوقت المحدد إذا لم يُسجَّل حضور اليوم بعد.',
+    'attendance.reminderTimeLabel': 'وقت الإشعار',
   },
   'es': {
     'attendance.sitesScreenTitle': 'Libro de Asistencia',
@@ -469,6 +499,12 @@ const Map<String, Map<String, String>> attendanceDict = {
     'attendance.createFailed': 'No se pudo crear el registro',
     'attendance.actionFailed': 'La acción falló. Inténtalo de nuevo.',
     'attendance.connectionError': 'Error de conexión, intenta de nuevo',
+    'attendance.reminderSettingsMenuButton': 'Ajustes de Recordatorio',
+    'attendance.reminderSettingsTitle': 'Recordatorio de Asistencia',
+    'attendance.reminderToggleLabel': 'Recordatorio Diario',
+    'attendance.reminderToggleSubtitle':
+        'Si está activado, recibirás una notificación a la hora elegida si la asistencia de hoy aún no se ha registrado.',
+    'attendance.reminderTimeLabel': 'Hora de Notificación',
   },
   'fr': {
     'attendance.sitesScreenTitle': 'Registre de Pointage',
@@ -548,5 +584,11 @@ const Map<String, Map<String, String>> attendanceDict = {
     'attendance.createFailed': "Impossible de créer l'enregistrement",
     'attendance.actionFailed': "L'action a échoué. Veuillez réessayer.",
     'attendance.connectionError': 'Erreur de connexion, réessayez',
+    'attendance.reminderSettingsMenuButton': 'Paramètres de Rappel',
+    'attendance.reminderSettingsTitle': 'Rappel de Pointage',
+    'attendance.reminderToggleLabel': 'Rappel Quotidien',
+    'attendance.reminderToggleSubtitle':
+        "Si activé, vous recevrez une notification à l'heure choisie si le pointage du jour n'a pas encore été saisi.",
+    'attendance.reminderTimeLabel': 'Heure de Notification',
   },
 };
