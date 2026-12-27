@@ -210,6 +210,16 @@ model User {
   emailChangeCode      String?
   emailChangeExpiresAt DateTime?
 
+  /// Puantaj Defteri için günlük "yevmiyeni yazmayı unutma" hatırlatma push
+  /// bildirimi ayarları — saat Türkiye yerel saatine göredir (17:00-18:30
+  /// arası, 30 dakikalık adımlarla sınırlı). `lastAttendanceReminderSentAt`,
+  /// aynı gün içinde cron'un birden fazla dakikada tetiklenip aynı kullanıcıya
+  /// iki kez bildirim göndermesini engeller.
+  attendanceReminderEnabled    Boolean   @default(true)
+  attendanceReminderHour       Int       @default(18)
+  attendanceReminderMinute     Int       @default(0)
+  lastAttendanceReminderSentAt DateTime?
+
   candidateProfile         CandidateProfile?
   candidateResume          CandidateResume?
   companyProfile           CompanyProfile?
@@ -229,8 +239,25 @@ model User {
   receivedReviews          Review[]                  @relation("ReceivedReviews")
   constructionSites        ConstructionSite[]
   costEstimates            CostEstimate[]
+  deviceTokens             DeviceToken[]
 
   @@map("users")
+}
+
+/// Push bildirimi gönderebilmek için kaydedilen bir cihazın FCM token'ı — bir
+/// kullanıcının birden fazla cihazı (telefon + tablet gibi) olabilir, bu yüzden
+/// User'a değil ayrı bir tabloya tutulur. `token`, uygulama her açılışta/giriş
+/// sonrası kendi token'ını upsert ettiği için tekildir (benzersizdir).
+model DeviceToken {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  platform  String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("device_tokens")
 }
 
 model CandidateProfile {

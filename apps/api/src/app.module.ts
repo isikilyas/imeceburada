@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { APP_FILTER, APP_GUARD } from "@nestjs/core";
 import { ConfigModule } from "@nestjs/config";
+import { ScheduleModule } from "@nestjs/schedule";
 import { ThrottlerModule, ThrottlerGuard } from "@nestjs/throttler";
 import { SentryModule } from "@sentry/nestjs/setup";
 import { SentryGlobalFilter } from "@sentry/nestjs/setup";
@@ -27,11 +28,13 @@ import { ReviewsModule } from "./reviews/reviews.module";
 import { CostEstimatorModule } from "./cost-estimator/cost-estimator.module";
 import { PortfolioModule } from "./portfolio/portfolio.module";
 import { AttendanceModule } from "./attendance/attendance.module";
+import { NotificationsModule } from "./notifications/notifications.module";
 
 @Module({
   imports: [
     SentryModule.forRoot(),
     ConfigModule.forRoot({ isGlobal: true }),
+    ScheduleModule.forRoot(),
     ThrottlerModule.forRoot([{ name: "default", ttl: 60_000, limit: 100 }]),
     PrismaModule,
     IyzicoModule,
@@ -56,6 +59,7 @@ import { AttendanceModule } from "./attendance/attendance.module";
     CostEstimatorModule,
     PortfolioModule,
     AttendanceModule,
+    NotificationsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
