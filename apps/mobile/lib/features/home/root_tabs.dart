@@ -8,6 +8,7 @@ import '../attendance/attendance_sites_screen.dart';
 import '../profile/profile_screen.dart';
 import '../../core/auth_store.dart';
 import '../../core/locale_store.dart';
+import '../../core/push_notifications.dart';
 import '../../theme/app_theme.dart';
 
 /// Faz 1 mobil kapsamı tamamlandı: Ana Sayfa, Piyasa, İlanlar, Radar ve
@@ -40,14 +41,45 @@ class _AttendanceTabIcon extends StatelessWidget {
 
 class _RootTabsState extends State<RootTabs> {
   int _index = 0;
+  String? _pushInitForUserId;
 
   void _goToTab(int index) => setState(() => _index = index);
 
   @override
+  void initState() {
+    super.initState();
+    pendingDeepLink.addListener(_onDeepLink);
+  }
+
+  @override
+  void dispose() {
+    pendingDeepLink.removeListener(_onDeepLink);
+    super.dispose();
+  }
+
+  /// Bildirime dokunulduğunda (ör. yevmiye hatırlatması) ilgili sekmeye geçer
+  /// — Puantaj sekmesi gösteriliyorsa her zaman listedeki son sekmedir (bkz.
+  /// `build` içindeki `screens`).
+  void _onDeepLink() {
+    if (pendingDeepLink.value != 'attendance') return;
+    pendingDeepLink.value = null;
+    final role = context.read<AuthStore>().user?.role;
+    final showAttendance = role == 'COMPANY' || role == 'SUBCONTRACTOR' || role == 'CANDIDATE';
+    if (showAttendance) _goToTab(5);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final t = context.watch<LocaleStore>().t;
-    final role = context.watch<AuthStore>().user?.role;
+    final authStore = context.watch<AuthStore>();
+    final role = authStore.user?.role;
     final showAttendance = role == 'COMPANY' || role == 'SUBCONTRACTOR' || role == 'CANDIDATE';
+
+    final userId = authStore.user?.id;
+    if (userId != null && userId != _pushInitForUserId) {
+      _pushInitForUserId = userId;
+      PushNotifications.init(authStore);
+    }
 
     final screens = [
       HomeScreen(onNavigateTab: _goToTab),

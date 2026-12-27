@@ -38,7 +38,9 @@ android {
         applicationId = "imeceburada.com"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // firebase_messaging requires minSdk 23+ — Flutter's own default (21)
+        // is lower, so it's pinned explicitly rather than inherited.
+        minSdk = 23
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -82,4 +84,12 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// Firebase projesi henüz kurulmadıysa (google-services.json yok) bu eklenti
+// bilerek uygulanmaz — varlığı olmadan uygulansaydı Gradle yapılandırma
+// adımında hata verirdi. Dosya eklenince bir sonraki build'de otomatik
+// devreye girer, başka hiçbir değişiklik gerekmez.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
 }
