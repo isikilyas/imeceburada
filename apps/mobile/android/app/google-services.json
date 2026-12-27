@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "753066708577",
+    "project_id": "imece-burada",
+    "storage_bucket": "imece-burada.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:753066708577:android:dbb77fff6de8a166442420",
+        "android_client_info": {
+          "package_name": "imeceburada.com"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD8gdoypBeDOYUpC4Ahiho9es7C6qrHz20"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
