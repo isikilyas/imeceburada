@@ -3,8 +3,10 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import {
   CommercialType,
+  CompanyProfileDto,
   ConstructionScope,
   CostEstimateDetailDto,
   CostEstimateResult,
@@ -13,7 +15,7 @@ import {
 } from "@imeceburada/shared";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n/locale-context";
-import { ApiError } from "@/lib/api-client";
+import { ApiError, API_ORIGIN } from "@/lib/api-client";
 import { Field, inputClass, selectClass } from "@/components/form";
 import { FormError } from "@/components/form-error";
 import { useRoleGuard } from "@/lib/use-role-guard";
@@ -76,6 +78,14 @@ function CostEstimatorPageContent() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
+
+  const [quoteMode, setQuoteMode] = useState(false);
+  const [customerName, setCustomerName] = useState("");
+  const { data: companyProfile } = useQuery({
+    queryKey: ["my-company-profile"],
+    queryFn: () => authFetch<CompanyProfileDto>("/users/me/profile"),
+    enabled: quoteMode,
+  });
 
   const requestIdRef = useRef(0);
 
@@ -353,10 +363,59 @@ function CostEstimatorPageContent() {
 
       {result && (
         <div className="mt-6 space-y-3 rounded-xl border border-gold-500/30 bg-gold-500/5 p-6 print:border-0 print:bg-white print:p-0">
+          {quoteMode && (
+            <div className="flex items-center justify-between gap-4 border-b border-ink-700 pb-4 print:border-black">
+              <div className="flex items-center gap-3">
+                {companyProfile?.logoUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={`${API_ORIGIN}${companyProfile.logoUrl}`}
+                    alt=""
+                    className="h-12 w-12 rounded-md bg-white object-contain print:bg-transparent"
+                  />
+                )}
+                <div>
+                  <p className="text-sm font-semibold text-silver-200 print:text-black">{companyProfile?.companyName}</p>
+                  {companyProfile?.address && (
+                    <p className="text-xs text-silver-500 print:text-black">{companyProfile.address}</p>
+                  )}
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="text-lg font-bold tracking-wide text-gold-400 print:text-black">
+                  {t("costEstimator.quoteDocumentTitle")}
+                </p>
+                <p className="text-xs text-silver-500 print:text-black">{new Date().toLocaleDateString("tr-TR")}</p>
+              </div>
+            </div>
+          )}
+          {quoteMode && customerName.trim() && (
+            <p className="text-sm text-silver-300 print:text-black">
+              {t("costEstimator.quotePreparedForLabel")}: <span className="font-medium">{customerName}</span>
+            </p>
+          )}
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-semibold text-gold-400 print:text-black">{t("costEstimator.resultHeading")}</h2>
             <div className="print:hidden flex flex-wrap items-center gap-2">
               {shareCopied && <span className="text-xs text-gold-400">{t("costEstimator.shareCopied")}</span>}
+              <label className="flex items-center gap-1.5 text-xs text-silver-400">
+                <input
+                  type="checkbox"
+                  checked={quoteMode}
+                  onChange={(e) => setQuoteMode(e.target.checked)}
+                  className="accent-gold-500"
+                />
+                {t("costEstimator.quoteModeLabel")}
+              </label>
+              {quoteMode && (
+                <input
+                  type="text"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder={t("costEstimator.customerNameLabel")}
+                  className="w-40 rounded-md border border-ink-700 bg-ink-900 px-2 py-1.5 text-xs text-silver-200 placeholder:text-silver-600"
+                />
+              )}
               <button
                 type="button"
                 onClick={handleShare}
