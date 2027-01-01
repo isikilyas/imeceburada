@@ -32,6 +32,8 @@
 		<string>İlan fotoğrafı çekmek için kameranıza erişim gerekiyor.</string>
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>Şantiye Radarı'nda il/ilçe ve konumunu otomatik doldurmak için konumuna erişim gerekiyor.</string>
+		<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+		<string>Şantiye Radarı'nda il/ilçe ve konumunu otomatik doldurmak için konumuna erişim gerekiyor.</string>
 		<key>UIApplicationSceneManifest</key>
 		<dict>
 			<key>UIApplicationSupportsMultipleScenes</key>
